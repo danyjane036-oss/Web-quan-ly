@@ -60,6 +60,11 @@ svg.i{width:22px;height:22px;flex:none}
 .check-box{width:24px;height:24px;border-radius:8px;flex:none;display:grid;place-items:center;border:2px solid var(--line);color:#fff}
 .check-box.on{background:var(--teal);border-color:var(--teal)}
 .check-box svg{width:14px;height:14px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.anim-in{animation:fadeIn .18s ease-out}
+#app{overflow-wrap:anywhere}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.img-prev{width:100%;border-radius:18px;margin-top:10px;object-fit:cover;max-height:200px}
 </style>
 </head>
 <body>
@@ -183,6 +188,10 @@ function nav(v,arg){
   if(v==='cook'){cookStep=0;cookRun=false;cookLeft=0;clearInterval(cookTimer);cookTimer=null;}
   render();
   window.scrollTo(0,0);
+  const a=document.getElementById('app');
+  a.classList.remove('anim-in');
+  void a.offsetWidth;
+  a.classList.add('anim-in');
 }
 
 function render(){
@@ -219,7 +228,7 @@ function renderList(){
       ${BANH_THUMB}
       <span style="position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;color:${r.fav?'var(--hot)':'var(--mute)'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.heart}</svg></span>
     </div>
-    <div style="padding:0 4px"><b style="display:block;font-size:15px;line-height:1.3">${esc(r.name)}</b>
+    <div style="padding:0 4px"><b class="clamp2" style="font-size:15px;line-height:1.3">${esc(r.name)}</b>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="chip sm">${esc(r.time)}</span><span class="chip sm">${esc(r.pan)}</span></div></div></a>`).join('');
 
   return `
@@ -456,7 +465,8 @@ function renderKho(){
         }).join('')}</div></section>`;
     }).join('');
   } else {
-    content=`<button class="btn hot full" style="font-size:15px;gap:8px">${ic('cam')}Chụp hoặc tải bill</button>
+    content=`<button onclick="pickImage(src=>{billPreview=src;render()})" class="btn hot full" style="font-size:15px;gap:8px">${ic('cam')}Chụp hoặc tải bill</button>
+    ${billPreview?`<div style="background:#fff;border-radius:24px;padding:14px"><img src="${billPreview}" class="img-prev" alt="Ảnh bill"><button onclick="billPreview=null;render()" class="btn ghost full" style="margin-top:10px;font-size:14px">${ic('x')}Xóa ảnh</button></div>`:''}
     <p class="mute">Đọc bill thành từng món, bạn xác nhận rồi tự nhập vào kho, gạch khỏi danh sách đi chợ.</p>
     <div style="display:flex;flex-direction:column;gap:8px">${BILLS.map(b=>`<div class="card" style="display:flex;gap:12px">
       <span style="width:56px;height:72px;border-radius:12px;background:${b.tint};display:grid;place-items:center;flex:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#14242a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.bill}</svg></span>
@@ -497,10 +507,11 @@ function renderAdd(){
     </label>
   </section>
   <div style="display:flex;flex-direction:column;gap:8px">
-    <button style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:24px;background:#fff;text-align:left;width:100%">
+    <button onclick="pickImage(src=>{addPreview=src;render()})" style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:24px;background:#fff;text-align:left;width:100%">
       <span style="width:52px;height:52px;border-radius:50%;background:var(--lime);display:grid;place-items:center;flex:none">${ic('cam')}</span>
       <span style="flex:1"><b style="display:block;font-size:16px">Chụp hoặc tải ảnh công thức</b><small style="display:block;font-size:13px;color:var(--mute);line-height:1.4">Ảnh sổ tay, sách, ảnh chụp màn hình: đọc thành nguyên liệu và các bước</small></span>
     </button>
+    ${addPreview?`<div style="background:#fff;border-radius:24px;padding:14px"><img src="${addPreview}" class="img-prev" alt="Ảnh công thức"><button onclick="addPreview=null;render()" class="btn ghost full" style="margin-top:10px;font-size:14px">${ic('x')}Xóa ảnh</button></div>`:''}
     <button style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:24px;background:#fff;text-align:left;width:100%">
       <span style="width:52px;height:52px;border-radius:50%;background:var(--lav);display:grid;place-items:center;flex:none">${ic('edit')}</span>
       <span style="flex:1"><b style="display:block;font-size:16px">Tự nhập</b><small style="display:block;font-size:13px;color:var(--mute);line-height:1.4">Mỗi dòng một nguyên liệu, tự nhận số lượng và đơn vị</small></span>
@@ -571,6 +582,24 @@ document.addEventListener('click',e=>{
     cookStep=Math.min(r.steps.length-1,cookStep+1);cookLeft=r.steps[cookStep].sec;render();return;
   }
 });
+
+function pickImage(cb){
+  const inp=document.createElement('input');
+  inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{
+    const f=inp.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>cb(r.result,f.name);
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+let addPreview=null, billPreview=null;
+
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href="/lam-banh"]');
+  if(a){e.preventDefault();nav('list');}
+},true);
 
 render();
 </script>
