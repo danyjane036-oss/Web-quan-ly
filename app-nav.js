@@ -4,7 +4,7 @@
   const NOTEBOOKS = [
     { id: 'travel', name: 'Du lịch', icon: 'travel', bg: '#0d4a5b', dark: true, href: '/du-lich' },
     { id: 'books', name: 'Tủ sách', icon: 'book', bg: '#f3cbe7', href: '/#sach' },
-    { id: 'recipes', name: 'Làm bánh', icon: 'cake', bg: '#d9d5f6', href: '/#congthuc' },
+    { id: 'recipes', name: 'Làm bánh', icon: 'cake', bg: '#d9d5f6', href: '/lam-banh' },
     { id: 'yarn', name: 'Đan móc len', icon: 'yarn', bg: '#cfe5ec', href: '/#congthuc' },
     { id: 'calo', name: 'Calories', icon: 'flame', bg: '#edf3a6', href: '/#calo' }
   ];
