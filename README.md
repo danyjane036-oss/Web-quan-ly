@@ -1,0 +1,10 @@
+# Web quản lý
+
+Website quản lý cá nhân (tiếng Việt, ưu tiên điện thoại): Sổ tay du lịch, Tủ sách, Làm bánh, Đan móc len, Calories.
+
+- `index.html`: trang chủ
+- `app-nav.js`: thanh điều hướng dùng chung (danh sách sổ trong `NOTEBOOKS`)
+- `du-lich/`: Sổ tay du lịch (khách xem được, không sửa)
+- `vercel.json`: cấu hình Vercel (cleanUrls)
+
+Trang tĩnh, không cần build. Đang chạy tại https://web-quan-ly-eika-languages.vercel.app

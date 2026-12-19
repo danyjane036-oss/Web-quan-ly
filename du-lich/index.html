@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4eced">
+<title>Sổ tay du lịch</title>
+<style>body{margin:0;background:#e4eced;color:#5d6f74;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}p{text-align:center;padding:40px 16px}</style>
+</head>
+<body>
+<p>Đang mở sổ tay…</p>
+<script>
+/* Sổ tay du lịch nằm nguyên trong so-tay.html. Trang này mở nó trong website chung:
+   chuyển 3 tab của sổ tay lên đầu trang và gắn menu dưới dùng chung (/app-nav.js). */
+fetch('/du-lich/so-tay.html', { cache: 'no-cache' }).then(r => r.text()).then(h => {
+  const a = h.indexOf('nav{position:fixed'), b = h.indexOf('nav a.on{background:var(--pink);color:var(--ink)}');
+  if (a > -1 && b > -1) h = h.slice(0, a) + '.tnav{max-width:480px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 0;display:flex;gap:6px}\n.tnav a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:99px;background:var(--card);color:var(--mute);text-decoration:none;font-size:14px;font-weight:500}\n.tnav a svg{width:18px;height:18px;flex:none}\n.tnav a.on{background:var(--pink);color:var(--ink);font-weight:600}' + h.slice(b + 49);
+  const n1 = h.indexOf('<nav id="nav">'), n2 = h.indexOf('</nav>', n1);
+  if (n1 > -1 && n2 > -1) {
+    const tabs = h.slice(n1, n2 + 6).replace('<nav id="nav">', '<div id="tnav" class="tnav" role="navigation" aria-label="Sổ tay du lịch">').replace('</nav>', '</div>').replace('</svg>Trang chủ</a>', '</svg>Tổng quan</a>');
+    h = h.slice(0, n1) + h.slice(n2 + 6);
+    h = h.replace('<div id="app">', tabs + '\n<div id="app">');
+  }
+  h = h.replace(':root{color-scheme:light dark;', ':root{color-scheme:light;').replace(':root[data-theme=dark]{color-scheme:dark}', '')
+       .replace('padding:max(18px,env(safe-area-inset-top)) 16px calc(96px', 'padding:18px 16px calc(96px')
+       .replace("document.querySelectorAll('nav a')", "document.querySelectorAll('#tnav a')")
+       .replace('</body>', '<script src="/app-nav.js"><\/script>\n</body>')
+       /* Người xem chưa đăng nhập: ẩn tab Hành lý, Vé & booking và trang Mọi người */
+       .replace("['stay','Chỗ ở'],['pack','Hành lý'],['docs','Vé & booking']];", "['stay','Chỗ ở']];if(ST.edit)tabs.push(['pack','Hành lý'],['docs','Vé & booking']);")
+       .replace(" const h=location.hash.slice(1)||'home';", " document.querySelectorAll('[data-r=\"people\"]').forEach(a=>a.style.display=ST.edit?'':'none');\n let h=location.hash.slice(1)||'home';if(h==='people'&&!ST.edit)h='home';")
+       /* Mọi người: chỉ lưu họ tên + SĐT (bỏ ngày sinh, CCCD); sheet nằm trên menu dưới */
+       .replace("ST.privJ=stab({ids:PRIV,docs:DOCP,trips:vt})}", "ST.privJ=stab({ids:PRIV,docs:DOCP,trips:vt});PRIV=Object.fromEntries(Object.entries(PRIV).map(([k,v])=>[k,{last:v.last||'',first:v.first||'',phone:v.phone||''}]));if(ST.edit&&privState()!==ST.privJ)setTimeout(save,3000)}")
+       .replace("{k:'dob',l:'Ngày sinh',t:'date',half:1},{k:'exp',l:'Hạn CCCD',t:'date',half:1},{k:'cccd',l:'Số CCCD'},", "")
+       .replace("dob:o.dob,cccd:o.cccd,exp:o.exp,phone:o.phone}", "phone:o.phone}")
+       .replace("  if(ST.edit)t.members.forEach(x=>{if(PRIV[x]&&idStatus(PRIV[x]).c==='bad')a.push({t:`CCCD của ${nick(x)} đã hết hạn, cần làm lại trước ${dm(pd(t.start))}`,h:'#people'})});\n", "")
+       .replace("<span class=\"chip ${st.c}\">${st.t}<\/span><\/div>", "<\/div>")
+       .replace("<div class=\"kv\"><span><small>Ngày sinh<\/small>${dmy(x.dob)}<\/span><span><small>Hạn CCCD<\/small>${x.exp?dmy(x.exp):'Không ghi'}<\/span>\n  <span><small>CCCD<\/small>${x.cccd?(sh?esc(x.cccd):'•••• '+esc(String(x.cccd).slice(-4))):'—'}<\/span><span><small>SĐT<\/small>", "<div class=\"kv\"><span><small>SĐT<\/small>")
+       .replace("<button class=\"btn ghost\" data-eye=\"${esc(p.id)}\">${ic('eye')}${sh?'Ẩn':'Hiện'}<\/button>", "")
+       .replace("Chưa có thông tin giấy tờ · bấm để thêm", "Chưa có họ tên, SĐT · bấm để thêm")
+       .replace("Họ tên viết hoa không dấu đúng như CCCD.", "Chỉ lưu họ tên (viết hoa không dấu) và số điện thoại.")
+       .replace("${x.last} ${x.first} | Ngày sinh: ${dmy(x.dob)} | CCCD: ${x.cccd||'—'}${x.phone?", "${x.last} ${x.first}${x.phone?")
+       .replace("Chuyến solo và CCCD đang khoá", "Chuyến solo và thông tin người đi đang khoá")
+       .replace("xem và sửa chuyến solo, CCCD và mã", "xem và sửa chuyến solo, thông tin người đi và mã")
+       .replace("mã hoá chuyến solo, CCCD và vé", "mã hoá chuyến solo, thông tin người đi và vé")
+       .replace("justify-content:center;z-index:9}", "justify-content:center;z-index:65}");
+  document.open(); document.write(h); document.close();
+}).catch(() => { document.querySelector('p').textContent = 'Không mở được sổ tay. Kiểm tra mạng rồi tải lại trang.' });
+</script>
+</body>
+</html>
