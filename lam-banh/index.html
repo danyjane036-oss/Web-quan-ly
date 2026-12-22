@@ -143,7 +143,11 @@ const RECIPES = [
   }
 ];
 
-const GROUPS = ['Tất cả','Yêu thích','Bông lan','Cookie','Tart','Bánh mì','Muốn thử'];
+const PANS = ['Tròn 16','Tròn 18','Tròn 20','Vuông 20','Khay cookie'];
+const BASE_GROUPS = ['Bông lan','Cookie','Tart','Bánh mì'];
+function allGroups(){const s=new Set(BASE_GROUPS);RECIPES.forEach(r=>{if(r.group)s.add(r.group)});return[...s]}
+function getGroups(){return['Tất cả','Yêu thích',...allGroups(),'Muốn thử']}
+const GROUPS = getGroups();
 
 const SHOP_ITEMS = [
   {id:1,k:'nl',name:'Bột mì số 13',qty:'1 kg',price:'~32.000 đ',why:'Sắp hết trong kho'},
@@ -177,15 +181,20 @@ const st = {
   set(k,v){localStorage.setItem('banh-'+k,JSON.stringify(v))}
 };
 
+let userRecipes=st.get('userRecipes',[]);
+userRecipes.forEach(r=>RECIPES.push(r));
+
 let view='list', viewArg=null;
 let listFilter=0, shopKind='nl', khoTab='nl', cookStep=0, cookRun=false, cookLeft=0, cookTimer=null;
 let shopDone=st.get('shopDone',{3:true}), recipeDone={}, recipeMult=1, recipePan=18, recipeCup=false;
+let addGroup='Bông lan', addPan='Tròn 18';
 let ownTools=st.get('ownTools',{'Khuôn':['Tròn 16 cm','Tròn 18 cm','Vuông 20 cm','Khay tart 12 lỗ','Khuôn bánh mì gối'],'Máy':['Lò nướng 25 L','Máy đánh trứng cầm tay'],'Dụng cụ nhỏ':['Cân điện tử','Rây bột','Phới lồng','Spatula','Túi bắt kem','Nhiệt kế lò']});
 
 function nav(v,arg){
   view=v; viewArg=arg??null;
   if(v==='recipe'){recipeDone={};recipeMult=1;recipePan=18;recipeCup=false;}
   if(v==='cook'){cookStep=0;cookRun=false;cookLeft=0;clearInterval(cookTimer);cookTimer=null;}
+  if(v==='them'){addGroup='Bông lan';addPan='Tròn 18';addPreview=null;}
   render();
   window.scrollTo(0,0);
   const a=document.getElementById('app');
@@ -518,23 +527,23 @@ function renderAdd(){
     </button>
   </div>
   <section class="card" style="padding:4px 18px 18px">
-    <label class="field">Tên bánh<input placeholder="Ví dụ: Bông lan trứng muối"></label>
+    <label class="field">Tên bánh<input id="add-name" placeholder="Ví dụ: Bông lan trứng muối"></label>
     <span class="field">Nhóm</span>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="chip" style="background:var(--pink);outline:2px solid var(--hot)">Bông lan</span><span class="chip">Cookie</span><span class="chip">Tart</span><span class="chip">Bánh mì</span><span class="chip">+ Nhóm mới</span></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${allGroups().map(g=>`<button data-add-group="${esc(g)}" class="chip" style="${addGroup===g?'background:var(--pink);outline:2px solid var(--hot)':''}">${esc(g)}</button>`).join('')}<button data-add-group-new class="chip">+ Nhóm mới</button></div>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-      <label class="field">Tổng thời gian<input placeholder="60 phút"></label>
-      <label class="field">Nhiệt lò<input placeholder="150°C"></label>
+      <label class="field">Tổng thời gian<input id="add-time" placeholder="60 phút"></label>
+      <label class="field">Nhiệt lò<input id="add-temp" placeholder="150°C"></label>
     </div>
     <span class="field">Cỡ khuôn gốc (để tự quy đổi khi đổi khuôn)</span>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="chip">Tròn 16</span><span class="chip" style="background:var(--teal);color:#fff">Tròn 18</span><span class="chip">Tròn 20</span><span class="chip">Vuông 20</span><span class="chip">Khay cookie</span></div>
-    <label class="field">Nguyên liệu · mỗi dòng một món<textarea rows="4" placeholder="4 quả trứng&#10;70 g bột mì số 8&#10;60 ml sữa tươi"></textarea></label>
-    <label class="field">Các bước · mỗi dòng một bước, ghi số phút để tự có hẹn giờ<textarea rows="4" placeholder="Làm nóng lò 150°C, 10 phút&#10;Tách trứng…"></textarea></label>
-    <button class="btn full" style="margin-top:16px;min-height:52px;font-size:16px">Lưu công thức</button>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${PANS.map(p=>`<button data-add-pan="${esc(p)}" class="chip" style="${addPan===p?'background:var(--teal);color:#fff':''}">${esc(p)}</button>`).join('')}</div>
+    <label class="field">Nguyên liệu · mỗi dòng một món<textarea id="add-ings" rows="4" placeholder="4 quả trứng&#10;70 g bột mì số 8&#10;60 ml sữa tươi"></textarea></label>
+    <label class="field">Các bước · mỗi dòng một bước, ghi số phút để tự có hẹn giờ<textarea id="add-steps" rows="4" placeholder="Làm nóng lò 150°C, 10 phút&#10;Tách trứng…"></textarea></label>
+    <button data-save-recipe class="btn full" style="margin-top:16px;min-height:52px;font-size:16px">Lưu công thức</button>
   </section>`;
 }
 
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-recipe],[data-filter],[data-mult],[data-pan],[data-unit],[data-ing-toggle],[data-shop-toggle],[data-shop-kind],[data-kho-tab],[data-tool-toggle],[data-cook-toggle],[data-cook-reset],[data-cook-prev],[data-cook-next]');
+  const el=e.target.closest('[data-recipe],[data-filter],[data-mult],[data-pan],[data-unit],[data-ing-toggle],[data-shop-toggle],[data-shop-kind],[data-kho-tab],[data-tool-toggle],[data-cook-toggle],[data-cook-reset],[data-cook-prev],[data-cook-next],[data-add-group],[data-add-group-new],[data-add-pan],[data-save-recipe]');
   if(!el) return;
   e.preventDefault();
 
@@ -580,6 +589,53 @@ document.addEventListener('click',e=>{
     const r=RECIPES.find(x=>x.id===viewArg)||RECIPES[0];
     if(cookStep>=r.steps.length-1){nav('recipe',viewArg);return;}
     cookStep=Math.min(r.steps.length-1,cookStep+1);cookLeft=r.steps[cookStep].sec;render();return;
+  }
+  if(el.dataset.addGroup!==undefined){addGroup=el.dataset.addGroup;render();return;}
+  if(el.hasAttribute('data-add-group-new')){
+    const g=prompt('Tên nhóm mới:');
+    if(g&&g.trim()){addGroup=g.trim();render();}return;
+  }
+  if(el.dataset.addPan!==undefined){addPan=el.dataset.addPan;render();return;}
+  if(el.hasAttribute('data-save-recipe')){
+    const name=(document.getElementById('add-name')?.value||'').trim();
+    if(!name){alert('Vui lòng nhập tên bánh');return;}
+    const time=(document.getElementById('add-time')?.value||'').trim()||'—';
+    const temp=(document.getElementById('add-temp')?.value||'').trim()||'—';
+    const ingsRaw=(document.getElementById('add-ings')?.value||'').trim();
+    const stepsRaw=(document.getElementById('add-steps')?.value||'').trim();
+    const panLabel=addPan.startsWith('Khay')?addPan:'Khuôn '+addPan.toLowerCase().replace('tròn','tròn').replace('vuông','vuông')+' cm';
+    const tints=['var(--pink)','var(--lav)','var(--sky)','var(--lime)'];
+    const parseIngs=txt=>{
+      if(!txt)return[];
+      const rows=txt.split('\n').filter(l=>l.trim()).map(l=>{
+        const m=l.match(/^([\d.,]+)\s*(g|kg|ml|L|quả|lòng|tấm|muỗng|thìa|cốc)?\s+(.+)/i);
+        if(m)return{name:m[3].trim(),qty:parseFloat(m[1].replace(',','.')),unit:m[2]||'g',perCup:0};
+        return{name:l.trim(),qty:1,unit:'phần',perCup:0};
+      });
+      return[{g:'Nguyên liệu',rows}];
+    };
+    const parseSteps=txt=>{
+      if(!txt)return[];
+      return txt.split('\n').filter(l=>l.trim()).map(l=>{
+        const m=l.match(/(\d+)\s*phút/);
+        return{text:l.trim(),ings:[],sec:m?parseInt(m[1])*60:0,timer:m?l.trim().slice(0,20):''};
+      });
+    };
+    const r={
+      id:Date.now(),name,group:addGroup,time,pan:panLabel,temp,
+      prepTime:time,bakeTime:'—',
+      tint:tints[Math.floor(Math.random()*tints.length)],
+      fav:false,made:0,rating:0,lastMade:'',
+      ingredients:parseIngs(ingsRaw),
+      steps:parseSteps(stepsRaw),
+      logs:[]
+    };
+    RECIPES.push(r);
+    userRecipes.push(r);
+    st.set('userRecipes',userRecipes);
+    addGroup='Bông lan';addPan='Tròn 18';addPreview=null;
+    if(window.GN)GN.toast('Đã lưu công thức '+name);
+    nav('list');return;
   }
 });
 
