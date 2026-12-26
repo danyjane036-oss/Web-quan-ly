@@ -55,7 +55,8 @@ svg.i{width:22px;height:22px;flex:none}
 .bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px}
 .field{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-top:14px}
-.field input,.field textarea{display:block;width:100%;border:0;background:var(--soft);border-radius:16px;padding:12px 14px;font:inherit;font-size:15px;outline:none;margin-top:6px;resize:none}
+.field input,.field textarea{display:block;width:100%;border:0;background:var(--soft);border-radius:16px;padding:12px 14px;font:inherit;font-size:15px;font-weight:400;color:var(--ink);outline:none;margin-top:6px;resize:vertical}
+.field ::placeholder{color:var(--mute)}
 .check-row{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line)}
 .check-box{width:24px;height:24px;border-radius:8px;flex:none;display:grid;place-items:center;border:2px solid var(--line);color:#fff}
 .check-box.on{background:var(--teal);border-color:var(--teal)}
@@ -185,6 +186,9 @@ let userRecipes=st.get('userRecipes',[]);
 userRecipes.forEach(r=>RECIPES.push(r));
 /* Công thức mẫu nằm trong code nên khi xóa phải nhớ lại id; yêu thích lưu riêng theo id */
 let deletedIds=st.get('deleted',[]), favs=st.get('favs',{});
+/* Công thức mẫu đã sửa: lưu bản sửa theo id, chép đè lên bản trong code */
+let edits=st.get('edits',{});
+RECIPES.forEach(r=>{if(edits[r.id])Object.assign(r,edits[r.id])});
 for(let i=RECIPES.length-1;i>=0;i--) if(deletedIds.includes(RECIPES[i].id)) RECIPES.splice(i,1);
 RECIPES.forEach(r=>{if(r.id in favs)r.fav=favs[r.id]});
 const saveCount=()=>st.set('count',RECIPES.length); /* trang chủ đọc số này */
@@ -194,13 +198,62 @@ let view='list', viewArg=null;
 let listFilter=0, shopKind='nl', khoTab='nl', cookStep=0, cookRun=false, cookLeft=0, cookTimer=null;
 let shopDone=st.get('shopDone',{3:true}), recipeDone={}, recipeMult=1, recipePan=18, recipeCup=false;
 let addGroup='Bông lan', addPan='Tròn 18';
+/* Chữ đang gõ trong form, giữ lại khi màn hình vẽ lại (chọn nhóm, chọn khuôn…) */
+let form={}, formStart='';
+const FIELDS=['name','time','temp','prep','bake','ings','steps'];
+const formState=()=>JSON.stringify([form,addGroup,addPan]);
+
+const panLabelOf=p=>!PANS.includes(p)?p:p.startsWith('Khay')?p:'Khuôn '+p.toLowerCase()+' cm';
+function panKeyOf(label){
+  const m=/^Khuôn (\d+) cm$/.exec(label), round=m&&'Tròn '+m[1];
+  return PANS.find(p=>panLabelOf(p)===label)||(PANS.includes(round)?round:label);
+}
+function basePanOf(r){const m=/^Khuôn (?:tròn )?(\d+) cm$/.exec(r.pan);return m?+m[1]:18}
+
+const lines=t=>t.split('\n').map(l=>l.trim()).filter(Boolean);
+function parseIngs(txt,old){
+  const known=(old||[]).flatMap(g=>g.rows), out=[];
+  lines(txt).forEach(l=>{
+    if(l.endsWith(':')){out.push({g:l.slice(0,-1).trim(),rows:[]});return}
+    if(!out.length)out.push({g:'Nguyên liệu',rows:[]});
+    const m=l.match(/^([\d.,]+)\s*(?:(g|kg|ml|L|quả|lòng|tấm|muỗng|thìa|cốc|phần)\s+)?\s*(.+)/i);
+    const row=m&&!isNaN(parseFloat(m[1].replace(',','.')))?{name:m[3].trim(),qty:parseFloat(m[1].replace(',','.')),unit:m[2]||''}:{name:l,qty:1,unit:'phần'};
+    row.perCup=known.find(k=>k.name===row.name&&k.unit===row.unit)?.perCup||0;
+    out[out.length-1].rows.push(row);
+  });
+  return out.filter(g=>g.rows.length);
+}
+function ingsText(groups){
+  const named=groups.length>1||(groups[0]&&groups[0].g!=='Nguyên liệu');
+  return groups.map(g=>(named?g.g+':\n':'')+g.rows.map(r=>r.unit==='phần'&&r.qty===1?r.name:[String(r.qty).replace('.',','),r.unit,r.name].filter(Boolean).join(' ')).join('\n')).join('\n\n');
+}
+function parseSteps(txt,old){
+  const ls=lines(txt), mins=t=>{const m=t.match(/(\d+)\s*phút/);return m?+m[1]*60:0};
+  return ls.map((text,i)=>{
+    const same=(old||[]).find(s=>s.text===text);
+    if(same)return same;
+    const prev=old&&old.length===ls.length?old[i]:null, sec=mins(text);
+    const step={...(prev||{}),text,ings:prev?prev.ings:[]};
+    /* Hẹn giờ theo số phút trong câu; câu không ghi phút thì giữ hẹn giờ cũ nếu trước đó cũng không ghi */
+    if(sec){step.sec=sec;step.timer=prev&&prev.timer&&!mins(prev.text)?prev.timer:text.slice(0,20)}
+    else if(!prev||mins(prev.text)){step.sec=0;step.timer=''}
+    return step;
+  });
+}
+function startEdit(r){
+  const v=x=>x==='—'?'':x||'';
+  addGroup=r.group;addPan=panKeyOf(r.pan);
+  form={name:r.name,time:v(r.time),temp:v(r.temp),prep:v(r.prepTime),bake:v(r.bakeTime),ings:ingsText(r.ingredients),steps:r.steps.map(s=>s.text).join('\n\n')};
+  formStart=formState();
+}
 let ownTools=st.get('ownTools',{'Khuôn':['Tròn 16 cm','Tròn 18 cm','Vuông 20 cm','Khay tart 12 lỗ','Khuôn bánh mì gối'],'Máy':['Lò nướng 25 L','Máy đánh trứng cầm tay'],'Dụng cụ nhỏ':['Cân điện tử','Rây bột','Phới lồng','Spatula','Túi bắt kem','Nhiệt kế lò']});
 
 function nav(v,arg){
   view=v; viewArg=arg??null;
-  if(v==='recipe'){recipeDone={};recipeMult=1;recipePan=18;recipeCup=false;}
+  if(v==='recipe'){recipeDone={};recipeMult=1;recipePan=basePanOf(RECIPES.find(x=>x.id===arg)||RECIPES[0]);recipeCup=false;}
   if(v==='cook'){cookStep=0;cookRun=false;cookLeft=0;clearInterval(cookTimer);cookTimer=null;}
-  if(v==='them'){addGroup='Bông lan';addPan='Tròn 18';addPreview=null;}
+  if(v==='sua'){const r=RECIPES.find(x=>x.id===arg);if(!r)return nav('list');startEdit(r);}
+  if(v==='them'){form={};addGroup='Bông lan';addPan='Tròn 18';addPreview=null;}
   render();
   window.scrollTo(0,0);
   const a=document.getElementById('app');
@@ -217,7 +270,7 @@ function render(){
     case 'cook': a.innerHTML=renderCook(viewArg); break;
     case 'dicho': a.innerHTML=renderShop(); break;
     case 'kho': a.innerHTML=renderKho(); break;
-    case 'them': a.innerHTML=renderAdd(); break;
+    case 'them': case 'sua': a.innerHTML=renderAdd(); break;
     default: a.innerHTML=renderList();
   }
 }
@@ -276,7 +329,7 @@ function renderList(){
 
 function renderRecipe(id){
   const r = RECIPES.find(x=>x.id===id)||RECIPES[0];
-  const basePan=18, f=recipeMult*Math.pow(recipePan/basePan,2);
+  const basePan=basePanOf(r), f=recipeMult*Math.pow(recipePan/basePan,2);
   const vn=(n,d)=>Number(n.toFixed(d)).toLocaleString('vi-VN');
   const segBtn=(vals,cur,setter)=>vals.map(([v,l])=>`<button class="seg" style="background:${cur===v?'var(--teal)':'transparent'};color:${cur===v?'#fff':'var(--ink)'}" data-${setter}="${v}">${l}</button>`).join('');
 
@@ -287,7 +340,7 @@ function renderRecipe(id){
       const d=!!recipeDone[row.name]; if(d) ticked++;
       const v=row.qty*f;
       const amt = row.unit==='quả'||row.unit==='lòng'||row.unit==='tấm' ? Math.max(1,Math.round(v))+' '+row.unit
-        : (recipeCup&&row.perCup ? vn(v/row.perCup,2)+' cốc' : vn(v,0)+' '+row.unit);
+        : (recipeCup&&row.perCup ? vn(v/row.perCup,2)+' cốc' : (vn(v,v<10?1:0)+' '+row.unit).trim());
       return `<button data-ing-toggle="${esc(row.name)}" class="check-row">
         <span class="check-box${d?' on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${IC.check}</svg></span>
         <span style="flex:1;color:${d?'var(--mute)':'var(--ink)'};text-decoration:${d?'line-through':'none'}">${esc(row.name)}</span>
@@ -316,7 +369,7 @@ function renderRecipe(id){
   <section>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="background:#fff">${esc(r.group)}</span><span class="chip" style="background:#fff">Làm ${r.made} lần</span>${r.rating?`<span class="chip" style="background:#fff">★ ${r.rating.toLocaleString('vi-VN')}</span>`:''}</div>
     <h1 style="margin:10px 0 4px;font-size:28px;line-height:1.15">${esc(r.name)}</h1>
-    <p class="mute">Nguồn: tự ghi${r.lastMade?` · sửa lần cuối ${r.lastMade}`:''}</p>
+    <p class="mute">Nguồn: tự ghi${r.edited||r.lastMade?` · sửa lần cuối ${r.edited||r.lastMade}`:''}</p>
     <div class="grid3" style="margin-top:14px">
       <div class="stat"><span>Chuẩn bị</span><b>${esc(r.prepTime)}</b></div>
       <div class="stat"><span>Nướng</span><b>${esc(r.bakeTime)}</b></div>
@@ -327,7 +380,7 @@ function renderRecipe(id){
     <div class="row"><h2 class="sp">Điều chỉnh lượng</h2><span class="chip" style="background:var(--lime)">Hệ số ×${vn(f,2)}</span></div>
     <div><p style="margin:0 0 6px;font-size:13px;color:var(--mute)">Số mẻ</p>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--soft);border-radius:99px;padding:4px">${segBtn([[.5,'×½'],[1,'×1'],[1.5,'×1,5'],[2,'×2']],recipeMult,'mult')}</div></div>
-    <div><p style="margin:0 0 6px;font-size:13px;color:var(--mute)">Khuôn tròn (công thức gốc: 18 cm)</p>
+    <div><p style="margin:0 0 6px;font-size:13px;color:var(--mute)">Khuôn tròn (công thức gốc: ${basePan} cm)</p>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--soft);border-radius:99px;padding:4px">${segBtn([[16,'16 cm'],[18,'18 cm'],[20,'20 cm'],[22,'22 cm']],recipePan,'pan')}</div></div>
   </section>
   <section class="card">
@@ -351,7 +404,7 @@ function renderRecipe(id){
     <div class="row" style="margin-bottom:10px"><h2 class="sp">Nhật ký các lần làm</h2><button class="lnk">Ghi lần mới</button></div>
     ${logs||'<p class="mute">Chưa có lần làm nào. Hãy thử làm!</p>'}
   </section>
-  <button onclick="nav('cook',${r.id})" style="position:sticky;bottom:calc(90px + env(safe-area-inset-bottom));min-height:56px;border-radius:99px;background:var(--hot);color:#fff;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-shadow:0 8px 20px rgba(224,70,155,.3)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.play}</svg>Bắt đầu làm bánh</button>`;
+  ${r.steps.length?`<button onclick="nav('cook',${r.id})" style="position:sticky;bottom:calc(90px + env(safe-area-inset-bottom));min-height:56px;border-radius:99px;background:var(--hot);color:#fff;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-shadow:0 8px 20px rgba(224,70,155,.3)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.play}</svg>Bắt đầu làm bánh</button>`:''}`;
 }
 
 function renderCook(id){
@@ -508,12 +561,14 @@ function renderKho(){
 }
 
 function renderAdd(){
+  const editing=view==='sua', groups=[...new Set([...allGroups(),addGroup])], pans=[...new Set([...PANS,addPan])];
+  const val=k=>esc(form[k]||'');
   return `
   <header class="row">
-    <div class="sp"><p class="mute">Sổ làm bánh</p><h1 style="font-size:28px">Thêm công thức bánh</h1></div>
-    <button class="circ" style="width:48px;height:48px" onclick="nav('list')" aria-label="Đóng">${ic('x',2)}</button>
+    <div class="sp"><p class="mute">Sổ làm bánh</p><h1 style="font-size:28px">${editing?'Sửa công thức':'Thêm công thức bánh'}</h1></div>
+    <button class="circ" style="width:48px;height:48px" onclick="closeForm()" aria-label="Đóng">${ic('x',2)}</button>
   </header>
-  <section style="background:var(--teal);color:#fff;border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:10px">
+  ${editing?'':`<section style="background:var(--teal);color:#fff;border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:10px">
     <b style="font-size:17px">Dán link công thức</b>
     <p style="margin:0;font-size:14px;color:var(--sky)">Tự tách tên, ảnh, nguyên liệu và các bước từ trang web hoặc video. Bạn xem lại trước khi lưu.</p>
     <label style="display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:99px;padding:0 6px 0 16px;min-height:52px">
@@ -532,20 +587,24 @@ function renderAdd(){
       <span style="width:52px;height:52px;border-radius:50%;background:var(--lav);display:grid;place-items:center;flex:none">${ic('edit')}</span>
       <span style="flex:1"><b style="display:block;font-size:16px">Tự nhập</b><small style="display:block;font-size:13px;color:var(--mute);line-height:1.4">Mỗi dòng một nguyên liệu, tự nhận số lượng và đơn vị</small></span>
     </button>
-  </div>
+  </div>`}
   <section class="card" style="padding:4px 18px 18px">
-    <label class="field">Tên bánh<input id="add-name" placeholder="Ví dụ: Bông lan trứng muối"></label>
+    <label class="field">Tên bánh<input id="add-name" data-f="name" value="${val('name')}" placeholder="Ví dụ: Bông lan trứng muối"></label>
     <span class="field">Nhóm</span>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${allGroups().map(g=>`<button data-add-group="${esc(g)}" class="chip" style="${addGroup===g?'background:var(--pink);outline:2px solid var(--hot)':''}">${esc(g)}</button>`).join('')}<button data-add-group-new class="chip">+ Nhóm mới</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${groups.map(g=>`<button data-add-group="${esc(g)}" class="chip" style="${addGroup===g?'background:var(--pink);outline:2px solid var(--hot)':''}">${esc(g)}</button>`).join('')}<button data-add-group-new class="chip">+ Nhóm mới</button></div>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-      <label class="field">Tổng thời gian<input id="add-time" placeholder="60 phút"></label>
-      <label class="field">Nhiệt lò<input id="add-temp" placeholder="150°C"></label>
+      <label class="field">Tổng thời gian<input id="add-time" data-f="time" value="${val('time')}" placeholder="60 phút"></label>
+      <label class="field">Nhiệt lò<input id="add-temp" data-f="temp" value="${val('temp')}" placeholder="150°C"></label>
+      <label class="field">Chuẩn bị<input id="add-prep" data-f="prep" value="${val('prep')}" placeholder="20 phút"></label>
+      <label class="field">Nướng<input id="add-bake" data-f="bake" value="${val('bake')}" placeholder="40 phút"></label>
     </div>
     <span class="field">Cỡ khuôn gốc (để tự quy đổi khi đổi khuôn)</span>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${PANS.map(p=>`<button data-add-pan="${esc(p)}" class="chip" style="${addPan===p?'background:var(--teal);color:#fff':''}">${esc(p)}</button>`).join('')}</div>
-    <label class="field">Nguyên liệu · mỗi dòng một món<textarea id="add-ings" rows="4" placeholder="4 quả trứng&#10;70 g bột mì số 8&#10;60 ml sữa tươi"></textarea></label>
-    <label class="field">Các bước · mỗi dòng một bước, ghi số phút để tự có hẹn giờ<textarea id="add-steps" rows="4" placeholder="Làm nóng lò 150°C, 10 phút&#10;Tách trứng…"></textarea></label>
-    <button data-save-recipe class="btn full" style="margin-top:16px;min-height:52px;font-size:16px">Lưu công thức</button>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${pans.map(p=>`<button data-add-pan="${esc(p)}" class="chip" style="${addPan===p?'background:var(--teal);color:#fff':''}">${esc(p)}</button>`).join('')}</div>
+    <label class="field">Nguyên liệu · mỗi dòng một món, dòng kết thúc bằng dấu : là tên nhóm<textarea id="add-ings" data-f="ings" rows="${editing?12:4}" placeholder="4 quả trứng&#10;70 g bột mì số 8&#10;60 ml sữa tươi">
+${val('ings')}</textarea></label>
+    <label class="field">Các bước · mỗi dòng một bước, ghi số phút để tự có hẹn giờ<textarea id="add-steps" data-f="steps" rows="${editing?12:4}" placeholder="Làm nóng lò 150°C, 10 phút&#10;Tách trứng…">
+${val('steps')}</textarea></label>
+    <button data-save-recipe class="btn full" style="margin-top:16px;min-height:52px;font-size:16px">${editing?'Lưu thay đổi':'Lưu công thức'}</button>
   </section>`;
 }
 
@@ -604,38 +663,27 @@ document.addEventListener('click',e=>{
   }
   if(el.dataset.addPan!==undefined){addPan=el.dataset.addPan;render();return;}
   if(el.hasAttribute('data-save-recipe')){
-    const name=(document.getElementById('add-name')?.value||'').trim();
+    const f=Object.fromEntries(FIELDS.map(k=>[k,(form[k]||'').trim()])), name=f.name;
     if(!name){alert('Vui lòng nhập tên bánh');return;}
-    const time=(document.getElementById('add-time')?.value||'').trim()||'—';
-    const temp=(document.getElementById('add-temp')?.value||'').trim()||'—';
-    const ingsRaw=(document.getElementById('add-ings')?.value||'').trim();
-    const stepsRaw=(document.getElementById('add-steps')?.value||'').trim();
-    const panLabel=addPan.startsWith('Khay')?addPan:'Khuôn '+addPan.toLowerCase().replace('tròn','tròn').replace('vuông','vuông')+' cm';
+    const old=view==='sua'?RECIPES.find(x=>x.id===viewArg):null;
+    const data={name,group:addGroup,time:f.time||'—',temp:f.temp||'—',
+      pan:old&&addPan===panKeyOf(old.pan)?old.pan:panLabelOf(addPan),
+      prepTime:f.prep||(old?'—':f.time||'—'),bakeTime:f.bake||'—',
+      ingredients:parseIngs(f.ings,old?.ingredients),steps:parseSteps(f.steps,old?.steps)};
+    if(old){
+      const d=new Date();
+      data.edited=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+      Object.assign(old,data);
+      if(userRecipes.includes(old))st.set('userRecipes',userRecipes);
+      else{edits[old.id]=data;st.set('edits',edits)}
+      listFilter=0;nav('recipe',old.id);
+      if(window.GN)GN.toast('Đã lưu thay đổi');
+      return;
+    }
     const tints=['var(--pink)','var(--lav)','var(--sky)','var(--lime)'];
-    const parseIngs=txt=>{
-      if(!txt)return[];
-      const rows=txt.split('\n').filter(l=>l.trim()).map(l=>{
-        const m=l.match(/^([\d.,]+)\s*(g|kg|ml|L|quả|lòng|tấm|muỗng|thìa|cốc)?\s+(.+)/i);
-        if(m)return{name:m[3].trim(),qty:parseFloat(m[1].replace(',','.')),unit:m[2]||'g',perCup:0};
-        return{name:l.trim(),qty:1,unit:'phần',perCup:0};
-      });
-      return[{g:'Nguyên liệu',rows}];
-    };
-    const parseSteps=txt=>{
-      if(!txt)return[];
-      return txt.split('\n').filter(l=>l.trim()).map(l=>{
-        const m=l.match(/(\d+)\s*phút/);
-        return{text:l.trim(),ings:[],sec:m?parseInt(m[1])*60:0,timer:m?l.trim().slice(0,20):''};
-      });
-    };
-    const r={
-      id:Date.now(),name,group:addGroup,time,pan:panLabel,temp,
-      prepTime:time,bakeTime:'—',
+    const r={id:Date.now(),...data,
       tint:tints[Math.floor(Math.random()*tints.length)],
-      fav:false,made:0,rating:0,lastMade:'',
-      ingredients:parseIngs(ingsRaw),
-      steps:parseSteps(stepsRaw),
-      logs:[]
+      fav:false,made:0,rating:0,lastMade:'',logs:[]
     };
     RECIPES.push(r);
     userRecipes.push(r);
@@ -659,19 +707,27 @@ function menuSheet(title,body){
 function openMenu(id){
   const r=RECIPES.find(x=>x.id===id);if(!r)return;
   menuFrom='[data-menu]';
-  menuSheet(r.name,`<div class="gn-qa"><button data-m="ask" data-id="${id}" style="color:#b42318"><span style="background:#fbd5d5">${ic('trash')}</span>Xóa công thức</button></div>`);
+  menuSheet(r.name,`<div class="gn-qa"><button data-m="edit" data-id="${id}"><span style="background:var(--lav)">${ic('edit')}</span>Chỉnh sửa công thức</button><button data-m="ask" data-id="${id}" style="color:#b42318"><span style="background:#fbd5d5">${ic('trash')}</span>Xóa công thức</button></div>`);
 }
 function askDelete(id){
   const r=RECIPES.find(x=>x.id===id);if(!r)return;
   menuSheet('Xóa công thức?',`<p style="margin-top:8px">“${esc(r.name)}” sẽ bị xóa khỏi sổ, kể cả nhật ký các lần làm. Không khôi phục lại được.</p>
     <div class="grid2" style="margin-top:16px"><button class="btn ghost" data-m="close" style="min-height:52px">Giữ lại</button><button class="btn" data-m="del" data-id="${id}" style="min-height:52px;background:#b42318">Xóa</button></div>`);
 }
+function closeForm(){
+  if(view!=='sua')return nav('list');
+  if(formState()===formStart)return nav('recipe',viewArg);
+  menuSheet('Bỏ các thay đổi?',`<p style="margin-top:8px">Bạn chưa lưu phần vừa sửa.</p>
+    <div class="grid2" style="margin-top:16px"><button class="btn ghost" data-m="leave" style="min-height:52px">Bỏ thay đổi</button><button class="btn" data-m="close" style="min-height:52px">Sửa tiếp</button></div>`);
+}
+document.addEventListener('input',e=>{const k=e.target.dataset.f;if(k)form[k]=e.target.value});
 function deleteRecipe(id){
   const i=RECIPES.findIndex(x=>x.id===id);if(i<0)return;
   const [r]=RECIPES.splice(i,1);
   if(userRecipes.some(x=>x.id===id)){userRecipes=userRecipes.filter(x=>x.id!==id);st.set('userRecipes',userRecipes)}
   else{deletedIds.push(id);st.set('deleted',deletedIds)}
   delete favs[id];st.set('favs',favs);
+  delete edits[id];st.set('edits',edits);
   saveCount();listFilter=0;
   menuFrom=null;closeMenu();nav('list');
   if(window.GN)GN.toast('Đã xóa '+r.name);
@@ -686,6 +742,8 @@ document.addEventListener('click',e=>{
   }
   const m=el.dataset.m;
   if(m==='close'){if(el.classList.contains('gn-ov')&&e.target!==el)return;return closeMenu()}
+  if(m==='edit'){menuFrom=null;closeMenu();return nav('sua',+el.dataset.id)}
+  if(m==='leave'){menuFrom=null;closeMenu();return nav('recipe',viewArg)}
   if(m==='ask')return askDelete(+el.dataset.id);
   if(m==='del')return deleteRecipe(+el.dataset.id);
 });
