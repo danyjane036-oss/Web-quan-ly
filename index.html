@@ -142,7 +142,7 @@ const remain = () => Math.max(0, SAMPLE.calo.goal - SAMPLE.calo.eaten);
 const BOOKS = [
   { id: 'travel', name: 'Du lịch', icon: 'travel', bg: 'var(--teal)', dark: true, wide: true, href: TRAVEL_URL, sub: () => 'Mở Sổ tay du lịch' },
   { id: 'books', name: 'Tủ sách', icon: 'book', bg: 'var(--pink)', href: '#sach', sub: () => `${SAMPLE.bookCount} cuốn · ${SAMPLE.books.length} đang đọc` },
-  { id: 'recipes', name: 'Làm bánh', icon: 'cake', bg: 'var(--lav)', href: '#congthuc', sub: () => '24 công thức' },
+  { id: 'recipes', name: 'Làm bánh', icon: 'cake', bg: 'var(--lav)', href: '/lam-banh', sub: () => `${store.get('banh-count', 6)} công thức` },
   { id: 'yarn', name: 'Đan móc len', icon: 'yarn', bg: 'var(--sky)', href: '#congthuc', sub: () => '11 mẫu · 4 đang bán' },
   { id: 'calo', name: 'Calories', icon: 'flame', bg: 'var(--lime)', href: '#calo', sub: () => `Còn ${fmt(remain())} kcal hôm nay` },
   { id: 'eika', name: "Eika's Languages", bg: '#fff', wide: true, ext: true, href: 'https://eika-languages.vercel.app/', sub: () => 'Mở trang học ngôn ngữ' }
@@ -171,7 +171,7 @@ function home() {
     <div><b>${esc(k.title)}</b><small>${esc(k.author)}</small></div>
     <div><div class="bar"><i style="width:${Math.round(k.page / k.total * 100)}%;background:var(--hot)"></i></div><small style="font-size:12px">Trang ${k.page}/${k.total}</small></div></a>`).join('')
     + `<a class="bk" href="#sach"><div class="cv" style="background:var(--pink)">${COVER}</div><div><b>Muốn đọc tiếp</b><small>Danh sách chờ: ${SAMPLE.wishlist}</small></div></a>`;
-  const recipes = SAMPLE.recipes[ui.tab].map(r => `<a class="rc" href="#congthuc"><span class="th" style="background:${r.tint}">${THUMB[ui.tab]}</span>
+  const recipes = SAMPLE.recipes[ui.tab].map(r => `<a class="rc" href="${ui.tab === 'banh' ? '/lam-banh' : '#congthuc'}"><span class="th" style="background:${r.tint}">${THUMB[ui.tab]}</span>
     <div><b>${esc(r.name)}</b><div class="meta"><span class="chip sm">${esc(r.a)}</span><span class="chip sm">${esc(r.b)}</span></div></div>
     <span style="color:var(--mute)">${ic('chev')}</span></a>`).join('');
 

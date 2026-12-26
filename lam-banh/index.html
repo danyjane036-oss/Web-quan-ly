@@ -91,7 +91,8 @@ const IC = {
   prev:'<path d="M15 5l-7 7 7 7"/>',
   bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   screen:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
-  check:'<path d="M5 12l5 5 9-10"/>'
+  check:'<path d="M5 12l5 5 9-10"/>',
+  trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'
 };
 
 const BANH_THUMB = '<svg width="64" height="56" viewBox="0 0 40 36" aria-hidden="true"><path d="M4 18h32l-3 14H7z" fill="#fff" stroke="#14242a" stroke-width="2" stroke-linejoin="round"/><path d="M6 18q3-12 14-12t14 12" fill="#f3cbe7" stroke="#14242a" stroke-width="2"/><circle cx="20" cy="5" r="3" fill="#e0469b"/></svg>';
@@ -147,7 +148,6 @@ const PANS = ['Tròn 16','Tròn 18','Tròn 20','Vuông 20','Khay cookie'];
 const BASE_GROUPS = ['Bông lan','Cookie','Tart','Bánh mì'];
 function allGroups(){const s=new Set(BASE_GROUPS);RECIPES.forEach(r=>{if(r.group)s.add(r.group)});return[...s]}
 function getGroups(){return['Tất cả','Yêu thích',...allGroups(),'Muốn thử']}
-const GROUPS = getGroups();
 
 const SHOP_ITEMS = [
   {id:1,k:'nl',name:'Bột mì số 13',qty:'1 kg',price:'~32.000 đ',why:'Sắp hết trong kho'},
@@ -183,6 +183,12 @@ const st = {
 
 let userRecipes=st.get('userRecipes',[]);
 userRecipes.forEach(r=>RECIPES.push(r));
+/* Công thức mẫu nằm trong code nên khi xóa phải nhớ lại id; yêu thích lưu riêng theo id */
+let deletedIds=st.get('deleted',[]), favs=st.get('favs',{});
+for(let i=RECIPES.length-1;i>=0;i--) if(deletedIds.includes(RECIPES[i].id)) RECIPES.splice(i,1);
+RECIPES.forEach(r=>{if(r.id in favs)r.fav=favs[r.id]});
+const saveCount=()=>st.set('count',RECIPES.length); /* trang chủ đọc số này */
+saveCount();
 
 let view='list', viewArg=null;
 let listFilter=0, shopKind='nl', khoTab='nl', cookStep=0, cookRun=false, cookLeft=0, cookTimer=null;
@@ -217,6 +223,7 @@ function render(){
 }
 
 function renderList(){
+  const GROUPS = getGroups();
   const favCount = RECIPES.filter(r=>r.fav).length;
   const filter = GROUPS[listFilter];
   const filtered = filter==='Tất cả' ? RECIPES
@@ -224,12 +231,12 @@ function renderList(){
     : filter==='Muốn thử' ? RECIPES.filter(r=>r.made===0)
     : RECIPES.filter(r=>r.group===filter);
 
-  const continueR = RECIPES[0];
+  const continueR = RECIPES.find(r=>r.id===1); /* thẻ mẫu, chỉ hiện khi công thức này còn */
   const C = 2*Math.PI*30, pct=.44, dash=(pct*C).toFixed(1)+' '+C.toFixed(1);
 
   const chips = GROUPS.map((g,i)=>{
     const label = i===0 ? g+' '+RECIPES.length : g;
-    return `<button data-filter="${i}" class="chip" style="background:${listFilter===i?'var(--ink)':'var(--card)'};color:${listFilter===i?'#fff':'var(--ink)'};min-height:36px;padding:0 14px">${esc(label)}</button>`;
+    return `<button data-filter="${i}" class="chip" style="flex:none;background:${listFilter===i?'var(--ink)':'var(--card)'};color:${listFilter===i?'#fff':'var(--ink)'};min-height:36px;padding:0 14px">${esc(label)}</button>`;
   }).join('');
 
   const items = filtered.map(r=>`<a href="#" data-recipe="${r.id}" style="background:var(--card);border-radius:26px;padding:10px 10px 14px;display:flex;flex-direction:column;gap:10px">
@@ -252,18 +259,18 @@ function renderList(){
     <button aria-selected="false" onclick="nav('dicho')">Đi chợ</button>
     <button aria-selected="false" onclick="nav('kho')">Kho</button>
   </div>
-  <a href="#" data-recipe="${continueR.id}" data-cook="1" style="display:flex;gap:14px;align-items:center;background:var(--teal);color:#fff;border-radius:28px;padding:16px">
+  ${continueR?`<a href="#" data-recipe="${continueR.id}" data-cook="1" style="display:flex;gap:14px;align-items:center;background:var(--teal);color:#fff;border-radius:28px;padding:16px">
     <div style="position:relative;width:72px;height:72px;flex:none">
       <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="8"/><circle cx="36" cy="36" r="30" fill="none" stroke="var(--pink)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${dash}" transform="rotate(-90 36 36)"/></svg>
       <b style="position:absolute;inset:0;display:grid;place-items:center;font-size:15px">44%</b>
     </div>
     <div style="flex:1;min-width:0"><p style="margin:0;font-size:13px;color:var(--sky)">Đang làm dở</p><b style="display:block;font-size:17px;line-height:1.3">${esc(continueR.name)}</b><p style="margin:2px 0 0;font-size:13px;color:var(--sky)">Bước 4/9 · hẹn giờ còn 12:30</p></div>
     <span style="min-height:40px;padding:0 14px;border-radius:99px;background:#fff;color:var(--teal);font-weight:600;font-size:14px;display:inline-flex;align-items:center">Tiếp tục</span>
-  </a>
+  </a>`:''}
   <div style="display:flex;gap:8px;overflow-x:auto;margin-right:-16px;padding-right:16px;scrollbar-width:none">${chips}</div>
   <section>
     <div style="display:flex;align-items:baseline;margin-bottom:12px"><h2 class="sp">Công thức bánh</h2><span class="mute">Mới làm gần đây</span></div>
-    <div class="grid2">${items}</div>
+    ${items?`<div class="grid2">${items}</div>`:'<p class="mute">Chưa có công thức nào ở mục này.</p>'}
   </section>`;
 }
 
@@ -301,8 +308,8 @@ function renderRecipe(id){
     ${BANH_ART}
     <button onclick="nav('list')" aria-label="Quay lại" style="position:absolute;top:12px;left:12px;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center">${ic('back')}</button>
     <div style="position:absolute;top:12px;right:12px;display:flex;gap:8px">
-      <button aria-label="${r.fav?'Bỏ yêu thích':'Yêu thích'}" style="width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;color:${r.fav?'var(--hot)':'var(--mute)'}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.heart}</svg></button>
-      <button aria-label="Thêm" style="width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.dots}</svg></button>
+      <button data-fav="${r.id}" aria-label="${r.fav?'Bỏ yêu thích':'Yêu thích'}" style="width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;color:${r.fav?'var(--hot)':'var(--mute)'}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.heart}</svg></button>
+      <button data-menu="${r.id}" aria-label="Tùy chọn công thức" aria-haspopup="dialog" style="width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.dots}</svg></button>
     </div>
     <span class="chip" style="position:absolute;left:14px;bottom:14px;background:#fff">Ảnh của bạn sẽ hiện ở đây</span>
   </div>
@@ -633,11 +640,56 @@ document.addEventListener('click',e=>{
     RECIPES.push(r);
     userRecipes.push(r);
     st.set('userRecipes',userRecipes);
+    saveCount();listFilter=0;
     addGroup='Bông lan';addPan='Tròn 18';addPreview=null;
     if(window.GN)GN.toast('Đã lưu công thức '+name);
     nav('list');return;
   }
 });
+
+/* ===== Menu 3 chấm của công thức ===== */
+const menuLayer=document.createElement('div');document.body.append(menuLayer);
+let menuFrom=null;
+function closeMenu(){if(!menuLayer.innerHTML)return;menuLayer.innerHTML='';if(menuFrom)document.querySelector(menuFrom)?.focus();menuFrom=null}
+function menuSheet(title,body){
+  menuLayer.innerHTML=`<div class="gn-ov" data-m="close"><div class="gn-sh" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="gn-hd"><h2 style="overflow-wrap:anywhere">${esc(title)}</h2><button class="gn-x" data-m="close" aria-label="Đóng">${ic('x')}</button></div>${body}</div></div>`;
+  menuLayer.querySelector('.gn-sh [data-m]').focus();
+}
+function openMenu(id){
+  const r=RECIPES.find(x=>x.id===id);if(!r)return;
+  menuFrom='[data-menu]';
+  menuSheet(r.name,`<div class="gn-qa"><button data-m="ask" data-id="${id}" style="color:#b42318"><span style="background:#fbd5d5">${ic('trash')}</span>Xóa công thức</button></div>`);
+}
+function askDelete(id){
+  const r=RECIPES.find(x=>x.id===id);if(!r)return;
+  menuSheet('Xóa công thức?',`<p style="margin-top:8px">“${esc(r.name)}” sẽ bị xóa khỏi sổ, kể cả nhật ký các lần làm. Không khôi phục lại được.</p>
+    <div class="grid2" style="margin-top:16px"><button class="btn ghost" data-m="close" style="min-height:52px">Giữ lại</button><button class="btn" data-m="del" data-id="${id}" style="min-height:52px;background:#b42318">Xóa</button></div>`);
+}
+function deleteRecipe(id){
+  const i=RECIPES.findIndex(x=>x.id===id);if(i<0)return;
+  const [r]=RECIPES.splice(i,1);
+  if(userRecipes.some(x=>x.id===id)){userRecipes=userRecipes.filter(x=>x.id!==id);st.set('userRecipes',userRecipes)}
+  else{deletedIds.push(id);st.set('deleted',deletedIds)}
+  delete favs[id];st.set('favs',favs);
+  saveCount();listFilter=0;
+  menuFrom=null;closeMenu();nav('list');
+  if(window.GN)GN.toast('Đã xóa '+r.name);
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-menu],[data-fav],[data-m]');if(!el)return;
+  if(el.dataset.menu)return openMenu(+el.dataset.menu);
+  if(el.dataset.fav){
+    const r=RECIPES.find(x=>x.id===+el.dataset.fav);if(!r)return;
+    r.fav=!r.fav;favs[r.id]=r.fav;st.set('favs',favs);render();
+    document.querySelector('[data-fav]')?.focus({preventScroll:true});return;
+  }
+  const m=el.dataset.m;
+  if(m==='close'){if(el.classList.contains('gn-ov')&&e.target!==el)return;return closeMenu()}
+  if(m==='ask')return askDelete(+el.dataset.id);
+  if(m==='del')return deleteRecipe(+el.dataset.id);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 
 function pickImage(cb){
   const inp=document.createElement('input');
