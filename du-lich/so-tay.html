@@ -185,7 +185,8 @@ const I={lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
  check:'<path d="M5 12l5 5 9-10"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
- sheet:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',down:'<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>'
+ sheet:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',down:'<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>',
+ link:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>'
 };
 const ic=(n,sw=1.8)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 const ART={
@@ -488,7 +489,7 @@ function tripView(t){
   const mx=Math.max(1,...t.stays.map(s=>+s.price||0));
   body=`<div class="row" style="margin:4px 2px 12px"><p class="mute sp">So sánh các chỗ ở rồi chọn một. Chỗ được chọn tự vào chi phí cố định, kèm tag cọc.</p><button class="ico ed" data-add="stay" style="background:var(--pink)" aria-label="Thêm chỗ ở">${ic('plus',2.2)}</button></div>
   ${Object.keys(g).length?Object.entries(g).map(([name,arr])=>`<h3 style="margin:16px 4px 8px">${esc(name)}</h3>${arr.map(s=>`<div class="card stay ${s.chosen?'on':''}" style="margin-top:8px">
-   <div class="row"><div class="sp"><b>${esc(s.name)}</b><p class="mute">${esc(s.note||'')}</p></div><button class="chip ${s.chosen?'good':''} ${s.chosen?'':'ed'}" data-choose="${esc(s.id)}" style="min-height:36px">${s.chosen?'Đã chọn':'Chọn'}</button></div>
+   <div class="row"><div class="sp"><b>${esc(s.name)}</b><p class="mute">${esc(s.note||'')}</p>${s.link?`<a href="${esc(s.link)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--teal);text-decoration:none;margin-top:4px">${ic('link')}Xem booking</a>`:''}</div><button class="chip ${s.chosen?'good':''} ${s.chosen?'':'ed'}" data-choose="${esc(s.id)}" style="min-height:36px">${s.chosen?'Đã chọn':'Chọn'}</button></div>
    <div class="row" style="margin-top:10px"><div class="sp" style="height:10px;border-radius:5px;background:var(--soft)"><div style="height:100%;width:${s.price/mx*100}%;border-radius:5px;background:${s.chosen?'var(--teal)':'var(--lav)'}"></div></div><b>${m(s.price)}</b><span class="mute">/${+s.nights||1} đêm</span><button class="ico ed" data-stay="${esc(s.id)}" aria-label="Sửa">${ic('edit')}</button></div></div>`).join('')}`).join(''):'<p class="empty card">Chưa có lựa chọn chỗ ở nào</p>'}`;
  }
  if(ui.tt==='pack'){
@@ -615,8 +616,8 @@ function editFixed(t,f){
   isNew?null:()=>{const T=trip(tid);if(T)T.fixed=T.fixed.filter(i=>i.id!==id)});
 }
 function editStay(t,s){
- const isNew=!s;s=s||{group:'',name:'',price:0,nights:1,note:'',chosen:false};const id=s.id,tid=t.id;
- sheet(isNew?'Thêm chỗ ở':'Sửa chỗ ở',[{k:'group',l:'Khu vực',ph:'Đà Nẵng',half:1},{k:'nights',l:'Số đêm',t:'number',half:1},{k:'name',l:'Tên khách sạn / homestay'},{k:'price',l:'Giá cả kỳ',t:'money'},{k:'note',l:'Ghi chú',t:'area'}],s,
+ const isNew=!s;s=s||{group:'',name:'',price:0,nights:1,note:'',link:'',chosen:false};const id=s.id,tid=t.id;
+ sheet(isNew?'Thêm chỗ ở':'Sửa chỗ ở',[{k:'group',l:'Khu vực',ph:'Đà Nẵng',half:1},{k:'nights',l:'Số đêm',t:'number',half:1},{k:'name',l:'Tên khách sạn / homestay'},{k:'link',l:'Link booking',ph:'https://booking.com/...'},{k:'price',l:'Giá cả kỳ',t:'money'},{k:'note',l:'Ghi chú',t:'area'}],s,
   o=>{if(!o.name)return false;const T=trip(tid);if(isNew)T.stays.push({id:uid(),...s,...o});else{const it=T.stays.find(i=>i.id===id);if(it)Object.assign(it,o)}},
   isNew?null:()=>{const T=trip(tid);T.stays=T.stays.filter(i=>i.id!==id)});
 }
@@ -731,7 +732,7 @@ function exportTrip(t){
  R.push(['','','Tổng',V(estTotal(t)),V(actTotal(t))],[],['CHI PHÍ CỐ ĐỊNH'],['Khoản','Tổng','Mỗi người','Người đặt','Đã thanh toán','Cần cọc','Đã cọc','Hình thức','Note','Review']);
  t.fixed.forEach(f=>R.push([f.name,V(f.amount),V(f.amount/(f.split.length||n(t))),f.booker?nick(f.booker):'',f.paid?'TRUE':'FALSE',V(f.depReq),V(f.deposit),PM[f.pm]?.[0]||'',f.note,f.review||'']));
  R.push(['Tổng',V(fixedTotal(t))],[],['Mỗi người',V((fixedTotal(t)+(actTotal(t)||estTotal(t)))/n(t))]);
- if(t.stays.length){R.push([],['CHỖ Ở'],['Khu vực','Tên','Giá','Số đêm','Note','Đã chọn']);t.stays.forEach(s=>R.push([s.group,s.name,V(s.price),s.nights,s.note,s.chosen?'x':'']))}
+ if(t.stays.length){R.push([],['CHỖ Ở'],['Khu vực','Tên','Giá','Số đêm','Link','Note','Đã chọn']);t.stays.forEach(s=>R.push([s.group,s.name,V(s.price),s.nights,s.link||'',s.note,s.chosen?'x':'']))}
  if(hasFund(t)){const F=fundState(t);R.push([],['QUỸ CHUNG'],['Người giữ','Đầu chuyến','Đã chi từ quỹ','Đang giữ','Đã ứng tiền riêng']);Object.entries(F.P).filter(([x,p])=>isHolder(t,x)||p.held||p.owed).forEach(([x,p])=>R.push([nick(x),V(p.start),V(p.spent),V(p.held)||0,V(p.owed)]));R.push(['Tổng quỹ',V(F.total),V(F.used),'Còn lại',V(F.left)||0]);[...F.out,...F.split].forEach(o=>R.push([nick(o.from),'trả lại',nick(o.to),V(o.amount)]));if(F.miss.length)R.push([`${F.miss.length} khoản chưa tính vào quỹ`])}
  if(t.type==='ff'){const{out}=settle(t);R.push([],['QUYẾT TOÁN'],['Người chuyển','Người nhận','Số tiền']);out.forEach(o=>R.push([nick(o.from),nick(o.to),o.amount*1000]))}
  if(t.pack.length){R.push([],['HÀNH LÝ'],['Nhóm','Món','Đã soạn']);t.pack.forEach(p=>R.push([p.cat,p.t,p.done?'x':'']))}
