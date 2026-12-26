@@ -42,7 +42,11 @@ fetch('/du-lich/so-tay.html', { cache: 'no-cache' }).then(r => r.text()).then(h 
        .replace("Chuyến solo và CCCD đang khoá", "Chuyến solo và thông tin người đi đang khoá")
        .replace("xem và sửa chuyến solo, CCCD và mã", "xem và sửa chuyến solo, thông tin người đi và mã")
        .replace("mã hoá chuyến solo, CCCD và vé", "mã hoá chuyến solo, thông tin người đi và vé")
-       .replace("justify-content:center;z-index:9}", "justify-content:center;z-index:65}");
+       .replace("justify-content:center;z-index:9}", "justify-content:center;z-index:65}")
+       /* Sắp xếp điểm du lịch theo thời gian + đường phân cách buổi chiều/tối */
+       .replace(".it+.it{margin-top:8px}", ".it+.it{margin-top:8px}\n.buoi-sep{display:flex;align-items:center;gap:10px;margin:16px 4px 10px;color:var(--mute);font-size:13px;font-weight:500;letter-spacing:.3px}\n.buoi-sep::after{content:'';flex:1;height:1px;background:var(--line)}")
+       .replace("const its=t.items.filter(x=>x.day===ui.day);", "const _pt=s=>{const m=String(s||'').match(/(\\d+)h(\\d*)/i);return m?+m[1]*60+(+m[2]||0):9999};const its=t.items.filter(x=>x.day===ui.day).sort((a,b)=>_pt(a.time)-_pt(b.time));")
+       .replace("${its.length?its.map(x=>itemH(x,t)).join(''):'<p class=\"empty card\">Chưa có hoạt động nào cho ngày này</p>'}", "${its.length?(()=>{let r='',s12=false,s17=false;its.forEach(x=>{const mn=_pt(x.time);if(!s12&&mn>=720){s12=true;r+='<div class=\"buoi-sep\"><span>Buổi chiều</span></div>'}if(!s17&&mn>=1020){s17=true;r+='<div class=\"buoi-sep\"><span>Buổi tối</span></div>'}r+=itemH(x,t)});return r})():'<p class=\"empty card\">Chưa có hoạt động nào cho ngày này</p>'}");
   document.open(); document.write(h); document.close();
 }).catch(() => { document.querySelector('p').textContent = 'Không mở được sổ tay. Kiểm tra mạng rồi tải lại trang.' });
 </script>
