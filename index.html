@@ -99,11 +99,6 @@ const SAMPLE = {
       { name: 'Bông lan trứng muối', a: '60 phút', b: 'Khuôn 18 cm', tint: 'var(--pink)' },
       { name: 'Cookie bơ đậu phộng', a: '35 phút', b: '24 cái', tint: 'var(--lime)' },
       { name: 'Tart trứng ngàn lớp', a: '50 phút', b: '12 cái', tint: 'var(--lav)' }
-    ],
-    len: [
-      { name: 'Khăn len lá ren', a: 'Đan · hàng 35/80', b: '350.000 đ', tint: 'var(--sky)' },
-      { name: 'Túi tote hạt gạo lót vải', a: 'Móc · vòng 18/42', b: '380.000 đ', tint: 'var(--lav)' },
-      { name: 'Thỏ amigurumi', a: 'Móc 3 mm', b: 'Muốn làm', tint: 'var(--pink)' }
     ]
   }
 };
@@ -143,7 +138,7 @@ const BOOKS = [
   { id: 'travel', name: 'Du lịch', icon: 'travel', bg: 'var(--teal)', dark: true, wide: true, href: TRAVEL_URL, sub: () => 'Mở Sổ tay du lịch' },
   { id: 'books', name: 'Tủ sách', icon: 'book', bg: 'var(--pink)', href: '#sach', sub: () => `${SAMPLE.bookCount} cuốn · ${SAMPLE.books.length} đang đọc` },
   { id: 'recipes', name: 'Làm bánh', icon: 'cake', bg: 'var(--lav)', href: '/lam-banh', sub: () => `${store.get('banh-count', 6)} công thức` },
-  { id: 'yarn', name: 'Đan móc len', icon: 'yarn', bg: 'var(--sky)', href: '#congthuc', sub: () => '11 mẫu · 4 đang bán' },
+  { id: 'yarn', name: 'Đan móc len', icon: 'yarn', bg: 'var(--sky)', href: '/dan-moc', sub: () => { const c = store.get('danmoc-count', null); return c ? `${c.n} mẫu · ${c.sell} đang bán` : 'Mở sổ đan móc' } },
   { id: 'calo', name: 'Calories', icon: 'flame', bg: 'var(--lime)', href: '#calo', sub: () => `Còn ${fmt(remain())} kcal hôm nay` },
   { id: 'eika', name: "Eika's Languages", bg: '#fff', wide: true, ext: true, href: 'https://eika-languages.vercel.app/', sub: () => 'Mở trang học ngôn ngữ' }
 ];
@@ -160,6 +155,11 @@ function daysTo(iso) { const t = new Date(); t.setHours(0, 0, 0, 0); return Math
 function dm(iso) { const [y, m, d] = iso.split('-').map(Number); return { d, m, y } }
 const linkAttrs = b => b.ext ? `href="${b.href}" target="_blank" rel="noopener"` : `href="${b.href}"`;
 
+/* 3 mẫu đan móc làm gần nhất, đọc từ bản lưu trong máy của trang /dan-moc */
+const YARN_TAG = { moi: 'Mới lưu', muon: 'Muốn làm', dang: 'Đang làm', xong: 'Đã xong', drop: 'Drop' };
+const yarnItems = () => store.get('danmoc-items', []).sort((a, b) => b.last - a.last || b.id - a.id).slice(0, 3)
+  .map(x => ({ name: x.name, a: (x.kind === 'dan' ? 'Đan' : 'Móc') + (x.total ? ` · ${x.kind === 'dan' ? 'hàng' : 'vòng'} ${x.row}/${x.total}` : ''), b: YARN_TAG[x.st], tint: x.tint }));
+
 /* ===== Trang chủ ===== */
 function home() {
   const c = SAMPLE.calo, pct = Math.min(1, c.eaten / c.goal), C = 2 * Math.PI * 46;
@@ -171,7 +171,7 @@ function home() {
     <div><b>${esc(k.title)}</b><small>${esc(k.author)}</small></div>
     <div><div class="bar"><i style="width:${Math.round(k.page / k.total * 100)}%;background:var(--hot)"></i></div><small style="font-size:12px">Trang ${k.page}/${k.total}</small></div></a>`).join('')
     + `<a class="bk" href="#sach"><div class="cv" style="background:var(--pink)">${COVER}</div><div><b>Muốn đọc tiếp</b><small>Danh sách chờ: ${SAMPLE.wishlist}</small></div></a>`;
-  const recipes = SAMPLE.recipes[ui.tab].map(r => `<a class="rc" href="${ui.tab === 'banh' ? '/lam-banh' : '#congthuc'}"><span class="th" style="background:${r.tint}">${THUMB[ui.tab]}</span>
+  const recipes = (ui.tab === 'len' ? yarnItems() : SAMPLE.recipes.banh).map(r => `<a class="rc" href="${ui.tab === 'banh' ? '/lam-banh' : '/dan-moc'}"><span class="th" style="background:${r.tint}">${THUMB[ui.tab]}</span>
     <div><b>${esc(r.name)}</b><div class="meta"><span class="chip sm">${esc(r.a)}</span><span class="chip sm">${esc(r.b)}</span></div></div>
     <span style="color:var(--mute)">${ic('chev')}</span></a>`).join('');
 
@@ -204,8 +204,8 @@ function home() {
 
   <section id="congthuc"><h2>Đang làm gần đây</h2>
     <div class="tabs" role="tablist">${[['banh', 'Làm bánh'], ['len', 'Đan móc len']].map(([v, l]) => `<button role="tab" data-tab="${v}" aria-selected="${ui.tab === v}">${l}</button>`).join('')}</div>
-    <div>${recipes}</div>
-    ${ui.tab === 'banh' ? `<a class="btn ghost full" style="margin-top:12px" href="/lam-banh#them">${ic('plus')}Thêm công thức bánh</a>` : `<button class="btn ghost full" style="margin-top:12px" data-soon="Thêm mẫu đan móc">${ic('plus')}Thêm mẫu đan móc</button>`}
+    <div>${recipes || '<p class="mute" style="margin-top:12px">Chưa có mẫu nào trên máy này. Mở sổ đan móc để xem hoặc thêm.</p>'}</div>
+    ${ui.tab === 'banh' ? `<a class="btn ghost full" style="margin-top:12px" href="/lam-banh#them">${ic('plus')}Thêm công thức bánh</a>` : `<a class="btn ghost full" style="margin-top:12px" href="/dan-moc#them">${ic('plus')}Thêm mẫu đan móc</a>`}
   </section>`;
 }
 
