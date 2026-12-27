@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4eced">
+<title>Thu chi · Sổ của Thư</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#14242a;--mute:#5d6f74;--teal:#0d4a5b;--chi:#c02f7c;--thu:#1b7a47;--soft:#f2f6f6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#e4eced;color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}button:disabled{opacity:.3;cursor:default}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #e0469b;outline-offset:2px}
+#page{max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+#page svg{width:20px;height:20px;flex:none}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:30px;line-height:1.2;font-weight:700;color:var(--teal)}
+.circ{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--teal)}
+.find{display:flex;align-items:center;gap:10px;background:#fff;border-radius:99px;padding:0 18px;min-height:52px;color:var(--mute)}
+.find input{flex:1;border:0;background:none;outline:none;color:var(--ink);-webkit-appearance:none;appearance:none}.find:focus-within{outline:2px solid #e0469b}
+.find input::placeholder{color:var(--mute)}
+.month{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--teal);font-weight:600;font-size:15px}
+.month button{width:44px;height:44px;display:grid;place-items:center}.month span{min-width:128px;text-align:center}
+.lnk{font-size:14px;font-weight:600;min-height:44px;text-decoration:underline 2px #e0469b;text-underline-offset:5px}
+.back{margin:-14px auto -6px;padding:0 12px}
+.card{background:#fff;border-radius:28px;padding:20px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:18px 6px;text-align:center}
+.sum div+div{border-left:1px solid #e3eaeb}.sum small{display:block;font-size:13px;font-weight:500;color:var(--mute)}.sum b{font-size:15px;white-space:nowrap}
+.btn{min-height:48px;border-radius:99px;background:var(--teal);color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:0 18px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#fff;border-radius:18px;padding:4px}
+.tabs button{min-height:44px;border-radius:14px;font-size:14px;font-weight:500;color:var(--mute)}
+.tabs [aria-pressed=true]{background:var(--on,var(--teal));color:#fff;font-weight:600}
+.body{display:flex;flex-direction:column;gap:14px}
+.day{font-size:13px;font-weight:600;color:var(--mute);margin:0 4px 6px}
+.list{background:#fff;border-radius:22px;padding:4px 0;overflow:hidden}
+.rw{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;text-align:left;position:relative}
+.rw:focus-visible{outline-offset:-3px;border-radius:18px}
+.rw+.rw::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:#edf2f2}
+.ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none}
+.tx{flex:1}.tx b{display:block;font-size:15px;font-weight:500;overflow-wrap:anywhere;line-height:1.35}
+.mt{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:13px;color:var(--mute);margin-top:2px}
+.tag{font-size:12px;font-weight:500;padding:1px 8px;border-radius:8px;background:#edf3a6;color:#5c5d0b}.tag.ck{background:#d9d5f6;color:#5b21b6}
+.am{font-size:15px;font-weight:600;white-space:nowrap}
+.chi{color:var(--chi)}.thu{color:var(--thu)}
+.fil{display:flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:0 16px;border-radius:99px;background:#fff;font-size:14px;font-weight:600;text-align:left}.fil svg{width:16px!important}
+.empty{text-align:center;padding:28px 20px}.empty p{color:var(--mute);font-size:14px;margin:4px 0 0}.empty .btn{margin-top:16px}.empty h2{font-size:17px;font-weight:600}
+.tot{text-align:center}.tot p{font-size:13px;font-weight:500;color:var(--mute);margin-top:16px}.tot>b{font-size:28px;line-height:1.3;overflow-wrap:anywhere}
+.tot .tabs{background:var(--soft)}
+.donut{position:relative;width:180px;height:180px;margin:16px auto 0}#page .donut svg{width:180px;height:180px}
+.donut span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--mute)}
+.ln{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}.ln b{font-weight:600;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:#edf2f2;overflow:hidden;margin:5px 0 3px}.bar i{display:block;height:100%;border-radius:3px}
+.tx small{font-size:13px;color:var(--mute)}
+.card h3{font-size:14px;font-weight:600;color:var(--teal);margin-bottom:12px}
+.pay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pay button{border-radius:18px;padding:14px 8px;background:#edf3a6;color:#5c5d0b;font-size:13px;font-weight:500;text-align:center}.pay .ck{background:#d9d5f6;color:#5b21b6}.pay b{display:block;font-size:15px;margin:3px 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:min(448px,calc(100% - 32px));z-index:55;display:flex;justify-content:center;pointer-events:none}
+#toast p{margin:0;background:var(--teal);color:#fff;font-size:14px;font-weight:500;padding:4px 18px;border-radius:24px;min-height:48px;display:flex;align-items:center;gap:6px;pointer-events:auto;box-shadow:0 8px 24px rgba(10,40,50,.2)}
+#toast button{color:#fff;font-weight:700;white-space:nowrap}
+@media (max-width:374px){.sum b{font-size:13px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main id="page">
+  <header><h1>Thu Chi</h1><button class="circ" data-p="find" aria-label="Tìm kiếm" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5l-4-4"/></svg></button></header>
+  <label class="find" id="find" hidden><span class="sr">Tìm trong mọi tháng</span><input type="search" id="q" placeholder="Tìm ghi chú, danh mục, số tiền…" autocomplete="off" enterkeyhint="search"></label>
+  <div id="view" class="body"></div>
+</main>
+<div id="toast" data-tc-note="toast" role="status"></div>
+<script>
+/* Dữ liệu, đồng bộ và form nằm trong /thu-chi.js (window.TC). Trang này chỉ hiện danh sách và thống kê */
+(function () {
+  const $ = q => document.querySelector(q);
+  const NAME = { chi: 'Chi', thu: 'Thu' }, SIGN = { chi: '-', thu: '+' };
+  const ui = { ym: '', tab: 'list', kind: 'chi', q: '', fil: null };
+  const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  /* Số quá dài thì rút gọn để vừa ô: 125.000K, 12.500tr */
+  const short = n => n < 1e8 ? TC.vnd(n) : n < 1e10 ? TC.vnd(Math.round(n / 1e3)) + 'K' : TC.vnd(Math.round(n / 1e6)) + 'tr';
+  const total = l => l.reduce((s, x) => s + x.n, 0);
+  const pct = (n, all) => { const p = n / all * 100; return p > 0 && p < 1 ? '<1%' : Math.round(p) + '%' };
+  const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const shift = (ym, by) => { const [y, m] = ym.split('-').map(Number), d = new Date(y, m - 1 + by, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` };
+
+  function dayName(v) {
+    const d = new Date(TC.today() + 'T12:00'); d.setDate(d.getDate() - 1);
+    const yes = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const [y, m, dd] = v.split('-'), s = `${dd}/${m}` + (y === TC.today().slice(0, 4) ? '' : '/' + y);
+    return v === TC.today() ? 'Hôm nay, ' + s : v === yes ? 'Hôm qua, ' + s : s;
+  }
+  function list(items) {
+    let html = '', day = '';
+    items.forEach(x => {
+      if (x.date !== day) { html += `${day ? '</div></section>' : ''}<section><h2 class="day">${dayName(x.date)}</h2><div class="list">`; day = x.date }
+      const [bg, fg] = TC.look(x.cat);
+      html += `<button class="rw" data-tc="edit" data-tc-id="${x.id}"><span class="ic" style="background:${bg};color:${fg}">${TC.icon(x.cat)}</span>
+        <span class="tx"><b>${TC.esc(x.note || x.cat)}</b><span class="mt">${x.note ? TC.esc(x.cat) : ''}<span class="tag ${x.pay}">${x.pay === 'ck' ? 'CK' : 'Tiền mặt'}</span></span></span>
+        <span class="am ${x.kind}">${SIGN[x.kind]}${TC.vnd(x.n)}</span></button>`;
+    });
+    return html + '</div></section>';
+  }
+  const empty = (h, p, more = '') => `<div class="card empty"><h2>${h}</h2><p>${p}</p>${more}</div>`;
+
+  function stats(items) {
+    const l = items.filter(x => x.kind === ui.kind), sum = total(l), word = NAME[ui.kind].toLowerCase();
+    const pick = `<div class="tabs" role="group" aria-label="Loại thống kê" style="--on:var(--${ui.kind})">${['chi', 'thu'].map(k => `<button data-p="kind" data-v="${k}" aria-pressed="${ui.kind === k}">${NAME[k]}</button>`).join('')}</div>`;
+    if (!l.length) return `<div class="card tot">${pick}<p style="margin:24px 0 8px">Tháng này chưa có khoản ${word} nào.</p></div>`;
+    const by = {};
+    l.forEach(x => (by[x.cat] = by[x.cat] || []).push(x));
+    const cats = Object.entries(by).map(([c, xs]) => ({ c, n: total(xs), k: xs.length })).sort((a, b) => b.n - a.n);
+    const C = 2 * Math.PI * 70, gap = cats.length > 1 ? 2 : 0;
+    let at = 0;
+    const arcs = cats.map(x => {
+      const w = x.n / sum * C, a = `<circle cx="90" cy="90" r="70" fill="none" stroke="${TC.look(x.c)[1]}" stroke-width="24" stroke-dasharray="${Math.max(w - gap, .8).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-at).toFixed(2)}"/>`;
+      at += w; return a;
+    }).join('');
+    const rows = cats.map(x => {
+      const [bg, fg] = TC.look(x.c);
+      return `<button class="rw" data-p="cat" data-v="${TC.esc(x.c)}"><span class="ic" style="background:${bg};color:${fg}">${TC.icon(x.c)}</span><span class="tx"><span class="ln"><span>${TC.esc(x.c)}</span><b class="${ui.kind}">${TC.vnd(x.n)}</b></span>
+        <span class="bar" style="display:block"><i style="width:${(x.n / sum * 100).toFixed(1)}%;background:${fg}"></i></span><small>${pct(x.n, sum)} · ${x.k} giao dịch</small></span></button>`;
+    }).join('');
+    const pays = ['ck', 'mat'].map(p => { const n = total(l.filter(x => x.pay === p)); return `<button class="${p}" data-p="pay" data-v="${p}"${n ? '' : ' disabled style="opacity:.6"'}>${TC.PAYS[p]}<b>${short(n)}</b>${pct(n, sum)}</button>` }).join('');
+    return `<div class="card tot">${pick}<p>Tổng ${word} trong tháng</p><b class="${ui.kind}">${TC.vnd(sum)} đ</b>
+      <div class="donut"><svg viewBox="0 0 180 180" role="img" aria-label="Biểu đồ khoản ${word} theo danh mục"><g transform="rotate(-90 90 90)">${arcs}</g></svg><span>${cats.length} danh mục</span></div></div>
+      <div class="list">${rows}</div>
+      <div class="card"><h3>Theo hình thức</h3><div class="pay">${pays}</div></div>`;
+  }
+
+  function html() {
+    const st = TC.state();
+    if (!st.user) return empty('Sổ thu chi riêng tư', 'Đăng nhập để xem và ghi các khoản của bạn.', '<button class="btn" data-tc="login">Đăng nhập</button>');
+    const items = TC.all(), wait = st.waiting ? '<p class="empty" style="padding:0;font-size:14px;color:var(--mute)">Có khoản chưa lưu online được, sẽ tự thử lại.</p>' : '';
+    if (!items.length && !st.ready) return st.failed ? empty('Chưa tải được', 'Bạn kiểm tra mạng nhé. Sổ sẽ tự thử lại.') : empty('Đang tải…', 'Đang lấy các khoản đã lưu.');
+    if (ui.q) {
+      const q = plain(ui.q), num = /^[\d.]+$/.test(q) ? q.replace(/\./g, '') : '';
+      const l = items.filter(x => plain(`${x.note} ${x.cat} ${TC.PAYS[x.pay]}`).includes(q) || num && String(x.n).includes(num));
+      if (!l.length) return empty('Không tìm thấy', `Không có khoản nào khớp với “${TC.esc(ui.q)}”.`);
+      const sums = ['thu', 'chi'].map(k => [k, total(l.filter(x => x.kind === k))]).filter(([, n]) => n).map(([k, n]) => `<span class="${k}">${NAME[k]} ${TC.vnd(n)}</span>`).join(' · ');
+      return `<p class="day" style="margin-bottom:0">${l.length} khoản trong mọi tháng · ${sums}</p>${list(l)}`;
+    }
+    const now = TC.today().slice(0, 7), months = items.map(x => x.date.slice(0, 7)).concat(now, ui.ym).sort();
+    const m = TC.month(ui.ym), mine = items.filter(x => x.date.startsWith(ui.ym)), [y, mo] = ui.ym.split('-');
+    const arrow = (by, label, d, off) => `<button data-p="go" data-v="${by}" aria-label="${label}"${off ? ' disabled' : ''}>${svg(d)}</button>`;
+    let out = `<div class="month">${arrow(-1, 'Tháng trước', '<path d="M15 18l-6-6 6-6"/>', months[0] >= ui.ym)}<span aria-live="polite">Tháng ${+mo}, ${y}</span>${arrow(1, 'Tháng sau', '<path d="M9 6l6 6-6 6"/>', months[months.length - 1] <= ui.ym)}</div>
+      ${ui.ym === now ? '' : '<button class="lnk back" data-p="now">Về tháng này</button>'}`;
+    if (ui.tab === 'list') out += `<div class="card sum"><div><small>Thu</small><b class="thu">${m.thu ? '+' : ''}${short(m.thu)}</b></div><div><small>Chi</small><b class="chi">${m.chi ? '-' : ''}${short(m.chi)}</b></div><div><small>Số dư</small><b style="color:var(--teal)">${m.left < 0 ? '-' : m.left ? '+' : ''}${short(Math.abs(m.left))}</b></div></div>
+      <button class="btn" data-tc="chi">${svg('<path d="M12 5v14M5 12h14"/>')}Thêm giao dịch</button>`;
+    out += wait + `<div class="tabs" role="group" aria-label="Cách xem">${[['list', 'Giao dịch'], ['stats', 'Thống kê']].map(([v, l]) => `<button data-p="tab" data-v="${v}" aria-pressed="${ui.tab === v}">${l}</button>`).join('')}</div>`;
+    if (ui.tab === 'stats') return out + stats(mine);
+    const f = ui.fil, show = f ? mine.filter(x => x.kind === f.kind && x[f.by] === f.v) : mine;
+    if (f) out += `<button class="fil" data-p="nofil" aria-label="Bỏ lọc">${NAME[f.kind]} · ${TC.esc(f.by === 'pay' ? TC.PAYS[f.v] : f.v)} · ${TC.vnd(total(show))}${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`;
+    return out + (show.length ? list(show) : f ? empty('Không còn khoản nào', 'Bấm vào nhãn lọc ở trên để xem lại cả tháng.')
+      : empty('Tháng này chưa có khoản nào', 'Bấm "Thêm giao dịch" để ghi khoản đầu tiên.'));
+  }
+  let last = '';
+  function draw() {
+    ui.ym = ui.ym || TC.today().slice(0, 7);
+    const h = html();
+    if (h === last) return;
+    const el = document.activeElement, key = $('#view').contains(el) && el.dataset.p ? `[data-p="${el.dataset.p}"]` + (el.dataset.v ? `[data-v="${CSS.escape(el.dataset.v)}"]` : '') : '';
+    $('#view').innerHTML = last = h;
+    if (key) $('#view').querySelector(key)?.focus({ preventScroll: true });
+  }
+  document.addEventListener('tc:paint', draw);
+  document.addEventListener('tc:saved', e => { ui.ym = e.detail.slice(0, 7) });
+  $('#q').addEventListener('input', e => { ui.q = e.target.value.trim(); draw() });
+  document.addEventListener('click', e => {
+    const el = e.target.closest('#page [data-p]');
+    if (!el) return;
+    const { p, v } = el.dataset;
+    if (p === 'find') {
+      const on = $('#find').hidden;
+      $('#find').hidden = !on; el.setAttribute('aria-expanded', on);
+      if (on) $('#q').focus(); else { $('#q').value = ui.q = '' }
+    }
+    if (p === 'go') { ui.ym = shift(ui.ym, +v); ui.fil = null }
+    if (p === 'now') { ui.ym = TC.today().slice(0, 7); ui.fil = null }
+    if (p === 'tab') { ui.tab = v; ui.fil = null }
+    if (p === 'kind') ui.kind = v;
+    if (p === 'nofil') ui.fil = null;
+    if (p === 'cat' || p === 'pay') { ui.fil = { by: p, v, kind: ui.kind }; ui.tab = 'list' }
+    draw();
+    if (p === 'cat' || p === 'pay') { scrollTo(0, 0); $('.fil')?.focus({ preventScroll: true }) }
+  });
+})();
+</script>
+<script src="/app-nav.js"></script>
+<script src="/thu-chi.js"></script>
+</body>
+</html>
