@@ -11,7 +11,7 @@
 <style>
 :root{color-scheme:light;
 --bg:#e4eced;--card:#fff;--soft:#f2f6f6;--ink:#14242a;--mute:#5d6f74;--line:#dbe4e5;
---pink:#f3cbe7;--lav:#d9d5f6;--sky:#cfe5ec;--lime:#edf3a6;--teal:#0d4a5b;--hot:#e0469b}
+--pink:#f3cbe7;--lav:#d9d5f6;--sky:#cfe5ec;--lime:#edf3a6;--teal:#0d4a5b;--hot:#e0469b;--cta:#c92f84}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
@@ -30,20 +30,40 @@ p{margin:0}
 .circ{width:52px;height:52px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
 .chip{display:inline-flex;align-items:center;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:500;background:var(--soft);white-space:nowrap;gap:6px}
 .chip.sm{padding:3px 10px;font-size:12px}
-.btn{min-height:44px;padding:0 18px;border-radius:99px;background:var(--teal);color:#fff;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn{min-height:48px;padding:0 18px;border-radius:99px;background:var(--teal);color:#fff;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
 .btn.ghost{background:var(--soft);color:var(--ink)}
 .btn.full{width:100%}
-.btn.hot{background:var(--hot)}
+.btn.big{min-height:56px;font-size:16px}
+.btn.cta2{background:var(--cta)}
+.btn.red{background:none;color:#b42318;margin-top:6px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.dash,.tool.dash{background:none;color:var(--ink);border:2px dashed #9fb3b7}
 svg.i{width:22px;height:22px;flex:none}
-.btn svg.i{width:18px;height:18px}
-.search{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:99px;padding:0 8px 0 18px;min-height:52px}
-.search input{flex:1;border:0;background:none;font-size:15px;outline:none}
+.btn svg.i,.mute svg.i,.pick svg.i,.srow svg.i{width:18px;height:18px}
+.chip svg.i{width:16px;height:16px}
+.circ.c48{width:48px;height:48px}
+.circ.teal{background:var(--teal);color:#fff}
+.wrap{display:flex;gap:6px;flex-wrap:wrap}
+.chip.w{background:#fff}
+.pick{min-height:44px;padding:0 14px;flex:none;max-width:100%}
+.pick[aria-pressed=true]{background:var(--teal);color:#fff}
+.pick.w[aria-pressed=true]{background:var(--ink)}
+.pick.pinkOn[aria-pressed=true]{background:var(--pink);color:var(--ink)}
+.pick.lime[aria-pressed=true]{background:var(--lime);color:var(--ink)}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:99px;padding:0 18px;min-height:52px}
+.search:focus-within{outline:2px solid var(--hot)}
+.search input{flex:1;border:0;background:none;font-size:16px;outline:none;min-height:48px}
 .search svg{color:var(--mute)}
-.tabs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:99px;padding:5px;gap:4px}
-.tabs3 button,.tabs3 a{min-height:46px;border-radius:99px;font-weight:600;font-size:15px;color:var(--mute);display:grid;place-items:center;text-decoration:none}
-.tabs3 [aria-selected=true]{background:var(--lav);color:var(--ink)}
-.seg{min-height:40px;border-radius:99px;font-size:14px;font-weight:600;padding:0 12px}
-.lnk{font-size:14px;font-weight:600;text-decoration:underline 2px var(--hot);text-underline-offset:5px;min-height:44px;display:inline-flex;align-items:center}
+.tabs2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card);border-radius:99px;padding:5px;gap:4px}
+.tabs2 button{min-height:46px;border-radius:99px;font-weight:600;font-size:15px;color:var(--mute)}
+.tabs2 [aria-selected=true]{background:var(--lav);color:var(--ink)}
+.scroller{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:3px 16px;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.segs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--soft);border-radius:99px;padding:4px}
+.seg{min-height:44px;border-radius:99px;font-size:14px;font-weight:600}
+.seg[aria-pressed=true]{background:var(--teal);color:#fff}
+.light .seg[aria-pressed=true]{background:#fff;color:var(--ink)}
+.lnk{font-size:14px;font-weight:600;text-decoration:underline 2px var(--hot);text-underline-offset:5px;min-height:44px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stat{background:var(--card);border-radius:20px;padding:10px 12px}
@@ -52,54 +72,84 @@ svg.i{width:22px;height:22px;flex:none}
 .sub-tabs{display:flex;gap:20px;font-size:15px;border-bottom:1px solid #c9d6d8;margin-top:-4px}
 .sub-tabs button{min-height:44px;padding:0 2px;font-weight:500;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
 .sub-tabs button[aria-selected=true]{font-weight:600;color:var(--ink);border-bottom-color:var(--hot)}
-.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.lb{font-size:13px;color:var(--mute);margin:0 0 6px}
+.gname{margin:12px 0 4px;font-size:13px;font-weight:600;color:var(--teal)}
+.bar{display:block;width:72px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0 0 auto}
 .bar i{display:block;height:100%;border-radius:3px}
+.srow{width:100%;text-align:left;display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 0}
+.srow+.srow{border-top:1px solid var(--bg)}
+.srow small{font-size:13px}
+.tool{min-height:44px;padding:0 12px;border-radius:14px;font-size:13px;font-weight:600;background:#fff;color:var(--mute);border:2px solid var(--line)}
+.tool.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tool.ed{border-color:var(--hot)}
 .field{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-top:14px}
-.field input,.field textarea{display:block;width:100%;border:0;background:var(--soft);border-radius:16px;padding:12px 14px;font:inherit;font-size:15px;font-weight:400;color:var(--ink);outline:none;margin-top:6px;resize:vertical}
+.field input,.field textarea{display:block;width:100%;border:0;background:var(--soft);border-radius:16px;padding:12px 14px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);margin-top:6px;min-height:48px;resize:vertical;-webkit-appearance:none;appearance:none}
 .field ::placeholder{color:var(--mute)}
-.check-row{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line)}
-.check-box{width:24px;height:24px;border-radius:8px;flex:none;display:grid;place-items:center;border:2px solid var(--line);color:#fff}
+.err{margin-top:6px;font-size:13px;color:#b42318}
+.check-row{width:100%;min-height:52px;padding:6px 0;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line)}
+.check-row.off{color:var(--mute)}.check-row.off .nm{text-decoration:line-through}
+.check-row small{font-size:13px}
+.check-box{width:24px;height:24px;border-radius:8px;flex:none;display:grid;place-items:center;border:2px solid #9fb3b7;color:#fff}
 .check-box.on{background:var(--teal);border-color:var(--teal)}
-.check-box svg{width:14px;height:14px}
+.check-box svg.i{width:14px;height:14px}
+.no{width:32px;height:32px;border-radius:50%;background:var(--lav);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.log{padding:10px 12px;background:var(--soft);border-radius:18px;margin-top:8px;font-size:14px}
+.tile{position:relative;background:var(--card);border-radius:26px}
+.tile>button:first-child{width:100%;height:100%;padding:10px 10px 14px;display:flex;flex-direction:column;gap:10px;text-align:left;border-radius:26px}
+.thumb{width:100%;height:118px;border-radius:18px;display:grid;place-items:center;overflow:hidden}
+.thumb img{width:100%;height:118px;object-fit:cover}
+.cover{position:relative;height:250px;border-radius:32px;display:grid;place-items:center;overflow:hidden}
+.cover img{width:100%;height:250px;object-fit:cover}
+.cont{display:flex;gap:14px;align-items:center;background:var(--teal);color:#fff;border-radius:28px;padding:16px;text-align:left}
+.cont small{font-size:13px;color:var(--sky)}
+.cont .go{min-height:40px;padding:0 14px;border-radius:99px;background:#fff;color:var(--teal);font-weight:600;font-size:14px;display:inline-flex;align-items:center}
+.cta{position:sticky;bottom:calc(90px + env(safe-area-inset-bottom));min-height:56px;border-radius:99px;background:var(--cta);color:#fff;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-shadow:0 8px 20px rgba(224,70,155,.3)}
+.timer{background:var(--teal);color:#fff;border-radius:28px;padding:16px 18px;display:flex;align-items:center;gap:16px}
+#clock{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-variant-numeric:tabular-nums}
+.tb{min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.18);font-weight:600;font-size:14px}
+.star{width:48px;height:48px;font-size:30px;line-height:1;color:#bccbcd}.star.on{color:#c98a00}
+body.cooking #gnav{display:none}
+body.cooking #app{min-height:100dvh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.ov{position:fixed;inset:0;background:rgba(8,25,30,.45);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+.sh{background:#fff;width:min(480px,100%);max-height:90%;overflow:auto;overflow-wrap:anywhere;border-radius:30px 30px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.opt{width:100%;min-height:52px;padding:0 16px;border-radius:18px;text-align:left;font-weight:600;font-size:15px;margin-top:8px;background:var(--soft)}
+.opt[aria-pressed=true]{background:var(--teal);color:#fff}
+.opt.ico{display:flex;align-items:center;gap:12px;padding:12px;font-weight:500;font-size:16px}
+.opt.ico span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:inherit}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));background:var(--teal);color:#fff;padding:10px 18px;border-radius:18px;font-size:14px;z-index:70;max-width:min(90vw,420px);text-align:center;pointer-events:none}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.anim-in{animation:fadeIn .18s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (prefers-reduced-motion:no-preference){.anim-in{animation:fadeIn .18s ease-out}.sh.up{animation:up .22s ease-out}}
 #app{overflow-wrap:anywhere}
 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.img-prev{width:100%;border-radius:18px;margin-top:10px;object-fit:cover;max-height:200px}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script>
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => n.toLocaleString('vi-VN');
 const ic = (n,sw=1.8) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const IC = {
   back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
-  chev:'<path d="M9 5l7 7-7 7"/>',
   heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
   dots:'<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>',
   timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>',
   play:'<path d="M8 5v14l11-7z"/>',
-  share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-3.8M8.2 13l7.6 3.8"/>',
-  filter:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
   cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
-  reset:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',
-  prev:'<path d="M15 5l-7 7 7 7"/>',
-  bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
-  screen:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
   check:'<path d="M5 12l5 5 9-10"/>',
+  sort:'<path d="M7 5v14M4 16l3 3 3-3M13 7h7M13 12h5M13 17h3"/>',
   trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'
 };
 
 const BANH_THUMB = '<svg width="64" height="56" viewBox="0 0 40 36" aria-hidden="true"><path d="M4 18h32l-3 14H7z" fill="#fff" stroke="#14242a" stroke-width="2" stroke-linejoin="round"/><path d="M6 18q3-12 14-12t14 12" fill="#f3cbe7" stroke="#14242a" stroke-width="2"/><circle cx="20" cy="5" r="3" fill="#e0469b"/></svg>';
 const BANH_ART = '<svg width="190" height="150" viewBox="0 0 96 78" aria-hidden="true"><ellipse cx="48" cy="72" rx="40" ry="5" fill="#0d4a5b" opacity=".12"/><path d="M14 40h68l-6 28H20z" fill="#fff" stroke="#14242a" stroke-width="2" stroke-linejoin="round"/><path d="M18 40q6-24 30-24t30 24" fill="#edf3a6" stroke="#14242a" stroke-width="2"/><circle cx="34" cy="30" r="4" fill="#e0469b"/><circle cx="50" cy="24" r="4" fill="#e0469b"/><circle cx="64" cy="31" r="4" fill="#e0469b"/><path d="M22 52h52M24 60h48" stroke="#f3cbe7" stroke-width="3" stroke-linecap="round"/></svg>';
 
-const RECIPES = [
+/* Công thức mẫu, chỉ dùng cho lần mở đầu tiên */
+const SAMPLES = [
   { id:1, name:'Bông lan trứng muối', group:'Bông lan', time:'60 phút', pan:'Khuôn 18 cm', temp:'150°C', prepTime:'20 phút', bakeTime:'40 phút', tint:'var(--pink)', fav:true, made:5, rating:4.5, lastMade:'12/11',
     ingredients:[
       {g:'Cốt bánh',rows:[{name:'Trứng gà',qty:4,unit:'quả',perCup:0},{name:'Bột mì số 8',qty:70,unit:'g',perCup:120},{name:'Sữa tươi',qty:60,unit:'ml',perCup:240},{name:'Dầu ăn',qty:45,unit:'ml',perCup:240},{name:'Đường',qty:60,unit:'g',perCup:200}]},
@@ -145,629 +195,565 @@ const RECIPES = [
   }
 ];
 
-const PANS = ['Tròn 16','Tròn 18','Tròn 20','Vuông 20','Khay cookie'];
-const BASE_GROUPS = ['Bông lan','Cookie','Tart','Bánh mì'];
-function allGroups(){const s=new Set(BASE_GROUPS);RECIPES.forEach(r=>{if(r.group)s.add(r.group)});return[...s]}
-function getGroups(){return['Tất cả','Yêu thích',...allGroups(),'Muốn thử']}
-
-const SHOP_ITEMS = [
-  {id:1,k:'nl',name:'Bột mì số 13',qty:'1 kg',price:'~32.000 đ',why:'Sắp hết trong kho'},
-  {id:2,k:'nl',name:'Ruốc gà',qty:'100 g',price:'~45.000 đ',why:'Thiếu cho Bông lan trứng muối'},
-  {id:3,k:'nl',name:'Sữa tươi không đường',qty:'1 L',price:'~34.000 đ',why:'Sắp hết hạn, mua mới'},
-  {id:4,k:'nl',name:'Kem tươi Whipping',qty:'1 hộp',price:'~95.000 đ',why:'Cho Su kem vani'},
-  {id:5,k:'dc',name:'Khuôn tròn 20 cm',qty:'1 cái',price:'~85.000 đ',why:'Bánh mì sữa cần, kho chưa có'},
-  {id:6,k:'dc',name:'Giấy nến',qty:'1 cuộn',price:'~25.000 đ',why:'Tự thêm'}
-];
-
-const PANTRY_ING = [
-  {g:'Bột và đường',rows:[{name:'Bột mì số 8',qty:'850 g',pct:60,note:'Mua 02/12 · 28.000 đ/kg',warn:false},{name:'Bột mì số 13',qty:'150 g',pct:15,note:'Sắp hết · đã thêm vào đi chợ',warn:true},{name:'Đường cát trắng',qty:'1,2 kg',pct:80,note:'22.000 đ/kg',warn:false},{name:'Đường bột',qty:'200 g',pct:40,note:'',warn:false}]},
-  {g:'Bơ, sữa, trứng · tủ lạnh',rows:[{name:'Bơ lạt Anchor',qty:'227 g',pct:50,note:'Hạn dùng 05/01',warn:false},{name:'Sữa tươi không đường',qty:'400 ml',pct:40,note:'Hết hạn sau 2 ngày',warn:true},{name:'Trứng gà',qty:'6 quả',pct:30,note:'Mua 15/12',warn:false}]},
-  {g:'Nhân và trang trí',rows:[{name:'Trứng muối',qty:'6 lòng',pct:100,note:'Dành cho Bông lan trứng muối',warn:false},{name:'Ruốc gà',qty:'50 g',pct:20,note:'Thiếu 30 g cho công thức đang làm',warn:true}]}
-];
-
 const PANTRY_TOOLS = {
   'Khuôn':['Tròn 16 cm','Tròn 18 cm','Tròn 20 cm','Tròn 22 cm','Vuông 20 cm','Khay tart 12 lỗ','Khuôn bánh mì gối','Khay cookie'],
   'Máy':['Lò nướng 25 L','Máy đánh trứng cầm tay','Máy trộn bột đứng'],
   'Dụng cụ nhỏ':['Cân điện tử','Rây bột','Phới lồng','Spatula','Túi bắt kem','Đui bắt kem','Nhiệt kế lò','Cây cán bột']
 };
 
-const BILLS = [
-  {shop:'Tiệm nguyên liệu Bếp Mẹ',where:'Shopee · 15/12',items:'1 kg bột mì số 8, 2 bơ Anchor, 500 g đường bột',total:'318.000 đ',tint:'var(--lav)'},
-  {shop:'Bách hóa Xanh',where:'Cửa hàng · 15/12',items:'10 quả trứng, 1 L sữa tươi',total:'74.000 đ',tint:'var(--lime)'},
-  {shop:'Đồ làm bánh Cẩm Tú',where:'Lazada · 03/12',items:'Khuôn vuông 20 cm, 1 bộ đui bắt kem',total:'220.000 đ',tint:'var(--pink)'}
+const SAMPLE_STOCK = [
+  {name:'Bột mì số 8',qty:850,unit:'g',full:1400,low:200,group:'Bột và đường',price:'28.000 đ/kg'},
+  {name:'Bột mì số 13',qty:150,unit:'g',full:1000,low:200,group:'Bột và đường'},
+  {name:'Đường cát trắng',qty:1.2,unit:'kg',full:1.5,low:.2,group:'Bột và đường',price:'22.000 đ/kg'},
+  {name:'Đường bột',qty:200,unit:'g',full:500,low:100,group:'Bột và đường'},
+  {name:'Bơ lạt Anchor',qty:227,unit:'g',full:454,low:50,group:'Bơ, sữa, trứng',exp:'2027-01-05',fridge:true},
+  {name:'Sữa tươi không đường',qty:400,unit:'ml',full:1000,low:150,group:'Bơ, sữa, trứng',exp:'2026-12-29',fridge:true},
+  {name:'Trứng gà',qty:6,unit:'quả',full:10,low:3,group:'Bơ, sữa, trứng',fridge:true},
+  {name:'Lòng đỏ trứng muối',qty:6,unit:'lòng',full:6,low:2,group:'Nhân và trang trí',fridge:true},
+  {name:'Ruốc gà',qty:50,unit:'g',full:250,low:60,group:'Nhân và trang trí'}
 ];
 
+/* ===== Tiện ích ===== */
+const vn=(n,d=2)=>Number(n.toFixed(d)).toLocaleString('vi-VN');
+const uniq=xs=>[...new Set(xs.filter(Boolean))];
+const isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>isoOf(new Date());
+const dm=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+(s.slice(0,4)===today().slice(0,4)?'':'/'+s.slice(0,4)):'';
+const nextId=xs=>Math.max(0,...xs.map(x=>x.id))+1;
+const lines=t=>(t||'').split('\n').map(l=>l.trim()).filter(Boolean);
+/* Số kiểu Việt: 1,5 và 1.200; vẫn hiểu 1.5 */
+function num(s){
+  const n=parseFloat(String(s??'').trim().replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
+  return isNaN(n)||n<0?null:n;
+}
+
+/* ===== Lưu trữ: chữ nằm trong localStorage, ảnh nằm trong IndexedDB ===== */
 const st = {
   get(k,d){try{return JSON.parse(localStorage.getItem('banh-'+k))??d}catch{return d}},
-  set(k,v){localStorage.setItem('banh-'+k,JSON.stringify(v))}
+  set(k,v){try{localStorage.setItem('banh-'+k,JSON.stringify(v));return true}catch{toast('Không lưu được, bộ nhớ trình duyệt đã đầy');return false}}
 };
-
-let userRecipes=st.get('userRecipes',[]);
-userRecipes.forEach(r=>RECIPES.push(r));
-/* Công thức mẫu nằm trong code nên khi xóa phải nhớ lại id; yêu thích lưu riêng theo id */
-let deletedIds=st.get('deleted',[]), favs=st.get('favs',{});
-/* Công thức mẫu đã sửa: lưu bản sửa theo id, chép đè lên bản trong code */
-let edits=st.get('edits',{});
-RECIPES.forEach(r=>{if(edits[r.id])Object.assign(r,edits[r.id])});
-for(let i=RECIPES.length-1;i>=0;i--) if(deletedIds.includes(RECIPES[i].id)) RECIPES.splice(i,1);
-RECIPES.forEach(r=>{if(r.id in favs)r.fav=favs[r.id]});
-const saveCount=()=>st.set('count',RECIPES.length); /* trang chủ đọc số này */
-saveCount();
-
-let view='list', viewArg=null;
-let listFilter=0, shopKind='nl', khoTab='nl', cookStep=0, cookRun=false, cookLeft=0, cookTimer=null;
-let shopDone=st.get('shopDone',{3:true}), recipeDone={}, recipeMult=1, recipePan=18, recipeCup=false;
-let addGroup='Bông lan', addPan='Tròn 18';
-/* Chữ đang gõ trong form, giữ lại khi màn hình vẽ lại (chọn nhóm, chọn khuôn…) */
-let form={}, formStart='';
-const FIELDS=['name','time','temp','prep','bake','ings','steps'];
-const formState=()=>JSON.stringify([form,addGroup,addPan]);
-
-const panLabelOf=p=>!PANS.includes(p)?p:p.startsWith('Khay')?p:'Khuôn '+p.toLowerCase()+' cm';
-function panKeyOf(label){
-  const m=/^Khuôn (\d+) cm$/.exec(label), round=m&&'Tròn '+m[1];
-  return PANS.find(p=>panLabelOf(p)===label)||(PANS.includes(round)?round:label);
+let photos={};
+const photoDb=new Promise((ok,no)=>{
+  const q=indexedDB.open('banh',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('photos');
+  q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);
+});
+photoDb.catch(()=>{});
+async function loadPhotos(){
+  const s=(await photoDb).transaction('photos').objectStore('photos');
+  const all=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+  const [keys,vals]=await Promise.all([all(s.getAllKeys()),all(s.getAll())]);
+  photos=Object.fromEntries(keys.map((k,i)=>[k,vals[i]]));
 }
-function basePanOf(r){const m=/^Khuôn (?:tròn )?(\d+) cm$/.exec(r.pan);return m?+m[1]:18}
+async function savePhoto(id,src){
+  if(src)photos[id]=src;else delete photos[id];
+  try{
+    const t=(await photoDb).transaction('photos','readwrite'),s=t.objectStore('photos');
+    src?s.put(src,id):s.delete(id);
+    await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
+  }catch{toast('Không lưu được ảnh trên trình duyệt này')}
+}
+/* Thu nhỏ ảnh trước khi lưu, ảnh điện thoại thường 3-5 MB */
+async function readPhoto(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    const k=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL('image/jpeg',.8);
+  }finally{URL.revokeObjectURL(url)}
+}
 
-const lines=t=>t.split('\n').map(l=>l.trim()).filter(Boolean);
+/* ===== Đọc và ghi nguyên liệu, các bước dạng chữ ===== */
+const UNITS='kg|g|ml|L|quả|lòng|tấm|muỗng canh|muỗng cà phê|muỗng|thìa canh|thìa cà phê|thìa|cốc|gói|hộp|hũ|phần';
+const ROW_RE=new RegExp(`^(\\d+/\\d+|\\d[\\d.,]*)\\s*(?:(${UNITS})\\s+)?(.+)`,'i');
+function parseRow(l){
+  const m=l.match(ROW_RE);
+  if(!m||/^[-–/~]/.test(m[3]))return {name:l,qty:null,unit:''};
+  const [a,b]=m[1].split('/'),qty=b?a/b:num(a);
+  if(qty===null||!isFinite(qty))return {name:l,qty:null,unit:''};
+  const u=(m[2]||'').toLowerCase();
+  return {name:m[3].trim(),qty,unit:u==='l'?'L':u};
+}
 function parseIngs(txt,old){
-  const known=(old||[]).flatMap(g=>g.rows), out=[];
+  const known=old.flatMap(g=>g.rows),out=[];
   lines(txt).forEach(l=>{
     if(l.endsWith(':')){out.push({g:l.slice(0,-1).trim(),rows:[]});return}
     if(!out.length)out.push({g:'Nguyên liệu',rows:[]});
-    const m=l.match(/^([\d.,]+)\s*(?:(g|kg|ml|L|quả|lòng|tấm|muỗng|thìa|cốc|phần)\s+)?\s*(.+)/i);
-    const row=m&&!isNaN(parseFloat(m[1].replace(',','.')))?{name:m[3].trim(),qty:parseFloat(m[1].replace(',','.')),unit:m[2]||''}:{name:l,qty:1,unit:'phần'};
-    row.perCup=known.find(k=>k.name===row.name&&k.unit===row.unit)?.perCup||0;
-    out[out.length-1].rows.push(row);
+    const r=parseRow(l);
+    out[out.length-1].rows.push({...r,perCup:known.find(k=>k.name===r.name&&k.unit===r.unit)?.perCup||0});
   });
   return out.filter(g=>g.rows.length);
 }
 function ingsText(groups){
   const named=groups.length>1||(groups[0]&&groups[0].g!=='Nguyên liệu');
-  return groups.map(g=>(named?g.g+':\n':'')+g.rows.map(r=>r.unit==='phần'&&r.qty===1?r.name:[String(r.qty).replace('.',','),r.unit,r.name].filter(Boolean).join(' ')).join('\n')).join('\n\n');
+  return groups.map(g=>(named?g.g+':\n':'')+g.rows.map(r=>r.qty===null?r.name:[String(+r.qty.toFixed(3)).replace('.',','),r.unit,r.name].filter(Boolean).join(' ')).join('\n')).join('\n\n');
+}
+function secOf(t){
+  const h=t.match(/(\d+)\s*giờ/),m=t.match(/(\d+)\s*phút/);
+  return (h?h[1]*3600:0)+(m?m[1]*60:0);
 }
 function parseSteps(txt,old){
-  const ls=lines(txt), mins=t=>{const m=t.match(/(\d+)\s*phút/);return m?+m[1]*60:0};
+  const ls=lines(txt);
   return ls.map((text,i)=>{
-    const same=(old||[]).find(s=>s.text===text);
+    const same=old.find(s=>s.text===text);
     if(same)return same;
-    const prev=old&&old.length===ls.length?old[i]:null, sec=mins(text);
-    const step={...(prev||{}),text,ings:prev?prev.ings:[]};
+    const prev=old.length===ls.length?old[i]:null,sec=secOf(text);
+    const step={timer:'',sec:0,...(prev||{}),text,ings:prev?prev.ings:[]};
     /* Hẹn giờ theo số phút trong câu; câu không ghi phút thì giữ hẹn giờ cũ nếu trước đó cũng không ghi */
-    if(sec){step.sec=sec;step.timer=prev&&prev.timer&&!mins(prev.text)?prev.timer:text.slice(0,20)}
-    else if(!prev||mins(prev.text)){step.sec=0;step.timer=''}
+    if(sec)step.sec=sec;
+    else if(!prev||secOf(prev.text)){step.sec=0;step.timer=''}
     return step;
   });
 }
-function startEdit(r){
-  const v=x=>x==='—'?'':x||'';
-  addGroup=r.group;addPan=panKeyOf(r.pan);
-  form={name:r.name,time:v(r.time),temp:v(r.temp),prep:v(r.prepTime),bake:v(r.bakeTime),ings:ingsText(r.ingredients),steps:r.steps.map(s=>s.text).join('\n\n')};
-  formStart=formState();
-}
-let ownTools=st.get('ownTools',{'Khuôn':['Tròn 16 cm','Tròn 18 cm','Vuông 20 cm','Khay tart 12 lỗ','Khuôn bánh mì gối'],'Máy':['Lò nướng 25 L','Máy đánh trứng cầm tay'],'Dụng cụ nhỏ':['Cân điện tử','Rây bột','Phới lồng','Spatula','Túi bắt kem','Nhiệt kế lò']});
+const timerName=(s,i)=>s.timer&&!s.text.startsWith(s.timer)?s.timer:'Bước '+(i+1);
 
-function nav(v,arg){
-  view=v; viewArg=arg??null;
-  if(v==='recipe'){recipeDone={};recipeMult=1;recipePan=basePanOf(RECIPES.find(x=>x.id===arg)||RECIPES[0]);recipeCup=false;}
-  if(v==='cook'){cookStep=0;cookRun=false;cookLeft=0;clearInterval(cookTimer);cookTimer=null;}
-  if(v==='sua'){const r=RECIPES.find(x=>x.id===arg);if(!r)return nav('list');startEdit(r);}
-  if(v==='them'){form={};addGroup='Bông lan';addPan='Tròn 18';addPreview=null;}
-  render();
-  window.scrollTo(0,0);
-  const a=document.getElementById('app');
-  a.classList.remove('anim-in');
-  void a.offsetWidth;
-  a.classList.add('anim-in');
+/* ===== Khuôn ===== */
+const PANS=['Tròn 16','Tròn 18','Tròn 20','Tròn 22','Vuông 20','Khay cookie'];
+const panLabelOf=p=>/^(Tròn|Vuông) \d+$/.test(p)?'Khuôn '+p.toLowerCase()+' cm':p;
+const panKeyOf=l=>{const m=/^Khuôn (?:(tròn|vuông) )?(\d+) cm$/.exec(l);return m?(m[1]==='vuông'?'Vuông ':'Tròn ')+m[2]:l};
+const basePanOf=r=>{const m=/^Tròn (\d+)$/.exec(panKeyOf(r.pan));return m?+m[1]:0};
+
+/* ===== Dữ liệu ===== */
+const isoFromDm=s=>{
+  const m=/^(\d+)\/(\d+)$/.exec(s||'');if(!m)return '';
+  const y=new Date().getFullYear(),d=`-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  return (y+d>today()?y-1:y)+d;
+};
+/* Đổi một công thức từ kiểu lưu cũ sang kiểu mới */
+function fromOld(r){
+  const v=x=>!x||x==='—'?'':x;
+  return {id:r.id,name:r.name,group:r.group,time:v(r.time),temp:v(r.temp),prep:v(r.prepTime),bake:v(r.bakeTime),pan:r.pan,tint:r.tint,link:'',
+    fav:!!r.fav,made:r.made||0,rating:r.rating||0,madeAt:isoFromDm(r.lastMade),edited:isoFromDm(r.edited),
+    ings:(r.ingredients||[]).map(g=>({g:g.g,rows:g.rows.map(x=>x.unit==='phần'&&x.qty===1?{...x,qty:null,unit:''}:{...x})})),
+    steps:(r.steps||[]).map(s=>({...s,ings:s.ings||[],sec:s.sec||0,timer:s.timer||''})),
+    logs:(r.logs||[]).map(l=>({date:isoFromDm(l.date),stars:(l.text.match(/★/g)||[]).length,text:l.text.replace(/\s*★+\s*$/,'')}))};
+}
+/* Lần đầu mở bản mới: gộp công thức mẫu và công thức đã lưu ở bản cũ. Các khóa cũ được giữ nguyên để dự phòng. */
+function firstRecipes(){
+  const gone=st.get('deleted',[]),favs=st.get('favs',{}),edits=st.get('edits',{});
+  return [...SAMPLES.filter(r=>!gone.includes(r.id)).map(r=>({...r,...edits[r.id]})),...st.get('userRecipes',[])]
+    .map(r=>fromOld({...r,fav:r.id in favs?favs[r.id]:r.fav}));
+}
+function firstTools(){
+  const own=st.get('ownTools',{'Khuôn':['Tròn 16 cm','Tròn 18 cm','Vuông 20 cm','Khay tart 12 lỗ','Khuôn bánh mì gối'],'Máy':['Lò nướng 25 L','Máy đánh trứng cầm tay'],'Dụng cụ nhỏ':['Cân điện tử','Rây bột','Phới lồng','Spatula','Túi bắt kem','Nhiệt kế lò']});
+  return Object.entries(PANTRY_TOOLS).flatMap(([group,all])=>all.map(name=>({name,group,have:(own[group]||[]).includes(name)}))).map((t,i)=>({id:i+1,...t}));
+}
+let recipes,stock,tools,cook;
+function load(){
+  recipes=st.get('recipes',null)||firstRecipes();
+  stock=st.get('stock',null)||SAMPLE_STOCK.map((x,i)=>({id:i+1,exp:'',price:'',fridge:false,...x}));
+  tools=st.get('tools',null)||firstTools();
+  cook=st.get('cook',null);
+  if(cook&&!recipes.find(r=>r.id===cook.id)?.steps[cook.i])cook=null;
+}
+const saveRecipes=()=>{st.set('count',recipes.length);return st.set('recipes',recipes)}; /* trang chủ đọc banh-count */
+const saveStock=()=>st.set('stock',stock),saveTools=()=>st.set('tools',tools),saveCook=()=>st.set('cook',cook);
+const recipeOf=id=>recipes.find(r=>r.id===id);
+const allGroups=()=>uniq(['Bông lan','Cookie','Tart','Bánh mì',...recipes.map(r=>r.group)]);
+
+/* ===== Trạng thái màn hình ===== */
+let view='list',cur=null;
+let q='',filter='Tất cả',sort='last';
+let mult=1,pan=18,cup=false,done={},checkKho=false,allSteps=false;
+let khoTab='nl',khoFilter='all',toolEdit=false;
+let form={},formStart='{}',err='';
+let sheet=null,sheetForm={},sheetArg=null; /* bảng trượt từ dưới lên */
+const $=s=>document.querySelector(s);
+const TOOL_GROUPS=['Khuôn','Máy','Dụng cụ nhỏ'];
+
+/* ===== So nguyên liệu với kho ===== */
+const baseUnit=u=>({kg:['g',1000],L:['ml',1000]}[u]||[u,1]);
+function convert(qty,from,to){const a=baseUnit(from),b=baseUnit(to);return a[0]===b[0]?qty*a[1]/b[1]:null}
+function findStock(name){
+  const n=name.toLowerCase(),is=f=>stock.find(x=>f(x.name.toLowerCase()));
+  return is(s=>s===n)||is(s=>s.startsWith(n+' ')||n.startsWith(s+' '));
+}
+const COUNT_UNITS=['quả','lòng','tấm','gói','hộp','hũ'];
+const amount=(n,u)=>COUNT_UNITS.includes(u)?Math.max(1,Math.round(n))+' '+u:(vn(n,n<10?1:0)+' '+u).trim();
+const factorOf=(r,m,p)=>{const b=basePanOf(r);return m*(b?(p/b)**2:1)};
+/* Một món có thể xuất hiện ở nhiều nhóm (sữa trong vỏ và trong kem) nên phải cộng tổng cần dùng */
+function stockCheck(r,f){
+  const need={};
+  r.ings.flatMap(g=>g.rows).forEach(x=>{
+    const s=findStock(x.name),n=s&&x.qty!==null?convert(x.qty*f,x.unit,s.unit):null;
+    if(n!==null)need[s.id]=(need[s.id]||0)+n;
+  });
+  return x=>{
+    const s=findStock(x.name);
+    if(!s)return [false,'Chưa có trong kho'];
+    const left=vn(s.qty)+' '+s.unit;
+    if(x.qty===null)return [s.qty>0,'Kho còn '+left];
+    if(convert(x.qty,x.unit,s.unit)===null)return [false,'Kho có '+left+', khác đơn vị nên chưa so được'];
+    const lack=need[s.id]-s.qty;
+    return lack<=1e-6?[true,'Đủ, kho còn '+left]:[false,'Thiếu '+amount(convert(lack,s.unit,x.unit),x.unit)+', kho còn '+left];
+  };
 }
 
-function render(){
-  const a=document.getElementById('app');
-  switch(view){
-    case 'list': a.innerHTML=renderList(); break;
-    case 'recipe': a.innerHTML=renderRecipe(viewArg); break;
-    case 'cook': a.innerHTML=renderCook(viewArg); break;
-    case 'dicho': a.innerHTML=renderShop(); break;
-    case 'kho': a.innerHTML=renderKho(); break;
-    case 'them': case 'sua': a.innerHTML=renderAdd(); break;
-    default: a.innerHTML=renderList();
-  }
-}
+/* ===== Mảnh giao diện dùng chung ===== */
+const heart=(r,size)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.heart}</svg>`;
+const favBtn=(r,style,size)=>`<button data-a="fav" data-v="${r.id}" aria-pressed="${r.fav}" aria-label="${r.fav?'Bỏ yêu thích':'Yêu thích'} ${esc(r.name)}" style="${style};border-radius:50%;display:grid;place-items:center;color:${r.fav?'var(--hot)':'var(--mute)'}">${heart(r,size)}</button>`;
+const chip=(a,v,label,on,cls='')=>`<button class="chip pick ${cls}" data-a="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
+const segs=(a,xs,cur)=>`<div class="segs">${xs.map(([v,l])=>`<button class="seg" data-a="${a}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
+const tabs=()=>`<div class="tabs2" role="tablist" aria-label="Sổ làm bánh"><button role="tab" data-a="go" data-v="list" aria-selected="${view==='list'}">Công thức</button><button role="tab" data-a="go" data-v="kho" aria-selected="${view==='kho'}">Kho</button></div>`;
+const head=(sub,title,label,act)=>`<header class="row"><a class="circ" href="/" aria-label="Về trang chủ">${ic('back')}</a><div class="sp"><p class="mute" id="sub">${sub}</p><h1>${title}</h1></div><button class="circ teal" data-a="${act}" aria-label="${label}">${ic('plus',2)}</button></header>`;
+const field=(f,k,label,ph='',attrs='')=>`<label class="field">${label}<input data-f="${k}" value="${esc(f[k])}" placeholder="${esc(ph)}" ${attrs}></label>`;
+const area=(f,k,label,ph,rows)=>`<label class="field">${label}<textarea data-f="${k}" rows="${rows}" placeholder="${esc(ph)}">\n${esc(f[k])}</textarea></label>`;
+const errLine=()=>err?`<p class="err" role="alert">${esc(err)}</p>`:'';
 
+/* ===== Danh sách ===== */
+const minsOf=r=>secOf(r.time)||1e9;
+const SORTS={
+  last:['Mới làm gần đây',(a,b)=>(b.madeAt||'').localeCompare(a.madeAt||'')],
+  name:['Tên A đến Z',(a,b)=>a.name.localeCompare(b.name,'vi')],
+  time:['Làm nhanh nhất',(a,b)=>minsOf(a)-minsOf(b)]
+};
+function results(){
+  const t=q.trim().toLowerCase();
+  const list=recipes.filter(r=>filter==='Tất cả'||(filter==='Yêu thích'?r.fav:filter==='Muốn thử'?!r.made:r.group===filter))
+    .filter(r=>!t||[r.name,...r.ings.flatMap(g=>g.rows.map(x=>x.name))].join(' ').toLowerCase().includes(t)).sort(SORTS[sort][1]);
+  if(!list.length)return `<p class="card mute">${recipes.length?'Không có công thức nào khớp. Thử bỏ bớt chữ tìm kiếm hoặc chọn nhóm khác.':'Sổ chưa có công thức nào. Bấm dấu + ở trên để thêm.'}</p>`;
+  return `<div class="grid2">${list.map(r=>`<div class="tile"><button data-a="open" data-v="${r.id}">
+    <span class="thumb" style="background:${esc(r.tint)}">${photos[r.id]?`<img src="${photos[r.id]}" alt="">`:BANH_THUMB}</span>
+    <span style="padding:0 4px;display:block"><b class="clamp2" style="font-size:15px;line-height:1.3">${esc(r.name)}</b>
+    <span class="wrap" style="margin-top:8px">${r.time?`<span class="chip sm">${esc(r.time)}</span>`:''}<span class="chip sm">${esc(r.pan)}</span></span></span></button>
+    ${favBtn(r,'position:absolute;top:12px;right:12px;width:44px;height:44px;background:rgba(255,255,255,.8)',18)}</div>`).join('')}</div>`;
+}
+const listSub=()=>`${recipes.length} công thức · ${recipes.filter(r=>r.fav).length} yêu thích`;
 function renderList(){
-  const GROUPS = getGroups();
-  const favCount = RECIPES.filter(r=>r.fav).length;
-  const filter = GROUPS[listFilter];
-  const filtered = filter==='Tất cả' ? RECIPES
-    : filter==='Yêu thích' ? RECIPES.filter(r=>r.fav)
-    : filter==='Muốn thử' ? RECIPES.filter(r=>r.made===0)
-    : RECIPES.filter(r=>r.group===filter);
-
-  const continueR = RECIPES.find(r=>r.id===1); /* thẻ mẫu, chỉ hiện khi công thức này còn */
-  const C = 2*Math.PI*30, pct=.44, dash=(pct*C).toFixed(1)+' '+C.toFixed(1);
-
-  const chips = GROUPS.map((g,i)=>{
-    const label = i===0 ? g+' '+RECIPES.length : g;
-    return `<button data-filter="${i}" class="chip" style="flex:none;background:${listFilter===i?'var(--ink)':'var(--card)'};color:${listFilter===i?'#fff':'var(--ink)'};min-height:36px;padding:0 14px">${esc(label)}</button>`;
-  }).join('');
-
-  const items = filtered.map(r=>`<a href="#" data-recipe="${r.id}" style="background:var(--card);border-radius:26px;padding:10px 10px 14px;display:flex;flex-direction:column;gap:10px">
-    <div style="position:relative;height:118px;border-radius:18px;background:${r.tint};display:grid;place-items:center">
-      ${BANH_THUMB}
-      <span style="position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;color:${r.fav?'var(--hot)':'var(--mute)'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.heart}</svg></span>
-    </div>
-    <div style="padding:0 4px"><b class="clamp2" style="font-size:15px;line-height:1.3">${esc(r.name)}</b>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="chip sm">${esc(r.time)}</span><span class="chip sm">${esc(r.pan)}</span></div></div></a>`).join('');
-
-  return `
-  <header class="row">
-    <button class="circ" onclick="location.href='/'" aria-label="Về trang chủ">${ic('back')}</button>
-    <div class="sp"><p class="mute">${RECIPES.length} công thức · ${favCount} yêu thích</p><h1>Sổ làm bánh</h1></div>
-    <button class="circ" style="background:var(--teal);color:#fff" onclick="nav('them')" aria-label="Thêm công thức">${ic('plus',2)}</button>
-  </header>
-  <label class="search">${ic('search')}<span class="sr">Tìm công thức</span><input type="search" placeholder="Tìm theo tên hoặc nguyên liệu…"><span style="width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center" aria-label="Bộ lọc">${ic('filter')}</span></label>
-  <div class="tabs3">
-    <button aria-selected="true">Công thức</button>
-    <button aria-selected="false" onclick="nav('dicho')">Đi chợ</button>
-    <button aria-selected="false" onclick="nav('kho')">Kho</button>
-  </div>
-  ${continueR?`<a href="#" data-recipe="${continueR.id}" data-cook="1" style="display:flex;gap:14px;align-items:center;background:var(--teal);color:#fff;border-radius:28px;padding:16px">
-    <div style="position:relative;width:72px;height:72px;flex:none">
-      <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="8"/><circle cx="36" cy="36" r="30" fill="none" stroke="var(--pink)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${dash}" transform="rotate(-90 36 36)"/></svg>
-      <b style="position:absolute;inset:0;display:grid;place-items:center;font-size:15px">44%</b>
-    </div>
-    <div style="flex:1;min-width:0"><p style="margin:0;font-size:13px;color:var(--sky)">Đang làm dở</p><b style="display:block;font-size:17px;line-height:1.3">${esc(continueR.name)}</b><p style="margin:2px 0 0;font-size:13px;color:var(--sky)">Bước 4/9 · hẹn giờ còn 12:30</p></div>
-    <span style="min-height:40px;padding:0 14px;border-radius:99px;background:#fff;color:var(--teal);font-weight:600;font-size:14px;display:inline-flex;align-items:center">Tiếp tục</span>
-  </a>`:''}
-  <div style="display:flex;gap:8px;overflow-x:auto;margin-right:-16px;padding-right:16px;scrollbar-width:none">${chips}</div>
-  <section>
-    <div style="display:flex;align-items:baseline;margin-bottom:12px"><h2 class="sp">Công thức bánh</h2><span class="mute">Mới làm gần đây</span></div>
-    ${items?`<div class="grid2">${items}</div>`:'<p class="mute">Chưa có công thức nào ở mục này.</p>'}
-  </section>`;
+  const c=cook&&recipeOf(cook.id),n=c?c.steps.length:1,C=2*Math.PI*30;
+  return `${head(listSub(),'Sổ làm bánh','Thêm công thức','add')}${tabs()}
+  <label class="search">${ic('search')}<span class="sr">Tìm công thức</span><input type="search" id="q" value="${esc(q)}" placeholder="Tìm theo tên hoặc nguyên liệu…"></label>
+  ${c?`<button data-a="continue" class="cont"><span style="position:relative;width:72px;height:72px;flex:none">
+    <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="8"/><circle cx="36" cy="36" r="30" fill="none" stroke="var(--pink)" stroke-width="8" stroke-linecap="${cook.i?'round':'butt'}" stroke-dasharray="${(cook.i/n*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 36 36)"/></svg>
+    <b style="position:absolute;inset:0;display:grid;place-items:center;font-size:15px">${Math.round(cook.i/n*100)}%</b></span>
+    <span class="sp"><small>Đang làm dở</small><b style="display:block;font-size:17px;line-height:1.3">${esc(c.name)}</b><small>Bước ${cook.i+1}/${n}</small></span>
+    <span class="go">Tiếp tục</span></button>`:''}
+  <div class="scroller">${['Tất cả','Yêu thích',...allGroups(),'Muốn thử'].map(g=>chip('filter',g,g,filter===g,'w')).join('')}</div>
+  <section><div class="row" style="margin-bottom:8px"><h2 class="sp">Công thức bánh</h2><button class="row mute" data-a="sheet" data-v="sort" style="min-height:44px;gap:6px">${ic('sort')}${SORTS[sort][0]}</button></div>
+  <div id="results">${results()}</div></section>`;
 }
 
-function renderRecipe(id){
-  const r = RECIPES.find(x=>x.id===id)||RECIPES[0];
-  const basePan=basePanOf(r), f=recipeMult*Math.pow(recipePan/basePan,2);
-  const vn=(n,d)=>Number(n.toFixed(d)).toLocaleString('vi-VN');
-  const segBtn=(vals,cur,setter)=>vals.map(([v,l])=>`<button class="seg" style="background:${cur===v?'var(--teal)':'transparent'};color:${cur===v?'#fff':'var(--ink)'}" data-${setter}="${v}">${l}</button>`).join('');
-
-  let total=0, ticked=0;
-  const ings = r.ingredients.map(g=>{
-    const rows = g.rows.map(row=>{
-      total++;
-      const d=!!recipeDone[row.name]; if(d) ticked++;
-      const v=row.qty*f;
-      const amt = row.unit==='quả'||row.unit==='lòng'||row.unit==='tấm' ? Math.max(1,Math.round(v))+' '+row.unit
-        : (recipeCup&&row.perCup ? vn(v/row.perCup,2)+' cốc' : (vn(v,v<10?1:0)+' '+row.unit).trim());
-      return `<button data-ing-toggle="${esc(row.name)}" class="check-row">
-        <span class="check-box${d?' on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${IC.check}</svg></span>
-        <span style="flex:1;color:${d?'var(--mute)':'var(--ink)'};text-decoration:${d?'line-through':'none'}">${esc(row.name)}</span>
-        <b style="font-size:15px;color:${d?'var(--mute)':'var(--ink)'}">${amt}</b></button>`;
-    }).join('');
-    return `<p style="margin:12px 0 4px;font-size:13px;font-weight:600;color:var(--teal)">${esc(g.g)}</p>${rows}`;
-  }).join('');
-
-  const steps = r.steps.slice(0,4).map((s,i)=>`<div style="display:flex;gap:12px;padding:10px 0">
-    <span style="width:32px;height:32px;border-radius:50%;background:var(--lav);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none">${i+1}</span>
-    <div style="flex:1"><p style="margin:0;font-size:15px">${esc(s.text)}</p>
-    ${s.timer?`<span class="chip" style="margin-top:6px;background:var(--lime)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${IC.timer}</svg>${esc(s.timer)}</span>`:''}</div></div>`).join('');
-
-  const logs = r.logs.map(l=>`<div style="display:flex;gap:12px;padding:10px 12px;background:var(--soft);border-radius:18px;margin-top:8px"><b style="font-size:14px;flex:none">${esc(l.date)}</b><p style="margin:0;font-size:14px">${esc(l.text)}</p></div>`).join('');
-
-  return `
-  <div style="position:relative;height:250px;border-radius:32px;background:${r.tint};display:grid;place-items:center">
-    ${BANH_ART}
-    <button onclick="nav('list')" aria-label="Quay lại" style="position:absolute;top:12px;left:12px;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center">${ic('back')}</button>
-    <div style="position:absolute;top:12px;right:12px;display:flex;gap:8px">
-      <button data-fav="${r.id}" aria-label="${r.fav?'Bỏ yêu thích':'Yêu thích'}" style="width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;color:${r.fav?'var(--hot)':'var(--mute)'}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.heart}</svg></button>
-      <button data-menu="${r.id}" aria-label="Tùy chọn công thức" aria-haspopup="dialog" style="width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.dots}</svg></button>
-    </div>
-    <span class="chip" style="position:absolute;left:14px;bottom:14px;background:#fff">Ảnh của bạn sẽ hiện ở đây</span>
-  </div>
-  <section>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="background:#fff">${esc(r.group)}</span><span class="chip" style="background:#fff">Làm ${r.made} lần</span>${r.rating?`<span class="chip" style="background:#fff">★ ${r.rating.toLocaleString('vi-VN')}</span>`:''}</div>
+/* ===== Chi tiết công thức ===== */
+function renderRecipe(){
+  const r=recipeOf(cur),base=basePanOf(r),f=factorOf(r,mult,pan),check=stockCheck(r,f);
+  let total=0,ticked=0;
+  const ings=r.ings.map((g,gi)=>`<p class="gname">${esc(g.g)}</p>${g.rows.map((x,xi)=>{
+    const key=gi+'-'+xi,d=!!done[key],n=x.qty===null?null:x.qty*f;total++;if(d)ticked++;
+    const amt=n===null?'':cup&&x.perCup?vn(n/x.perCup)+' cốc':amount(n,x.unit),[ok,text]=checkKho?check(x):[];
+    return `<button data-a="tick" data-v="${key}" aria-pressed="${d}" class="check-row${d?' off':''}"><span class="check-box${d?' on':''}">${ic('check',3)}</span>
+      <span class="sp"><span class="nm">${esc(x.name)}</span>${checkKho?`<small style="display:block;color:${ok?'#1f6b2c':'#b42318'}">${esc(text)}</small>`:''}</span><b style="font-size:15px">${esc(amt)}</b></button>`}).join('')}`).join('');
+  const rated=r.logs.filter(l=>l.stars),rating=rated.length?rated.reduce((a,l)=>a+l.stars,0)/rated.length:r.rating;
+  const host=hostOf(r.link),shown=allSteps?r.steps:r.steps.slice(0,4);
+  return `<div class="cover" style="background:${esc(r.tint)}">${photos[r.id]?`<img src="${photos[r.id]}" alt="Ảnh ${esc(r.name)}">`:BANH_ART}
+    <button class="circ c48" data-a="go" data-v="list" aria-label="Quay lại" style="position:absolute;top:12px;left:12px">${ic('back')}</button>
+    ${favBtn(r,'position:absolute;top:12px;right:68px;width:48px;height:48px;background:#fff',20)}
+    <button class="circ c48" data-a="sheet" data-v="menu" aria-label="Tùy chọn công thức" aria-haspopup="dialog" style="position:absolute;top:12px;right:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.dots}</svg></button>
+    <button class="chip pick w" data-a="recipePhoto" style="position:absolute;left:14px;bottom:14px">${ic('cam')}${photos[r.id]?'Đổi ảnh':'Thêm ảnh bánh'}</button></div>
+  <section><div class="wrap"><span class="chip w">${esc(r.group)}</span><span class="chip w">Làm ${r.made} lần</span>${rating?`<span class="chip w">★ ${vn(rating,1)}</span>`:''}</div>
     <h1 style="margin:10px 0 4px;font-size:28px;line-height:1.15">${esc(r.name)}</h1>
-    <p class="mute">Nguồn: tự ghi${r.edited||r.lastMade?` · sửa lần cuối ${r.edited||r.lastMade}`:''}</p>
-    <div class="grid3" style="margin-top:14px">
-      <div class="stat"><span>Chuẩn bị</span><b>${esc(r.prepTime)}</b></div>
-      <div class="stat"><span>Nướng</span><b>${esc(r.bakeTime)}</b></div>
-      <div class="stat"><span>Nhiệt lò</span><b>${esc(r.temp)}</b></div>
-    </div>
-  </section>
-  <section class="card" style="display:flex;flex-direction:column;gap:12px">
-    <div class="row"><h2 class="sp">Điều chỉnh lượng</h2><span class="chip" style="background:var(--lime)">Hệ số ×${vn(f,2)}</span></div>
-    <div><p style="margin:0 0 6px;font-size:13px;color:var(--mute)">Số mẻ</p>
-    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--soft);border-radius:99px;padding:4px">${segBtn([[.5,'×½'],[1,'×1'],[1.5,'×1,5'],[2,'×2']],recipeMult,'mult')}</div></div>
-    <div><p style="margin:0 0 6px;font-size:13px;color:var(--mute)">Khuôn tròn (công thức gốc: ${basePan} cm)</p>
-    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--soft);border-radius:99px;padding:4px">${segBtn([[16,'16 cm'],[18,'18 cm'],[20,'20 cm'],[22,'22 cm']],recipePan,'pan')}</div></div>
-  </section>
-  <section class="card">
-    <div class="row" style="margin-bottom:6px">
-      <h2 class="sp">Nguyên liệu</h2>
-      <div style="display:flex;background:var(--soft);border-radius:99px;padding:3px">
-        <button class="seg" data-unit="gram" style="min-height:34px;padding:0 12px;font-size:13px;background:${recipeCup?'transparent':'#fff'};color:${recipeCup?'var(--mute)':'var(--ink)'}">gram</button>
-        <button class="seg" data-unit="cup" style="min-height:34px;padding:0 12px;font-size:13px;background:${recipeCup?'#fff':'transparent'};color:${recipeCup?'var(--ink)':'var(--mute)'}">cốc</button>
-      </div>
-    </div>
-    <p style="margin:0 0 8px;font-size:13px;color:var(--mute)">Chạm để gạch món đã chuẩn bị · ${ticked}/${total} món</p>
-    ${ings}
-    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost sp" style="font-size:14px">Thêm vào đi chợ</button><button class="btn ghost sp" style="font-size:14px">Kiểm tra kho</button></div>
-  </section>
-  <section class="card">
-    <div class="row" style="margin-bottom:8px"><h2 class="sp">Các bước</h2><span class="mute">${r.steps.length} bước</span></div>
-    ${steps}
-    ${r.steps.length>4?`<p style="margin:4px 0 0;font-size:14px;color:var(--mute)">+ ${r.steps.length-4} bước nữa</p>`:''}
-  </section>
-  <section class="card">
-    <div class="row" style="margin-bottom:10px"><h2 class="sp">Nhật ký các lần làm</h2><button class="lnk">Ghi lần mới</button></div>
-    ${logs||'<p class="mute">Chưa có lần làm nào. Hãy thử làm!</p>'}
-  </section>
-  ${r.steps.length?`<button onclick="nav('cook',${r.id})" style="position:sticky;bottom:calc(90px + env(safe-area-inset-bottom));min-height:56px;border-radius:99px;background:var(--hot);color:#fff;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-shadow:0 8px 20px rgba(224,70,155,.3)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.play}</svg>Bắt đầu làm bánh</button>`:''}`;
+    <p class="mute">Nguồn: ${host?`<a href="${esc(r.link)}" target="_blank" rel="noopener" style="font-weight:600;text-decoration:underline">${esc(host)}</a>`:'tự ghi'}${r.edited?` · sửa ${dm(r.edited)}`:''}</p>
+    <div class="grid3" style="margin-top:14px">${[['Chuẩn bị',r.prep],['Nướng',r.bake],['Nhiệt lò',r.temp]].map(([k,v])=>`<div class="stat"><span>${k}</span><b>${esc(v||'—')}</b></div>`).join('')}</div></section>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row"><h2 class="sp">Điều chỉnh lượng</h2><span class="chip" style="background:var(--lime)">Hệ số ×${vn(f)}</span></div>
+    <div><p class="lb">Số mẻ</p>${segs('mult',[[.5,'×½'],[1,'×1'],[1.5,'×1,5'],[2,'×2']],mult)}</div>
+    ${base?`<div><p class="lb">Khuôn tròn (công thức gốc: ${base} cm)</p>${segs('pan',[16,18,20,22].map(v=>[v,v+' cm']),pan)}</div>`:''}</section>
+  <section class="card"><div class="row"><h2 class="sp">Nguyên liệu</h2><div style="width:140px">${segs('cup',[[0,'gram'],[1,'cốc']],+cup).replace('segs"','segs light"')}</div></div>
+    ${total?`<p class="lb" style="margin:6px 0 4px">Chạm để gạch món đã chuẩn bị · ${ticked}/${total} món</p>${ings}
+    <button class="btn full" data-a="checkKho" aria-pressed="${checkKho}" style="margin-top:14px;background:var(--lav);color:var(--ink)">${checkKho?'Ẩn phần so với kho':'So với kho xem đủ chưa'}</button>`:'<p class="mute">Chưa ghi nguyên liệu.</p>'}</section>
+  <section class="card"><div class="row" style="margin-bottom:8px"><h2 class="sp">Các bước</h2><span class="mute">${r.steps.length} bước</span></div>
+    ${shown.map((s,i)=>`<div style="display:flex;gap:12px;padding:10px 0"><span class="no">${i+1}</span><div class="sp"><p style="font-size:15px">${esc(s.text)}</p>${s.sec?`<span class="chip" style="margin-top:6px;background:var(--lime)">${ic('timer',2)}${Math.round(s.sec/60)} phút</span>`:''}</div></div>`).join('')||'<p class="mute">Chưa ghi bước nào. Bấm 3 chấm, chọn Chỉnh sửa công thức để thêm.</p>'}
+    ${r.steps.length>4?`<button class="btn ghost full" data-a="allSteps">${allSteps?'Thu gọn':`Xem thêm ${r.steps.length-4} bước`}</button>`:''}</section>
+  <section class="card"><div class="row" style="margin-bottom:6px"><h2 class="sp">Nhật ký các lần làm</h2><button class="lnk" data-a="sheet" data-v="log">Ghi lần mới</button></div>
+    ${r.logs.map(l=>`<div class="log"><b>${dm(l.date)}</b> <span style="color:#b0246f" aria-label="${l.stars} sao">${'★'.repeat(l.stars)}</span><p>${esc(l.text||'Không có ghi chú.')}</p></div>`).join('')||'<p class="mute">Chưa có lần làm nào.</p>'}</section>
+  ${r.steps.length?`<button class="cta" data-a="startCook"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC.play}</svg>${cook&&cook.id===r.id?'Làm tiếp từ bước '+(cook.i+1):'Bắt đầu làm bánh'}</button>`:''}`;
+}
+function hostOf(link){try{const u=new URL(link);return /^https?:$/.test(u.protocol)?u.hostname.replace(/^www\./,''):''}catch{return ''}}
+
+/* ===== Chế độ làm bánh ===== */
+let tick=null,audio=null,awake=false,lock=null;
+const cookLeft=()=>cook.end?Math.max(0,Math.round((cook.end-Date.now())/1000)):cook.left;
+const clock=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const R2=2*Math.PI*38;
+function renderCook(){
+  const r=recipeOf(cook.id),s=r.steps[cook.i],n=r.steps.length,f=factorOf(r,cook.mult,cook.pan),left=cookLeft(),over=s.sec>0&&left===0;
+  const ings=s.ings.map(t=>`<span class="chip" style="background:var(--pink)">${esc(t.replace(/^([\d.,]+) (\S+)/,(_,a,u)=>amount(num(a)*f,u)))}</span>`).join('');
+  return `<header class="row"><button class="circ c48" data-a="exitCook" aria-label="Thoát chế độ làm bánh">${ic('x',2)}</button><div class="sp"><p class="lb" style="margin:0">${esc(r.name)} · ×${vn(f)}</p><b style="font-size:17px">Bước ${cook.i+1} trên ${n}</b></div>
+    <button class="chip pick w${awake?' lime':''}" data-a="awake" aria-pressed="${awake}">${awake?'Đang giữ màn sáng':'Giữ màn sáng'}</button></header>
+  <div style="display:flex;gap:4px">${r.steps.map((_,i)=>`<i style="flex:1;height:6px;border-radius:3px;background:${i<cook.i?'var(--teal)':i===cook.i?'var(--hot)':'#fff'}"></i>`).join('')}</div>
+  <section class="card" style="flex:1;display:flex;flex-direction:column;gap:14px"><p style="font-size:24px;line-height:1.35;font-weight:500">${esc(s.text)}</p>${ings?`<div class="wrap">${ings}</div>`:''}
+    ${s.tip?`<p style="padding:12px 14px;border-radius:18px;background:var(--lime);font-size:14px"><b>Ghi chú của bạn:</b> ${esc(s.tip)}</p>`:''}</section>
+  ${s.sec?`<section class="timer"><div style="position:relative;width:92px;height:92px;flex:none"><svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="8"/><circle id="ring" cx="46" cy="46" r="38" fill="none" stroke="var(--lime)" stroke-width="8" stroke-dasharray="${left/s.sec*R2} ${R2}" transform="rotate(-90 46 46)"/></svg><b id="clock">${clock(left)}</b></div>
+    <div class="sp"><p role="status" style="font-size:13px;color:var(--sky)">${over?'Hết giờ':'Hẹn giờ'} · ${esc(timerName(s,cook.i))}</p><div class="wrap" style="margin-top:8px">${over?'':`<button data-a="runTimer" class="tb" style="background:#fff;color:var(--teal)">${cook.end?'Tạm dừng':left<s.sec?'Chạy tiếp':'Bắt đầu'}</button>`}<button data-a="resetTimer" class="tb">Đặt lại</button></div></div></section>`:''}
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><button class="btn big" data-a="step" data-v="-1" ${cook.i?'':'disabled'} style="background:#fff;color:var(--ink)">Trước</button><button class="btn big cta2" data-a="step" data-v="1">${cook.i===n-1?'Hoàn thành':'Bước tiếp'}</button></div>`;
+}
+function stopTick(){clearInterval(tick);tick=null}
+function pauseTimer(){stopTick();if(cook&&cook.end){cook.left=cookLeft();cook.end=0}}
+function startTick(){
+  stopTick();
+  tick=setInterval(()=>{
+    const left=cookLeft();
+    if(!left){stopTick();cook.end=0;cook.left=0;saveCook();beep();return draw()}
+    const s=recipeOf(cook.id).steps[cook.i];
+    $('#clock').textContent=clock(left);$('#ring').setAttribute('stroke-dasharray',left/s.sec*R2+' '+R2);
+  },500);
+}
+function goStep(i){pauseTimer();cook.i=i;cook.left=recipeOf(cook.id).steps[i].sec;saveCook();draw();scrollTo(0,0)}
+function beep(){
+  navigator.vibrate?.([300,150,300]);
+  if(!audio)return;
+  [0,.35,.7,1.4,1.75,2.1].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+d;o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.2)});
+}
+async function keepAwake(on){
+  awake=on;
+  try{
+    if(on)lock=await navigator.wakeLock.request('screen');
+    else{await lock?.release();lock=null}
+  }catch{awake=false;if(on)toast('Điện thoại này không cho giữ màn sáng')}
+  if(view==='cook')draw();
+}
+document.addEventListener('visibilitychange',()=>{if(awake&&!document.hidden)keepAwake(true)});
+
+/* ===== Thêm và sửa công thức ===== */
+const BLANK={name:'',link:'',img:'',group:'Bông lan',newGroup:'',prep:'',bake:'',time:'',temp:'',pan:'Tròn 18',ings:'',steps:''};
+function openForm(r){
+  form=r?{...BLANK,name:r.name,link:r.link,img:photos[r.id]||'',group:r.group,prep:r.prep,bake:r.bake,time:r.time,temp:r.temp,pan:panKeyOf(r.pan),ings:ingsText(r.ings),steps:r.steps.map(s=>s.text).join('\n\n')}:{...BLANK};
+  formStart=JSON.stringify(form);err='';cur=r?r.id:null;go('form');
+}
+function renderForm(){
+  const groups=uniq([...allGroups(),form.group]),pans=uniq([...PANS,...recipes.map(r=>panKeyOf(r.pan)),form.pan]);
+  return `<header class="row"><div class="sp"><p class="mute">Sổ làm bánh</p><h1 style="font-size:28px">${cur?'Sửa công thức':'Thêm công thức'}</h1></div><button class="circ c48" data-a="closeForm" aria-label="Đóng">${ic('x',2)}</button></header>
+  <section class="card" style="padding:4px 18px 18px">${field(form,'name','Tên bánh','Ví dụ: Bông lan trứng muối')}${errLine()}
+    <button class="btn ghost full" data-a="formPhoto" style="margin-top:14px">${ic('cam')}${form.img?'Đổi ảnh bánh':'Chụp hoặc tải ảnh bánh'}</button>
+    ${form.img?`<div class="row" style="margin-top:8px"><img src="${form.img}" alt="Ảnh đã chọn" style="width:88px;height:66px;border-radius:14px;object-fit:cover"><button class="lnk" data-a="dropPhoto">Bỏ ảnh</button></div>`:''}
+    ${field(form,'link','Link nguồn (trang web, video)','https://…','type="url" inputmode="url"')}
+    <span class="field">Nhóm</span><div class="wrap" style="margin-top:6px">${groups.map(g=>chip('formGroup',g,g,!form.newGroup&&form.group===g,'pinkOn')).join('')}</div>
+    ${field(form,'newGroup','Hoặc gõ tên nhóm mới','Ví dụ: Mousse')}
+    <div class="grid2" style="gap:0 10px">${field(form,'prep','Chuẩn bị','20 phút')}${field(form,'bake','Nướng','40 phút')}${field(form,'time','Tổng thời gian','60 phút')}${field(form,'temp','Nhiệt lò','150°C')}</div>
+    <span class="field">Cỡ khuôn gốc (để tự quy đổi khi đổi khuôn)</span><div class="wrap" style="margin-top:6px">${pans.map(p=>chip('formPan',p,p,form.pan===p)).join('')}</div>
+    ${area(form,'ings','Nguyên liệu · mỗi dòng một món, dòng kết thúc bằng dấu : là tên nhóm','4 quả Trứng gà\n70 g Bột mì số 8',8)}
+    ${area(form,'steps','Các bước · mỗi dòng một bước, ghi số phút để tự có hẹn giờ','Làm nóng lò 150°C, 10 phút\nTách trứng…',8)}
+    <button class="btn full big" data-a="saveRecipe" style="margin-top:16px">${cur?'Lưu thay đổi':'Lưu công thức'}</button></section>`;
+}
+async function saveRecipe(){
+  const f=Object.fromEntries(Object.entries(form).map(([k,v])=>[k,v.trim()])),old=cur?recipeOf(cur):null;
+  if(!f.name){err='Bạn chưa nhập tên bánh.';draw();$('[data-f=name]').focus();return}
+  if(f.link&&!hostOf(f.link))f.link=hostOf('https://'+f.link).includes('.')?'https://'+f.link:'';
+  const ings=parseIngs(f.ings,old?old.ings:[]),steps=parseSteps(f.steps,old?old.steps:[]);
+  /* Bỏ lượng ghi kèm trong bước nếu nguyên liệu đã đổi, tránh nấu theo số cũ */
+  const amounts=new Set(ings.flatMap(g=>g.rows.map(x=>x.qty+' '+x.unit)));
+  const data={name:f.name,link:f.link,group:f.newGroup||f.group,prep:f.prep,bake:f.bake,time:f.time,temp:f.temp,ings,
+    pan:old&&f.pan===panKeyOf(old.pan)?old.pan:panLabelOf(f.pan),
+    steps:steps.map(s=>({...s,ings:s.ings.filter(t=>{const m=/^([\d.,]+) (\S+)/.exec(t);return !m||amounts.has(num(m[1])+' '+m[2])})}))};
+  const r=old?{...old,...data,edited:today()}:{id:Date.now(),...data,tint:['var(--pink)','var(--lav)','var(--sky)','var(--lime)'][recipes.length%4],fav:false,made:0,rating:0,madeAt:'',edited:'',logs:[]};
+  const before=recipes;
+  recipes=old?recipes.map(x=>x.id===r.id?r:x):[...recipes,r];
+  if(!saveRecipes()){recipes=before;return}
+  if(form.img!==(photos[r.id]||''))savePhoto(r.id,form.img);
+  if(cook&&cook.id===r.id){pauseTimer();cook=null;saveCook()}
+  openRecipe(r.id);toast(old?'Đã lưu thay đổi':'Đã thêm '+r.name);
+}
+/* Rời form mà chưa lưu thì hỏi lại */
+let afterLeave=null;
+function leaveForm(then){
+  if(view!=='form'||JSON.stringify(form)===formStart)return then();
+  afterLeave=then;openSheet('leave');
 }
 
-function renderCook(id){
-  const r = RECIPES.find(x=>x.id===id)||RECIPES[0];
-  const s = r.steps[cookStep]||r.steps[0];
-  const total = r.steps.length;
-
-  if(cookLeft===0 && s.sec>0) cookLeft=s.sec;
-  const mm = String(Math.floor(cookLeft/60)).padStart(2,'0')+':'+String(cookLeft%60).padStart(2,'0');
-  const C=2*Math.PI*38, frac=s.sec?cookLeft/s.sec:0;
-  const dash=(frac*C).toFixed(1)+' '+C.toFixed(1);
-
-  const bars = r.steps.map((_,i)=>`<i style="height:6px;border-radius:3px;background:${i<cookStep?'var(--teal)':i===cookStep?'var(--hot)':'#fff'}"></i>`).join('');
-  const ings = s.ings.map(g=>`<span class="chip" style="background:var(--pink)">${esc(g)}</span>`).join('');
-
-  return `
-  <header class="row">
-    <button class="circ" style="width:48px;height:48px" onclick="clearInterval(cookTimer);cookTimer=null;nav('recipe',${r.id})" aria-label="Thoát">${ic('x',2)}</button>
-    <div class="sp" style="min-width:0"><p style="margin:0;font-size:13px;color:var(--mute)">${esc(r.name)} · ×${recipeMult}</p><b style="font-size:17px">Bước ${cookStep+1} trên ${total}</b></div>
-    <span class="chip" style="background:#fff;min-height:36px;padding:0 12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${IC.screen}</svg>Giữ màn sáng</span>
-  </header>
-  <div style="display:grid;grid-template-columns:repeat(${total},minmax(0,1fr));gap:4px">${bars}</div>
-  <section class="card" style="flex:1;display:flex;flex-direction:column;gap:14px">
-    <p style="margin:0;font-size:24px;line-height:1.35;font-weight:500">${esc(s.text)}</p>
-    ${ings?`<div style="display:flex;gap:6px;flex-wrap:wrap">${ings}</div>`:''}
-    ${s.tip?`<p style="margin:0;padding:12px 14px;border-radius:18px;background:var(--lime);font-size:14px"><b>Ghi chú của bạn:</b> ${esc(s.tip)}</p>`:''}
-  </section>
-  ${s.sec>0?`
-  <section style="background:var(--teal);color:#fff;border-radius:28px;padding:16px 18px;display:flex;align-items:center;gap:16px">
-    <div style="position:relative;width:92px;height:92px;flex:none">
-      <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="8"/><circle cx="46" cy="46" r="38" fill="none" stroke="var(--lime)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${dash}" transform="rotate(-90 46 46)"/></svg>
-      <b style="position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-variant-numeric:tabular-nums">${mm}</b>
-    </div>
-    <div style="flex:1"><p style="margin:0;font-size:13px;color:var(--sky)">Hẹn giờ · ${esc(s.timer)}</p>
-    <div style="display:flex;gap:8px;margin-top:8px">
-      <button data-cook-toggle style="min-height:44px;padding:0 16px;border-radius:99px;background:#fff;color:var(--teal);font-weight:600;font-size:14px">${cookRun?'Tạm dừng':'Bắt đầu'}</button>
-      <button data-cook-reset aria-label="Đặt lại" style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center">${ic('reset')}</button>
-    </div></div>
-  </section>`:''}
-  <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px">
-    <button data-cook-prev style="min-height:60px;border-radius:99px;background:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px">${ic('prev')}Trước</button>
-    <button data-cook-next style="min-height:60px;border-radius:99px;background:var(--hot);color:#fff;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px">${cookStep===total-1?'Hoàn thành':'Bước tiếp'}${ic('chev')}</button>
-  </div>
-  <p style="margin:0;text-align:center;font-size:13px;color:var(--mute)">Vuốt ngang để chuyển bước · menu dưới ẩn khi đang làm</p>`;
-}
-
-function renderShop(){
-  const isNl = shopKind==='nl';
-  const nl = SHOP_ITEMS.filter(r=>r.k==='nl'), dc = SHOP_ITEMS.filter(r=>r.k==='dc');
-  const left = SHOP_ITEMS.filter(r=>!shopDone[r.id]).length;
-  const bought = Object.values(shopDone).filter(Boolean).length;
-  let sum=0; SHOP_ITEMS.forEach(r=>{if(!shopDone[r.id]){const n=parseInt((r.price||'').replace(/\D/g,''),10);if(n)sum+=n;}});
-
-  const mkRow = r => {
-    const d=!!shopDone[r.id];
-    return `<button data-shop-toggle="${r.id}" style="width:100%;min-height:56px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--soft)">
-      <span class="check-box${d?' on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${IC.check}</svg></span>
-      <span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:600;color:${d?'var(--mute)':'var(--ink)'};text-decoration:${d?'line-through':'none'}">${esc(r.name)}</span><span style="font-size:12px;color:var(--mute)">${esc(r.why)}</span></span>
-      <span style="text-align:right"><b style="display:block;font-size:14px">${esc(r.qty)}</b><span style="font-size:12px;color:var(--mute)">${esc(r.price)}</span></span></button>`;
-  };
-
-  return `
-  <header class="row">
-    <button class="circ" onclick="location.href='/'" aria-label="Về trang chủ">${ic('back')}</button>
-    <div class="sp"><p class="mute">${left} món cần mua · ${bought} đã mua</p><h1>Đi chợ</h1></div>
-    <button class="circ" aria-label="Chia sẻ danh sách">${ic('share')}</button>
-  </header>
-  <div class="tabs3">
-    <button aria-selected="false" onclick="nav('list')">Công thức</button>
-    <button aria-selected="true">Đi chợ</button>
-    <button aria-selected="false" onclick="nav('kho')">Kho</button>
-  </div>
-  <section class="card" style="padding:14px">
-    <div style="display:flex;background:var(--soft);border-radius:99px;padding:4px;width:max-content">
-      <button data-shop-kind="nl" style="min-height:36px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:600;background:${isNl?'#fff':'transparent'}">Nguyên liệu</button>
-      <button data-shop-kind="dc" style="min-height:36px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:600;background:${isNl?'transparent':'#fff'}">Dụng cụ</button>
-    </div>
-    <label style="display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:99px;padding:0 6px 0 16px;min-height:52px;margin-top:10px">
-      <span class="sr">Món cần mua</span>
-      <input placeholder="${isNl?'Thêm nguyên liệu, ví dụ: 500 g bơ lạt':'Thêm dụng cụ, ví dụ: đui bắt kem số 1M'}" style="flex:1;border:0;background:none;font-size:15px;outline:none">
-      <button class="btn" style="min-height:40px;padding:0 16px;font-size:14px">Thêm</button>
-    </label>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-      <span class="chip" style="background:var(--lime)">+ Món sắp hết trong kho (3)</span>
-      <span class="chip" style="background:var(--lav)">+ Từ công thức…</span>
-    </div>
-  </section>
-  <section class="card" style="padding:6px 14px 8px">
-    <div class="row" style="margin-top:10px"><b class="sp" style="font-size:16px">Nguyên liệu</b><span class="mute">${nl.length} món</span></div>
-    ${nl.map(mkRow).join('')}
-  </section>
-  <section class="card" style="padding:6px 14px 8px">
-    <div class="row" style="margin-top:10px"><b class="sp" style="font-size:16px">Dụng cụ</b><span class="mute">${dc.length} món</span></div>
-    ${dc.map(mkRow).join('')}
-  </section>
-  <section style="background:var(--teal);color:#fff;border-radius:28px;padding:16px 18px;display:flex;align-items:center;gap:12px">
-    <div style="flex:1"><p style="margin:0;font-size:13px;color:var(--sky)">Dự tính</p><b style="font-size:22px">${sum.toLocaleString('vi-VN')} đ</b></div>
-    <button onclick="nav('kho')" class="btn hot" style="font-size:14px;gap:6px">${ic('cam')}Mua xong, chụp bill</button>
-  </section>`;
-}
-
+/* ===== Kho ===== */
+const isLow=x=>x.qty<=x.low;
+const isSoon=x=>{const d=new Date();d.setDate(d.getDate()+7);return !!x.exp&&x.exp<=isoOf(d)};
+const KHO_FILTERS={all:['Tất cả',()=>true],low:['Sắp hết',isLow],exp:['Sắp hết hạn',isSoon],cold:['Tủ lạnh',x=>x.fridge]};
+const stockNote=x=>[x.exp?(x.exp<today()?'Đã hết hạn ':'Hạn dùng ')+dm(x.exp):'',isLow(x)?'Sắp hết':'',x.price,x.fridge?'Tủ lạnh':''].filter(Boolean).join(' · ');
 function renderKho(){
-  const tabs=[['nl','Nguyên liệu'],['dc','Dụng cụ'],['bill','Bill mua']];
-  const stats = khoTab==='nl' ? [{k:'Nguyên liệu',v:'24 món'},{k:'Sắp hết',v:'3'},{k:'Sắp hết hạn',v:'1'}]
-    : khoTab==='dc' ? [{k:'Khuôn',v:'5'},{k:'Máy',v:'2'},{k:'Dụng cụ',v:'6'}]
-    : [{k:'Tháng 12',v:'3 bill'},{k:'Đã chi',v:'612k'},{k:'Cả năm',v:'4,8 tr'}];
-
-  let content='';
-  if(khoTab==='nl'){
-    const filters='<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip" style="background:var(--ink);color:#fff;min-height:36px;padding:0 14px">Tất cả</span><span class="chip" style="background:#fff;min-height:36px;padding:0 14px">Sắp hết</span><span class="chip" style="background:#fff;min-height:36px;padding:0 14px">Sắp hết hạn</span><span class="chip" style="background:#fff;min-height:36px;padding:0 14px">Tủ lạnh</span></div>';
-    const groups = PANTRY_ING.map(g=>`<section class="card" style="padding:6px 14px">
-      <p style="margin:8px 0 0;font-size:13px;font-weight:600;color:var(--teal)">${esc(g.g)}</p>
-      ${g.rows.map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--soft)">
-        <div style="flex:1;min-width:0"><b style="display:block;font-size:15px;line-height:1.3">${esc(r.name)}</b><span style="font-size:12px;color:${r.warn?'#b42318':'var(--mute)'}">${esc(r.note)}</span></div>
-        <div style="text-align:right"><b style="display:block;font-size:15px">${esc(r.qty)}</b><div class="bar" style="width:72px;margin-top:4px"><i style="width:${r.pct}%;background:${r.pct<25?'var(--hot)':'var(--teal)'}"></i></div></div>
-      </div>`).join('')}</section>`).join('');
-    content=filters+groups;
-  } else if(khoTab==='dc'){
-    content=`<p style="margin:0;font-size:13px;color:var(--mute)">Ô đậm là đồ đã có. Chạm để thêm hoặc bỏ.</p>`;
-    content+=Object.entries(PANTRY_TOOLS).map(([name,all])=>{
-      const have=ownTools[name]||[];
-      return `<section class="card" style="padding:14px">
-        <div class="row" style="margin-bottom:10px"><b class="sp" style="font-size:15px">${esc(name)}</b><span class="mute">${have.length}/${all.length} món</span></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">${all.map(label=>{
-          const on=have.includes(label);
-          return `<button data-tool-toggle="${esc(name)}|${esc(label)}" style="min-height:40px;padding:0 12px;border-radius:14px;font-size:13px;font-weight:600;background:${on?'var(--teal)':'#fff'};color:${on?'#fff':'var(--mute)'};border:2px solid ${on?'var(--teal)':'var(--line)'}">${esc(label)}</button>`;
-        }).join('')}</div></section>`;
-    }).join('');
-  } else {
-    content=`<button onclick="pickImage(src=>{billPreview=src;render()})" class="btn hot full" style="font-size:15px;gap:8px">${ic('cam')}Chụp hoặc tải bill</button>
-    ${billPreview?`<div style="background:#fff;border-radius:24px;padding:14px"><img src="${billPreview}" class="img-prev" alt="Ảnh bill"><button onclick="billPreview=null;render()" class="btn ghost full" style="margin-top:10px;font-size:14px">${ic('x')}Xóa ảnh</button></div>`:''}
-    <p class="mute">Đọc bill thành từng món, bạn xác nhận rồi tự nhập vào kho, gạch khỏi danh sách đi chợ.</p>
-    <div style="display:flex;flex-direction:column;gap:8px">${BILLS.map(b=>`<div class="card" style="display:flex;gap:12px">
-      <span style="width:56px;height:72px;border-radius:12px;background:${b.tint};display:grid;place-items:center;flex:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#14242a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.bill}</svg></span>
-      <div style="flex:1;min-width:0"><div class="row" style="gap:8px"><b class="sp" style="font-size:15px">${esc(b.shop)}</b><b style="font-size:15px;color:#b0246f">${esc(b.total)}</b></div>
-      <p class="mute">${esc(b.where)}</p><p style="margin:4px 0 0;font-size:13px">${esc(b.items)}</p>
-      <span class="chip sm" style="margin-top:8px;background:#d3efcf;color:#1f6b2c">Đã nhập vào kho</span></div></div>`).join('')}</div>`;
-  }
-
-  return `
-  <header class="row">
-    <button class="circ" onclick="location.href='/'" aria-label="Về trang chủ">${ic('back')}</button>
-    <div class="sp"><p class="mute">Kho đồ làm bánh</p><h1>Làm bánh</h1></div>
-    <button class="circ" style="background:var(--teal);color:#fff" aria-label="Thêm vào kho">${ic('plus',2)}</button>
-  </header>
-  <div class="tabs3">
-    <button aria-selected="false" onclick="nav('list')">Công thức</button>
-    <button aria-selected="false" onclick="nav('dicho')">Đi chợ</button>
-    <button aria-selected="true">Kho</button>
-  </div>
-  <div class="sub-tabs">${tabs.map(([id,label])=>`<button aria-selected="${khoTab===id}" data-kho-tab="${id}">${label}</button>`).join('')}</div>
-  <div class="grid3">${stats.map(x=>`<div class="stat"><span>${esc(x.k)}</span><b>${esc(x.v)}</b></div>`).join('')}</div>
-  ${content}`;
+  const nl=khoTab==='nl',stats=nl?[['Nguyên liệu',stock.length+' món'],['Sắp hết',stock.filter(isLow).length],['Sắp hết hạn',stock.filter(isSoon).length]]
+    :TOOL_GROUPS.map(g=>[g,tools.filter(t=>t.group===g&&t.have).length]);
+  const shown=stock.filter(KHO_FILTERS[khoFilter][1]);
+  const body=nl?`<div class="wrap">${Object.entries(KHO_FILTERS).map(([k,[l,fn]])=>chip('khoFilter',k,l+' '+stock.filter(fn).length,khoFilter===k,'w')).join('')}</div>
+    ${shown.length?`<p class="lb" style="margin:0">Chạm vào một món để sửa số lượng, hạn dùng hoặc xóa.</p>`:'<p class="card mute">Không có món nào ở mục này.</p>'}
+    ${uniq(shown.map(x=>x.group)).map(g=>`<section class="card" style="padding:6px 14px"><p class="gname" style="margin-top:8px">${esc(g)}</p>${shown.filter(x=>x.group===g).map(x=>`<button class="srow" data-a="editStock" data-v="${x.id}" aria-label="Sửa ${esc(x.name)}"><span class="sp"><b style="display:block;font-size:15px;line-height:1.3">${esc(x.name)}</b><small style="color:${isLow(x)||isSoon(x)?'#b42318':'var(--mute)'}">${esc(stockNote(x))}</small></span>
+      <span style="text-align:right"><b style="display:block;font-size:15px">${vn(x.qty)} ${esc(x.unit)}</b><span class="bar"><i style="width:${Math.min(100,x.qty/(x.full||1)*100)}%;background:${isLow(x)?'var(--hot)':'var(--teal)'}"></i></span></span><span style="color:var(--mute);display:grid">${ic('edit')}</span></button>`).join('')}</section>`).join('')}
+    <button class="btn full dash" data-a="addKho">${ic('plus',2)}Thêm nguyên liệu</button>`
+  :`<div class="row"><p class="lb sp" style="margin:0">${toolEdit?'Chạm vào một món để sửa tên hoặc xóa.':'Ô đậm là đồ đã có. Chạm để đánh dấu có hoặc chưa có.'}</p><button class="lnk" data-a="toolEdit" aria-pressed="${toolEdit}" style="flex:none">${toolEdit?'Xong':'Sửa tên, xóa'}</button></div>
+    ${TOOL_GROUPS.map(g=>{const xs=tools.filter(t=>t.group===g);return `<section class="card" style="padding:14px"><div class="row" style="margin-bottom:10px"><b class="sp" style="font-size:15px">${g}</b><span class="mute">${xs.filter(t=>t.have).length}/${xs.length} món</span></div>
+      <div class="wrap">${xs.map(t=>`<button class="tool${t.have?' on':''}${toolEdit?' ed':''}" data-a="tool" data-v="${t.id}" ${toolEdit?`aria-label="Sửa ${esc(t.name)}"`:`aria-pressed="${t.have}"`}>${esc(t.name)}</button>`).join('')}<button class="tool dash" data-a="addTool" data-v="${g}" aria-label="Thêm vào ${g}">+ Thêm</button></div></section>`}).join('')}`;
+  return `${head('Kho đồ làm bánh','Làm bánh',nl?'Thêm nguyên liệu':'Thêm dụng cụ','addKho')}${tabs()}
+  <div class="sub-tabs" role="tablist" aria-label="Loại đồ trong kho">${[['nl','Nguyên liệu'],['dc','Dụng cụ']].map(([k,l])=>`<button role="tab" data-a="khoTab" data-v="${k}" aria-selected="${khoTab===k}">${l}</button>`).join('')}</div>
+  <div class="grid3">${stats.map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('')}</div>${body}`;
+}
+function saveStockItem(){
+  const f=sheetForm,name=f.name.trim(),qty=num(f.qty),old=stock.find(x=>x.id===sheetArg);
+  err=!name?'Bạn chưa nhập tên nguyên liệu.':qty===null?'Số lượng cần là số, ví dụ 500 hoặc 1,5.'
+    :stock.some(x=>x!==old&&x.name.toLowerCase()===name.toLowerCase())?`Kho đã có ${name}, bạn mở món đó để sửa.`:'';
+  if(err)return drawSheet();
+  const x={id:old?old.id:nextId(stock),name,qty,unit:f.unit,low:num(f.low)||0,full:old&&old.unit===f.unit?Math.max(old.full,qty):qty,group:f.newGroup.trim()||f.group,exp:f.exp,price:f.price.trim(),fridge:f.fridge};
+  stock=old?stock.map(y=>y===old?x:y):[...stock,x];
+  if(!old)khoFilter='all';
+  if(saveStock())toast(old?'Đã lưu '+name:`Đã thêm ${name} vào kho`);
+  closeSheet();draw();
+}
+function saveTool(){
+  const f=sheetForm,name=f.name.trim(),old=tools.find(t=>t.id===sheetArg);
+  err=!name?'Bạn chưa nhập tên dụng cụ.':tools.some(t=>t!==old&&t.name.toLowerCase()===name.toLowerCase())?`Danh sách đã có ${name}.`:'';
+  if(err)return drawSheet();
+  tools=old?tools.map(t=>t===old?{...t,name,group:f.group}:t):[...tools,{id:nextId(tools),name,group:f.group,have:true}];
+  if(saveTools())toast('Đã lưu '+name);
+  closeSheet();draw();
 }
 
-function renderAdd(){
-  const editing=view==='sua', groups=[...new Set([...allGroups(),addGroup])], pans=[...new Set([...PANS,addPan])];
-  const val=k=>esc(form[k]||'');
-  return `
-  <header class="row">
-    <div class="sp"><p class="mute">Sổ làm bánh</p><h1 style="font-size:28px">${editing?'Sửa công thức':'Thêm công thức bánh'}</h1></div>
-    <button class="circ" style="width:48px;height:48px" onclick="closeForm()" aria-label="Đóng">${ic('x',2)}</button>
-  </header>
-  ${editing?'':`<section style="background:var(--teal);color:#fff;border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:10px">
-    <b style="font-size:17px">Dán link công thức</b>
-    <p style="margin:0;font-size:14px;color:var(--sky)">Tự tách tên, ảnh, nguyên liệu và các bước từ trang web hoặc video. Bạn xem lại trước khi lưu.</p>
-    <label style="display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:99px;padding:0 6px 0 16px;min-height:52px">
-      <span class="sr">Đường link</span>
-      <input type="url" placeholder="https://…" style="flex:1;border:0;background:none;font-size:15px;outline:none;min-width:0">
-      <span class="btn hot" style="min-height:40px;padding:0 16px;font-size:14px">Lấy</span>
-    </label>
-  </section>
-  <div style="display:flex;flex-direction:column;gap:8px">
-    <button onclick="pickImage(src=>{addPreview=src;render()})" style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:24px;background:#fff;text-align:left;width:100%">
-      <span style="width:52px;height:52px;border-radius:50%;background:var(--lime);display:grid;place-items:center;flex:none">${ic('cam')}</span>
-      <span style="flex:1"><b style="display:block;font-size:16px">Chụp hoặc tải ảnh công thức</b><small style="display:block;font-size:13px;color:var(--mute);line-height:1.4">Ảnh sổ tay, sách, ảnh chụp màn hình: đọc thành nguyên liệu và các bước</small></span>
-    </button>
-    ${addPreview?`<div style="background:#fff;border-radius:24px;padding:14px"><img src="${addPreview}" class="img-prev" alt="Ảnh công thức"><button onclick="addPreview=null;render()" class="btn ghost full" style="margin-top:10px;font-size:14px">${ic('x')}Xóa ảnh</button></div>`:''}
-    <button style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:24px;background:#fff;text-align:left;width:100%">
-      <span style="width:52px;height:52px;border-radius:50%;background:var(--lav);display:grid;place-items:center;flex:none">${ic('edit')}</span>
-      <span style="flex:1"><b style="display:block;font-size:16px">Tự nhập</b><small style="display:block;font-size:13px;color:var(--mute);line-height:1.4">Mỗi dòng một nguyên liệu, tự nhận số lượng và đơn vị</small></span>
-    </button>
-  </div>`}
-  <section class="card" style="padding:4px 18px 18px">
-    <label class="field">Tên bánh<input id="add-name" data-f="name" value="${val('name')}" placeholder="Ví dụ: Bông lan trứng muối"></label>
-    <span class="field">Nhóm</span>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${groups.map(g=>`<button data-add-group="${esc(g)}" class="chip" style="${addGroup===g?'background:var(--pink);outline:2px solid var(--hot)':''}">${esc(g)}</button>`).join('')}<button data-add-group-new class="chip">+ Nhóm mới</button></div>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-      <label class="field">Tổng thời gian<input id="add-time" data-f="time" value="${val('time')}" placeholder="60 phút"></label>
-      <label class="field">Nhiệt lò<input id="add-temp" data-f="temp" value="${val('temp')}" placeholder="150°C"></label>
-      <label class="field">Chuẩn bị<input id="add-prep" data-f="prep" value="${val('prep')}" placeholder="20 phút"></label>
-      <label class="field">Nướng<input id="add-bake" data-f="bake" value="${val('bake')}" placeholder="40 phút"></label>
-    </div>
-    <span class="field">Cỡ khuôn gốc (để tự quy đổi khi đổi khuôn)</span>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${pans.map(p=>`<button data-add-pan="${esc(p)}" class="chip" style="${addPan===p?'background:var(--teal);color:#fff':''}">${esc(p)}</button>`).join('')}</div>
-    <label class="field">Nguyên liệu · mỗi dòng một món, dòng kết thúc bằng dấu : là tên nhóm<textarea id="add-ings" data-f="ings" rows="${editing?12:4}" placeholder="4 quả trứng&#10;70 g bột mì số 8&#10;60 ml sữa tươi">
-${val('ings')}</textarea></label>
-    <label class="field">Các bước · mỗi dòng một bước, ghi số phút để tự có hẹn giờ<textarea id="add-steps" data-f="steps" rows="${editing?12:4}" placeholder="Làm nóng lò 150°C, 10 phút&#10;Tách trứng…">
-${val('steps')}</textarea></label>
-    <button data-save-recipe class="btn full" style="margin-top:16px;min-height:52px;font-size:16px">${editing?'Lưu thay đổi':'Lưu công thức'}</button>
-  </section>`;
+/* ===== Bảng trượt từ dưới lên ===== */
+const two=(a,av,b,bv,red)=>`<div class="grid2" style="margin-top:16px"><button class="btn ghost big" data-a="${av}">${a}</button><button class="btn big" data-a="${bv}" ${red?'style="background:#b42318"':''}>${b}</button></div>`;
+const delText=(name,more='')=>`<p style="margin-top:8px">“${esc(name)}” sẽ bị xóa${more}. Không khôi phục lại được.</p>`;
+const SHEETS={
+  sort:()=>['Sắp xếp theo',Object.entries(SORTS).map(([k,[l]])=>`<button class="opt" data-a="sort" data-v="${k}" aria-pressed="${sort===k}">${l}</button>`).join('')],
+  menu:()=>[recipeOf(cur).name,`<button class="opt ico" data-a="editRecipe"><span style="background:var(--lav)">${ic('edit')}</span>Chỉnh sửa công thức</button><button class="opt ico" data-a="sheet" data-v="delRecipe" style="color:#b42318"><span style="background:#fbd5d5">${ic('trash')}</span>Xóa công thức</button>`],
+  delRecipe:()=>['Xóa công thức?',delText(recipeOf(cur).name,' khỏi sổ, kể cả ảnh và nhật ký các lần làm')+two('Giữ lại','close','Xóa','delRecipe',1)],
+  leave:()=>['Bỏ các thay đổi?','<p style="margin-top:8px">Bạn chưa lưu phần vừa nhập.</p>'+two('Bỏ thay đổi','leave','Nhập tiếp','close')],
+  log:()=>['Ghi lần làm mới',`<span class="field">Lần này bánh thế nào?</span><div style="display:flex;gap:4px">${[1,2,3,4,5].map(n=>`<button class="star${n<=sheetForm.stars?' on':''}" data-a="star" data-v="${n}" aria-label="${n} sao" aria-pressed="${sheetForm.stars===n}">★</button>`).join('')}</div>
+    ${field(sheetForm,'date','Ngày làm','','type="date"')}${area(sheetForm,'note','Ghi chú','Ví dụ: giảm đường 10%, nướng thêm 5 phút',3)}<button class="btn full big" data-a="saveLog" style="margin-top:16px">Lưu vào nhật ký</button>`],
+  stock:()=>{const f=sheetForm;return [sheetArg?'Sửa nguyên liệu':'Thêm nguyên liệu',`${field(f,'name','Tên nguyên liệu','Ví dụ: Bơ lạt')}<div class="grid2" style="gap:0 10px">${field(f,'qty','Số lượng đang có','500','inputmode="decimal"')}${field(f,'low','Báo sắp hết khi còn','100','inputmode="decimal"')}</div>${errLine()}
+    <span class="field">Đơn vị</span><div class="wrap" style="margin-top:6px">${uniq(['g','kg','ml','L','quả','lòng','gói','hộp',f.unit]).map(u=>chip('unit',u,u,f.unit===u)).join('')}</div>
+    <span class="field">Nhóm</span><div class="wrap" style="margin-top:6px">${uniq([...stock.map(x=>x.group),f.group]).map(g=>chip('stockGroup',g,g,!f.newGroup&&f.group===g)).join('')}</div>${field(f,'newGroup','Hoặc gõ tên nhóm mới','Ví dụ: Topping')}
+    <div class="grid2" style="gap:0 10px">${field(f,'exp','Hạn dùng','','type="date"')}${field(f,'price','Giá mua','28.000 đ/kg')}</div>
+    <button class="btn ghost full" data-a="fridge" aria-pressed="${f.fridge}" style="margin-top:14px;${f.fridge?'background:var(--sky)':''}">${f.fridge?ic('check',2.5):''}Để trong tủ lạnh</button>
+    <button class="btn full big" data-a="saveStock" style="margin-top:10px">${sheetArg?'Lưu thay đổi':'Lưu'}</button>${sheetArg?'<button class="btn full red" data-a="sheet" data-v="delStock">Xóa khỏi kho</button>':''}`]},
+  delStock:()=>['Xóa khỏi kho?',delText(stock.find(x=>x.id===sheetArg).name)+two('Giữ lại','close','Xóa','delStock',1)],
+  tool:()=>[sheetArg?'Sửa dụng cụ':'Thêm dụng cụ',`${field(sheetForm,'name','Tên dụng cụ','Ví dụ: Khuôn tròn 24 cm')}${errLine()}<span class="field">Loại</span><div class="wrap" style="margin-top:6px">${TOOL_GROUPS.map(g=>chip('toolGroup',g,g,sheetForm.group===g)).join('')}</div>
+    <button class="btn full big" data-a="saveTool" style="margin-top:16px">${sheetArg?'Lưu thay đổi':'Lưu'}</button>${sheetArg?'<button class="btn full red" data-a="sheet" data-v="delTool">Xóa khỏi danh sách</button>':''}`],
+  delTool:()=>['Xóa dụng cụ?',delText(tools.find(x=>x.id===sheetArg).name)+two('Giữ lại','close','Xóa','delTool',1)]
+};
+const layer=document.createElement('div');document.body.append(layer);
+let sheetFrom=null;
+function openSheet(name,f,arg=null){
+  if(!sheet)sheetFrom=focusKey(document.activeElement);
+  sheet=name;err='';
+  if(f){sheetForm=f;sheetArg=arg}
+  layer.innerHTML='';drawSheet();
 }
+function drawSheet(){
+  const [title,body]=SHEETS[sheet](),old=layer.querySelector('.sh'),top=old?old.scrollTop:0,key=old&&focusKey(document.activeElement);
+  layer.innerHTML=`<div class="ov" data-a="backdrop"><div class="sh${old?'':' up'}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="row"><h2 class="sp" style="font-size:22px;font-weight:500">${esc(title)}</h2><button class="circ" data-a="close" aria-label="Đóng" style="width:44px;height:44px;background:var(--soft)">${ic('x')}</button></div>${body}</div></div>`;
+  document.body.style.overflow='hidden';
+  layer.querySelector('.sh').scrollTop=top;
+  (key&&layer.querySelector(key)||layer.querySelector('[data-a=close]')).focus({preventScroll:true});
+}
+function closeSheet(){
+  if(!sheet)return;
+  sheet=null;err='';layer.innerHTML='';document.body.style.overflow='';
+  if(sheetFrom)$(sheetFrom)?.focus({preventScroll:true});
+}
+const stockForm=x=>({name:x.name,qty:vn(x.qty),low:x.low?vn(x.low):'',unit:x.unit,group:x.group,newGroup:'',exp:x.exp,price:x.price,fridge:x.fridge});
 
-document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-recipe],[data-filter],[data-mult],[data-pan],[data-unit],[data-ing-toggle],[data-shop-toggle],[data-shop-kind],[data-kho-tab],[data-tool-toggle],[data-cook-toggle],[data-cook-reset],[data-cook-prev],[data-cook-next],[data-add-group],[data-add-group-new],[data-add-pan],[data-save-recipe]');
-  if(!el) return;
-  e.preventDefault();
-
-  if(el.dataset.recipe){
-    if(el.dataset.cook) nav('cook',+el.dataset.recipe);
-    else nav('recipe',+el.dataset.recipe);
-    return;
-  }
-  if(el.dataset.filter!==undefined){listFilter=+el.dataset.filter;render();return;}
-  if(el.dataset.mult!==undefined){recipeMult=+el.dataset.mult;render();return;}
-  if(el.dataset.pan!==undefined){recipePan=+el.dataset.pan;render();return;}
-  if(el.dataset.unit){recipeCup=el.dataset.unit==='cup';render();return;}
-  if(el.dataset.ingToggle){const k=el.dataset.ingToggle;recipeDone[k]=!recipeDone[k];render();return;}
-  if(el.dataset.shopToggle){const id=+el.dataset.shopToggle;shopDone[id]=!shopDone[id];st.set('shopDone',shopDone);render();return;}
-  if(el.dataset.shopKind){shopKind=el.dataset.shopKind;render();return;}
-  if(el.dataset.khoTab){khoTab=el.dataset.khoTab;render();return;}
-  if(el.dataset.toolToggle){
-    const [cat,label]=el.dataset.toolToggle.split('|');
-    const have=ownTools[cat]||[];
-    ownTools[cat]=have.includes(label)?have.filter(x=>x!==label):[...have,label];
-    st.set('ownTools',ownTools);render();return;
-  }
-  if(el.hasAttribute('data-cook-toggle')){
-    const r=RECIPES.find(x=>x.id===viewArg)||RECIPES[0];
-    const s=r.steps[cookStep];
-    if(cookRun){clearInterval(cookTimer);cookTimer=null;cookRun=false;render();return;}
-    cookRun=true;
-    cookTimer=setInterval(()=>{cookLeft=Math.max(0,cookLeft-1);if(cookLeft===0){clearInterval(cookTimer);cookTimer=null;cookRun=false;}render();},1000);
-    render();return;
-  }
-  if(el.hasAttribute('data-cook-reset')){
-    clearInterval(cookTimer);cookTimer=null;cookRun=false;
-    const r=RECIPES.find(x=>x.id===viewArg)||RECIPES[0];
-    cookLeft=r.steps[cookStep].sec;render();return;
-  }
-  if(el.hasAttribute('data-cook-prev')){
-    clearInterval(cookTimer);cookTimer=null;cookRun=false;
-    const r=RECIPES.find(x=>x.id===viewArg)||RECIPES[0];
-    cookStep=Math.max(0,cookStep-1);cookLeft=r.steps[cookStep].sec;render();return;
-  }
-  if(el.hasAttribute('data-cook-next')){
-    clearInterval(cookTimer);cookTimer=null;cookRun=false;
-    const r=RECIPES.find(x=>x.id===viewArg)||RECIPES[0];
-    if(cookStep>=r.steps.length-1){nav('recipe',viewArg);return;}
-    cookStep=Math.min(r.steps.length-1,cookStep+1);cookLeft=r.steps[cookStep].sec;render();return;
-  }
-  if(el.dataset.addGroup!==undefined){addGroup=el.dataset.addGroup;render();return;}
-  if(el.hasAttribute('data-add-group-new')){
-    const g=prompt('Tên nhóm mới:');
-    if(g&&g.trim()){addGroup=g.trim();render();}return;
-  }
-  if(el.dataset.addPan!==undefined){addPan=el.dataset.addPan;render();return;}
-  if(el.hasAttribute('data-save-recipe')){
-    const f=Object.fromEntries(FIELDS.map(k=>[k,(form[k]||'').trim()])), name=f.name;
-    if(!name){alert('Vui lòng nhập tên bánh');return;}
-    const old=view==='sua'?RECIPES.find(x=>x.id===viewArg):null;
-    const data={name,group:addGroup,time:f.time||'—',temp:f.temp||'—',
-      pan:old&&addPan===panKeyOf(old.pan)?old.pan:panLabelOf(addPan),
-      prepTime:f.prep||(old?'—':f.time||'—'),bakeTime:f.bake||'—',
-      ingredients:parseIngs(f.ings,old?.ingredients),steps:parseSteps(f.steps,old?.steps)};
-    if(old){
-      const d=new Date();
-      data.edited=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
-      Object.assign(old,data);
-      if(userRecipes.includes(old))st.set('userRecipes',userRecipes);
-      else{edits[old.id]=data;st.set('edits',edits)}
-      listFilter=0;nav('recipe',old.id);
-      if(window.GN)GN.toast('Đã lưu thay đổi');
-      return;
-    }
-    const tints=['var(--pink)','var(--lav)','var(--sky)','var(--lime)'];
-    const r={id:Date.now(),...data,
-      tint:tints[Math.floor(Math.random()*tints.length)],
-      fav:false,made:0,rating:0,lastMade:'',logs:[]
-    };
-    RECIPES.push(r);
-    userRecipes.push(r);
-    st.set('userRecipes',userRecipes);
-    saveCount();listFilter=0;
-    addGroup='Bông lan';addPan='Tròn 18';addPreview=null;
-    if(window.GN)GN.toast('Đã lưu công thức '+name);
-    nav('list');return;
-  }
-});
-
-/* ===== Menu 3 chấm của công thức ===== */
-const menuLayer=document.createElement('div');document.body.append(menuLayer);
-let menuFrom=null;
-function closeMenu(){if(!menuLayer.innerHTML)return;menuLayer.innerHTML='';if(menuFrom)document.querySelector(menuFrom)?.focus();menuFrom=null}
-function menuSheet(title,body){
-  menuLayer.innerHTML=`<div class="gn-ov" data-m="close"><div class="gn-sh" role="dialog" aria-modal="true" aria-label="${esc(title)}">
-    <div class="gn-hd"><h2 style="overflow-wrap:anywhere">${esc(title)}</h2><button class="gn-x" data-m="close" aria-label="Đóng">${ic('x')}</button></div>${body}</div></div>`;
-  menuLayer.querySelector('.gn-sh [data-m]').focus();
+/* ===== Vẽ màn hình ===== */
+const VIEWS={list:renderList,recipe:renderRecipe,cook:renderCook,form:renderForm,kho:renderKho};
+const focusKey=el=>el?.dataset?.a?`[data-a="${el.dataset.a}"]${el.dataset.v!==undefined?`[data-v="${CSS.escape(el.dataset.v)}"]`:''}`:el?.dataset?.f?`[data-f="${el.dataset.f}"]`:null;
+function draw(){
+  const app=$('#app'),key=app.contains(document.activeElement)?focusKey(document.activeElement):null,x=$('.scroller')?.scrollLeft;
+  document.body.classList.toggle('cooking',view==='cook');
+  app.innerHTML=VIEWS[view]();
+  if(x&&$('.scroller'))$('.scroller').scrollLeft=x;
+  if(key)$('#app '+key)?.focus({preventScroll:true});
 }
-function openMenu(id){
-  const r=RECIPES.find(x=>x.id===id);if(!r)return;
-  menuFrom='[data-menu]';
-  menuSheet(r.name,`<div class="gn-qa"><button data-m="edit" data-id="${id}"><span style="background:var(--lav)">${ic('edit')}</span>Chỉnh sửa công thức</button><button data-m="ask" data-id="${id}" style="color:#b42318"><span style="background:#fbd5d5">${ic('trash')}</span>Xóa công thức</button></div>`);
+function go(v){
+  view=v;draw();scrollTo(0,0);
+  const a=$('#app');a.classList.remove('anim-in');void a.offsetWidth;a.classList.add('anim-in');
 }
-function askDelete(id){
-  const r=RECIPES.find(x=>x.id===id);if(!r)return;
-  menuSheet('Xóa công thức?',`<p style="margin-top:8px">“${esc(r.name)}” sẽ bị xóa khỏi sổ, kể cả nhật ký các lần làm. Không khôi phục lại được.</p>
-    <div class="grid2" style="margin-top:16px"><button class="btn ghost" data-m="close" style="min-height:52px">Giữ lại</button><button class="btn" data-m="del" data-id="${id}" style="min-height:52px;background:#b42318">Xóa</button></div>`);
+function openRecipe(id,m=1,p){cur=id;mult=m;pan=p||basePanOf(recipeOf(id))||18;cup=false;done={};checkKho=false;allSteps=false;go('recipe')}
+function openCook(){go('cook');if(cook.end)startTick()}
+function openLog(){openSheet('log',{stars:5,date:today(),note:''})}
+let toastT;
+function toast(t){
+  clearTimeout(toastT);$('.toast')?.remove();
+  const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);
+  toastT=setTimeout(()=>d.remove(),2600);
 }
-function closeForm(){
-  if(view!=='sua')return nav('list');
-  if(formState()===formStart)return nav('recipe',viewArg);
-  menuSheet('Bỏ các thay đổi?',`<p style="margin-top:8px">Bạn chưa lưu phần vừa sửa.</p>
-    <div class="grid2" style="margin-top:16px"><button class="btn ghost" data-m="leave" style="min-height:52px">Bỏ thay đổi</button><button class="btn" data-m="close" style="min-height:52px">Sửa tiếp</button></div>`);
-}
-document.addEventListener('input',e=>{const k=e.target.dataset.f;if(k)form[k]=e.target.value});
-function deleteRecipe(id){
-  const i=RECIPES.findIndex(x=>x.id===id);if(i<0)return;
-  const [r]=RECIPES.splice(i,1);
-  if(userRecipes.some(x=>x.id===id)){userRecipes=userRecipes.filter(x=>x.id!==id);st.set('userRecipes',userRecipes)}
-  else{deletedIds.push(id);st.set('deleted',deletedIds)}
-  delete favs[id];st.set('favs',favs);
-  delete edits[id];st.set('edits',edits);
-  saveCount();listFilter=0;
-  menuFrom=null;closeMenu();nav('list');
-  if(window.GN)GN.toast('Đã xóa '+r.name);
-}
-document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-menu],[data-fav],[data-m]');if(!el)return;
-  if(el.dataset.menu)return openMenu(+el.dataset.menu);
-  if(el.dataset.fav){
-    const r=RECIPES.find(x=>x.id===+el.dataset.fav);if(!r)return;
-    r.fav=!r.fav;favs[r.id]=r.fav;st.set('favs',favs);render();
-    document.querySelector('[data-fav]')?.focus({preventScroll:true});return;
-  }
-  const m=el.dataset.m;
-  if(m==='close'){if(el.classList.contains('gn-ov')&&e.target!==el)return;return closeMenu()}
-  if(m==='edit'){menuFrom=null;closeMenu();return nav('sua',+el.dataset.id)}
-  if(m==='leave'){menuFrom=null;closeMenu();return nav('recipe',viewArg)}
-  if(m==='ask')return askDelete(+el.dataset.id);
-  if(m==='del')return deleteRecipe(+el.dataset.id);
-});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-
-function pickImage(cb){
-  const inp=document.createElement('input');
-  inp.type='file';inp.accept='image/*';
-  inp.onchange=()=>{
-    const f=inp.files[0];if(!f)return;
-    const r=new FileReader();
-    r.onload=()=>cb(r.result,f.name);
-    r.readAsDataURL(f);
-  };
+function pickPhoto(cb){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=async()=>{if(!inp.files[0])return;let src;try{src=await readPhoto(inp.files[0])}catch{return toast('Không đọc được ảnh này')}cb(src)};
   inp.click();
 }
-let addPreview=null, billPreview=null;
 
+/* ===== Các nút: data-a là tên việc, data-v là giá trị ===== */
+const setForm=o=>{Object.assign(form,o);draw()},setSheet=o=>{Object.assign(sheetForm,o);err='';drawSheet()};
+const ACT={
+  go:v=>go(v),open:v=>openRecipe(+v),add:()=>openForm(null),
+  fav:v=>{const r=recipeOf(+v);r.fav=!r.fav;saveRecipes();draw()},
+  filter:v=>{filter=v;draw()},sort:v=>{sort=v;closeSheet();draw()},
+  sheet:v=>v==='log'?openLog():openSheet(v),close:closeSheet,
+  continue:()=>{openCook()},
+  mult:v=>{mult=+v;draw()},pan:v=>{pan=+v;draw()},cup:v=>{cup=v==='1';draw()},
+  tick:v=>{done[v]=!done[v];draw()},checkKho:()=>{checkKho=!checkKho;draw()},allSteps:()=>{allSteps=!allSteps;draw()},
+  recipePhoto:()=>{const id=cur;pickPhoto(src=>{savePhoto(id,src);draw()})},
+  editRecipe:()=>{closeSheet();openForm(recipeOf(cur))},
+  delRecipe:()=>{
+    const r=recipeOf(cur);recipes=recipes.filter(x=>x!==r);saveRecipes();savePhoto(r.id,'');
+    if(cook&&cook.id===r.id){cook=null;saveCook()}
+    filter='Tất cả';closeSheet();go('list');toast('Đã xóa '+r.name);
+  },
+  star:v=>setSheet({stars:+v}),
+  saveLog:()=>{
+    const r=recipeOf(cur),date=sheetForm.date||today();
+    r.made++;if(date>(r.madeAt||''))r.madeAt=date;
+    r.logs=[{date,stars:sheetForm.stars,text:sheetForm.note.trim()},...r.logs].sort((a,b)=>b.date.localeCompare(a.date));
+    if(saveRecipes())toast('Đã ghi vào nhật ký');
+    closeSheet();draw();
+  },
+  startCook:()=>{
+    if(cook&&cook.id===cur)Object.assign(cook,{mult,pan});
+    else cook={id:cur,i:0,left:recipeOf(cur).steps[0].sec,end:0,mult,pan};
+    saveCook();openCook();
+  },
+  exitCook:()=>{pauseTimer();saveCook();if(awake)keepAwake(false);openRecipe(cook.id,cook.mult,cook.pan)},
+  awake:()=>keepAwake(!awake),
+  runTimer:()=>{
+    if(cook.end)pauseTimer();
+    else{try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}cook.end=Date.now()+cook.left*1000;startTick()}
+    saveCook();draw();
+  },
+  resetTimer:()=>{pauseTimer();cook.left=recipeOf(cook.id).steps[cook.i].sec;saveCook();draw()},
+  step:v=>{
+    const i=cook.i+(+v);
+    if(i<0)return;
+    if(i<recipeOf(cook.id).steps.length)return goStep(i);
+    const {id,mult:m,pan:p}=cook;
+    pauseTimer();if(awake)keepAwake(false);cook=null;saveCook();openRecipe(id,m,p);openLog();
+  },
+  formGroup:v=>setForm({group:v,newGroup:''}),formPan:v=>setForm({pan:v}),
+  formPhoto:()=>pickPhoto(img=>view==='form'&&setForm({img})),dropPhoto:()=>setForm({img:''}),
+  saveRecipe,closeForm:()=>leaveForm(()=>cur?openRecipe(cur):go('list')),leave:()=>{closeSheet();formStart=JSON.stringify(form);afterLeave()},
+  khoTab:v=>{khoTab=v;draw()},khoFilter:v=>{khoFilter=v;draw()},
+  addKho:()=>khoTab==='nl'?openSheet('stock',{name:'',qty:'',low:'',unit:'g',group:stock[0]?.group||'Khác',newGroup:'',exp:'',price:'',fridge:false}):ACT.addTool('Khuôn'),
+  editStock:v=>openSheet('stock',stockForm(stock.find(x=>x.id===+v)),+v),
+  unit:v=>setSheet({unit:v}),stockGroup:v=>setSheet({group:v,newGroup:''}),fridge:()=>setSheet({fridge:!sheetForm.fridge}),saveStock:saveStockItem,
+  delStock:()=>{const x=stock.find(y=>y.id===sheetArg);stock=stock.filter(y=>y!==x);saveStock();closeSheet();draw();toast('Đã xóa '+x.name)},
+  toolEdit:()=>{toolEdit=!toolEdit;draw()},addTool:g=>openSheet('tool',{name:'',group:g}),toolGroup:v=>setSheet({group:v}),saveTool,
+  tool:v=>{const t=tools.find(x=>x.id===+v);if(toolEdit)return openSheet('tool',{name:t.name,group:t.group},t.id);t.have=!t.have;saveTools();draw()},
+  delTool:()=>{const t=tools.find(x=>x.id===sheetArg);tools=tools.filter(x=>x!==t);saveTools();closeSheet();draw();toast('Đã xóa '+t.name)}
+};
 document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href="/lam-banh"]');
-  if(a){e.preventDefault();nav('list');}
-},true);
+  /* Bấm icon Làm bánh ở menu dưới khi đang ở trang này: về danh sách, không tải lại */
+  const a=e.target.closest('a[href="/lam-banh"],a[href="/lam-banh#them"]');
+  if(a){e.preventDefault();return leaveForm(()=>a.hash?openForm(null):go('list'))}
+  const el=e.target.closest('[data-a]');if(!el)return;
+  if(el.dataset.a==='backdrop'){if(e.target===el)closeSheet();return}
+  ACT[el.dataset.a](el.dataset.v);
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){q=e.target.value;$('#results').innerHTML=results();return}
+  const k=e.target.dataset.f;if(!k)return;
+  (layer.contains(e.target)?sheetForm:form)[k]=e.target.value;
+  if(k==='newGroup')document.querySelectorAll('[data-a=formGroup],[data-a=stockGroup]').forEach(b=>b.setAttribute('aria-pressed',!e.target.value&&b.dataset.v===(layer.contains(b)?sheetForm:form).group));
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+/* Mở hai thẻ cùng lúc: thẻ kia vừa lưu thì đọc lại, trừ khi đang nhập dở hoặc đang làm bánh */
+addEventListener('storage',e=>{
+  if(!e.key?.startsWith('banh-')||sheet||view==='form'||view==='cook')return;
+  load();if(view==='recipe'&&!recipeOf(cur))view='list';draw();
+});
 
-render();
+load();saveRecipes();saveStock();saveTools();
+if(location.hash==='#them'){history.replaceState(null,'',location.pathname);openForm(null)}else draw();
+loadPhotos().then(()=>{if(Object.keys(photos).length&&view!=='form'&&view!=='cook')draw()}).catch(()=>{});
 </script>
 <script src="/app-nav.js"></script>
 </body>

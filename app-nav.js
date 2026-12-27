@@ -10,7 +10,7 @@
   ];
   const QUICK = [
     ['flame', 'Ghi một bữa ăn', '#edf3a6'], ['book', 'Thêm một cuốn sách', '#f3cbe7'],
-    ['cake', 'Thêm công thức bánh', '#d9d5f6'], ['yarn', 'Thêm mẫu đan móc', '#cfe5ec'],
+    ['cake', 'Thêm công thức bánh', '#d9d5f6', '/lam-banh#them'], ['yarn', 'Thêm mẫu đan móc', '#cfe5ec'],
     ['travel', 'Thêm chuyến đi', '#cfe5ec', '/du-lich#home']
   ];
   const P = {

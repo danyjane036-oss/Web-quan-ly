@@ -205,7 +205,7 @@ function home() {
   <section id="congthuc"><h2>Đang làm gần đây</h2>
     <div class="tabs" role="tablist">${[['banh', 'Làm bánh'], ['len', 'Đan móc len']].map(([v, l]) => `<button role="tab" data-tab="${v}" aria-selected="${ui.tab === v}">${l}</button>`).join('')}</div>
     <div>${recipes}</div>
-    <button class="btn ghost full" style="margin-top:12px" data-soon="Thêm công thức">${ic('plus')}${ui.tab === 'banh' ? 'Thêm công thức bánh' : 'Thêm mẫu đan móc'}</button>
+    ${ui.tab === 'banh' ? `<a class="btn ghost full" style="margin-top:12px" href="/lam-banh#them">${ic('plus')}Thêm công thức bánh</a>` : `<button class="btn ghost full" style="margin-top:12px" data-soon="Thêm mẫu đan móc">${ic('plus')}Thêm mẫu đan móc</button>`}
   </section>`;
 }
 
