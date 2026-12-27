@@ -184,13 +184,12 @@ function home() {
     <button class="circ" aria-label="Nhắc việc" id="bell">${ic('bell')}<i class="dot"></i></button>
   </header>
   <label class="search">${ic('search')}<span class="sr">Tìm kiếm</span><input type="search" placeholder="Tìm sách, công thức, chuyến đi…"></label>
-  <section><h2>Hôm nay muốn mở sổ nào?</h2><div class="pick">${tiles}</div></section>
-
   <section class="card" id="ghithuchi">
     <h3>Ghi thu chi</h3>
     <div class="row" style="gap:8px;margin-top:14px"><button class="btn sp" data-tc="chi" style="background:#c02f7c">${ic('plus')}Khoản chi</button><button class="btn sp" data-tc="thu" style="background:#1b7a47">${ic('plus')}Khoản thu</button></div>
     <div data-tc-note aria-live="polite"></div>
   </section>
+  <section><h2>Hôm nay muốn mở sổ nào?</h2><div class="pick">${tiles}</div></section>
 
   <section class="card" id="calo">
     <div class="row"><h3 class="sp">Calories hôm nay</h3><span class="chip" style="background:var(--lime)">Mục tiêu ${fmt(c.goal)}</span></div>
