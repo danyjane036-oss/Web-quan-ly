@@ -6,7 +6,8 @@
     { id: 'books', name: 'Tủ sách', icon: 'book', bg: '#f3cbe7', href: '/#sach' },
     { id: 'recipes', name: 'Làm bánh', icon: 'cake', bg: '#d9d5f6', href: '/lam-banh' },
     { id: 'yarn', name: 'Đan móc len', icon: 'yarn', bg: '#cfe5ec', href: '/dan-moc' },
-    { id: 'calo', name: 'Calories', icon: 'flame', bg: '#edf3a6', href: '/#calo' }
+    { id: 'calo', name: 'Calories', icon: 'flame', bg: '#edf3a6', href: '/#calo' },
+    { id: 'thuchi', name: 'Thu chi', icon: 'wallet', bg: '#dcf1e0', href: '/thu-chi' }
   ];
   const QUICK = [
     ['flame', 'Ghi một bữa ăn', '#edf3a6'], ['book', 'Thêm một cuốn sách', '#f3cbe7'],
@@ -89,7 +90,9 @@
     sheet(head('Tất cả sổ') + `<p class="gn-mute">Ghim 2 sổ để hiện ở menu dưới.</p><div class="gn-grid">${NOTEBOOKS.map(n => `<div class="gn-nb${n.dark ? ' dk' : ''}" style="background:${n.bg}"><a href="${n.href}">${ic(n.icon)}${n.name}</a><button class="gn-pin" data-pin="${n.id}" aria-pressed="${pins.includes(n.id)}">${pins.includes(n.id) ? 'Đã ghim' : 'Ghim'}</button></div>`).join('')}</div>`);
   }
   function quick() {
-    sheet(head('Thêm nhanh') + `<div class="gn-qa">${QUICK.map(([i, l, bg, href]) => href ? `<a href="${href}"><span style="background:${bg}">${ic(i)}</span>${l}</a>` : `<button data-soon="${l}"><span style="background:${bg}">${ic(i)}</span>${l}</button>`).join('')}</div>`);
+    /* Trang có sẵn form thu chi thì mở ngay tại chỗ */
+    const at = href => href === '/#thuchi' && window.TC ? '#thuchi' : href;
+    sheet(head('Thêm nhanh') + `<div class="gn-qa">${QUICK.map(([i, l, bg, href]) => href ? `<a href="${at(href)}"><span style="background:${bg}">${ic(i)}</span>${l}</a>` : `<button data-soon="${l}"><span style="background:${bg}">${ic(i)}</span>${l}</button>`).join('')}</div>`);
   }
   let tt;
   function toast(t) { clearTimeout(tt); document.querySelector('.gn-toast')?.remove(); const d = document.createElement('div'); d.className = 'gn-toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); tt = setTimeout(() => d.remove(), 2200) }

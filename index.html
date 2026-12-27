@@ -142,7 +142,7 @@ const BOOKS = [
   { id: 'recipes', name: 'Làm bánh', icon: 'cake', bg: 'var(--lav)', href: '/lam-banh', sub: () => `${store.get('banh-count', 6)} công thức` },
   { id: 'yarn', name: 'Đan móc len', icon: 'yarn', bg: 'var(--sky)', href: '/dan-moc', sub: () => { const c = store.get('danmoc-count', null); return c ? `${c.n} mẫu · ${c.sell} đang bán` : 'Mở sổ đan móc' } },
   { id: 'calo', name: 'Calories', icon: 'flame', bg: 'var(--lime)', href: '#calo', sub: () => `Còn ${fmt(remain())} kcal hôm nay` },
-  { id: 'thuchi', name: 'Thu chi', bg: '#fff', light: true, href: '#ghithuchi', html: '<div data-tc-sum></div>' },
+  { id: 'thuchi', name: 'Thu chi', bg: '#fff', light: true, href: '/thu-chi', html: '<div data-tc-sum></div>' },
   { id: 'eika', name: "Eika's Languages", bg: '#fff', light: true, wide: true, ext: true, href: 'https://eika-languages.vercel.app/', sub: () => 'Mở trang học ngôn ngữ' }
 ];
 
