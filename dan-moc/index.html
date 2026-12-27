@@ -432,10 +432,10 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <button class="seg" onClick="{{copyRow}}" style="background: #f2f6f6">Chép hàng</button>
 <button class="seg" onClick="{{delRow}}" style="background: #fbd5d5; color: #b42318">Xóa hàng</button></div></section>
 <section class="card" style="flex: none; padding: 12px">
-<div style="display: grid; grid-template-columns: repeat(3, auto); gap: 6px; margin-bottom: 8px">
+<div style="display: grid; grid-template-columns: repeat(4, auto); gap: 6px; margin-bottom: 8px">
 <x-for each="{{palTabs}}" as="t">
 <button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height: 44px; padding: 0 6px; border-radius: 99px; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button></x-for></div>
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; min-height: 102px; align-content: start">
 <x-for each="{{pal}}" as="p">
 <button onClick="{{p.pick}}" aria-label="{{p.name}}" style="height: 48px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; background: {{p.bg}}"><b style="font-size: 17px">{{p.g}}</b><span style="font-size: 12px; white-space: nowrap">{{p.short}}</span></button></x-for></div></section></x-if></main></x-if>
 <!-- Bảng trượt -->
@@ -862,13 +862,12 @@ class App extends Screen {
     /* Ký hiệu móc kiểu Việt: [ký hiệu, tên đầy đủ, số mũi tạo ra, màu, tên ngắn]. Khóa đã lưu trong chart cũ, đừng đổi */
     const CR = {
       c: ['Ch', 'Mũi bính / mắt xích', 1, '#cfe5ec', 'bính'], x: ['x', 'Mũi đơn', 1, '#e4eced', 'đơn'], v: ['V', 'Mũi tăng', 2, '#edf3a6', 'tăng'], a: ['A', 'Mũi giảm', 1, '#f3cbe7', 'giảm'],
-      W: ['W', '3 mũi đơn chung chân', 3, '#edf3a6', '3 chung'], M: ['M', '3 mũi đơn hợp thành 1 mũi', 1, '#f3cbe7', '3 hợp 1'], sl: ['sl', 'Mũi trượt', 1, '#cfe5ec', 'trượt'], K: ['K', 'Mũi trống, bỏ không móc chân đó', 0, '#e4eced', 'trống'],
-      T: ['T', 'Mũi nửa kép', 1, '#d9d5f6', 'nửa kép'], TV: ['TV', 'Mũi nửa kép tăng', 2, '#edf3a6', 'tăng'], TA: ['TA', 'Mũi nửa kép giảm', 1, '#f3cbe7', 'giảm'], TM: ['TM', '3 mũi nửa kép hợp thành 1 mũi', 1, '#f3cbe7', '3 hợp 1'],
-      F: ['F', 'Mũi kép đơn', 1, '#d9d5f6', 'kép đơn'], FV: ['FV', 'Mũi kép tăng', 2, '#edf3a6', 'tăng'], FA: ['FA', 'Mũi kép giảm', 1, '#f3cbe7', 'giảm'], FM: ['FM', '3 mũi kép chung chân', 3, '#edf3a6', '3 chung'],
-      E: ['E', 'Mũi kép đôi', 1, '#d9d5f6', 'kép đôi'], EV: ['EV', 'Mũi kép đôi tăng', 2, '#edf3a6', 'tăng'], EA: ['EA', 'Mũi kép đôi giảm', 1, '#f3cbe7', 'giảm'], EW: ['EW', '3 mũi kép đôi chung chân', 3, '#edf3a6', '3 chung'],
-      EM: ['EM', 'Chập 3 mũi kép đôi lại', 1, '#f3cbe7', '3 hợp 1'], G: ['G', 'Mũi hạt bắp, chập 5 mũi kép đôi chung chân', 1, '#cfe5ec', 'hạt bắp'], Q: ['Q', 'Mũi hạt táo, chập 3 mũi kép chung chân', 1, '#cfe5ec', 'hạt táo']
+      W: ['W', '3 mũi đơn chung chân', 3, '#edf3a6', '3 chung'], slst: ['slst', 'Mũi trượt', 1, '#cfe5ec', 'trượt'], skip: ['skip', 'Mũi trống, bỏ không móc chân đó', 0, '#e4eced', 'trống'],
+      T: ['T', 'Mũi nửa kép', 1, '#d9d5f6', 'nửa kép'], TV: ['TV', 'Mũi nửa kép tăng', 2, '#edf3a6', 'tăng'], TA: ['TA', 'Mũi nửa kép giảm', 1, '#f3cbe7', 'giảm'],
+      F: ['F', 'Mũi kép đơn', 1, '#d9d5f6', 'kép đơn'], FV: ['FV', 'Mũi kép tăng', 2, '#edf3a6', 'tăng'], FA: ['FA', 'Mũi kép giảm', 1, '#f3cbe7', 'giảm'], FW: ['FW', '3 mũi kép chung chân', 3, '#edf3a6', '3 chung'],
+      E: ['E', 'Mũi kép đôi', 1, '#d9d5f6', 'kép đôi'], EV: ['EV', 'Mũi kép đôi tăng', 2, '#edf3a6', 'tăng'], EA: ['EA', 'Mũi kép đôi giảm', 1, '#f3cbe7', 'giảm'], EW: ['EW', '3 mũi kép đôi chung chân', 3, '#edf3a6', '3 chung']
     };
-    const CR_TABS = [['Cơ bản', ['c', 'x', 'v', 'a', 'W', 'M', 'sl', 'K']], ['Nửa kép, kép', ['T', 'TV', 'TA', 'TM', 'F', 'FV', 'FA', 'FM']], ['Kép đôi, hạt', ['E', 'EV', 'EA', 'EW', 'EM', 'G', 'Q']]];
+    const CR_TABS = [['Cơ bản', ['c', 'x', 'v', 'a', 'W', 'slst', 'skip']], ['Nửa kép', ['T', 'TV', 'TA']], ['Kép đơn', ['F', 'FV', 'FA', 'FW']], ['Kép đôi', ['E', 'EV', 'EA', 'EW']]];
     const LOOPS = { BLO: 'Móc chân phía trong', FLO: 'Móc chân phía ngoài' };
     const cell = c => { const bg = c.c || KN[c.s][2]; return { g: KN[c.s][0], bg, fg: bg === '#0d4a5b' ? '#fff' : '#14242a' }; };
     const kRows = (doc, curRow, pick) => Array.from({ length: doc.h }, (_, i) => { const n = doc.h - i, on = n === curRow; return { n, on, l: n % 2 ? '' : n, r: n % 2 ? n : '', band: on ? '#edf3a6' : 'transparent', ring: on ? '2px solid #e0469b' : 'none', op: 1, cells: doc.cells.slice(i * doc.w, (i + 1) * doc.w).map(cell), pick: () => pick(n) }; });
