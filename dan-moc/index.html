@@ -774,7 +774,7 @@ async function shrink(file, max) {
 class App extends Screen {
   constructor() {
     super();
-    this.state = { view: 'login', gate: 'load', kind: 'dan', cur: 0, q: '', filter: 'all', tab: 'len', yf: 'Tất cả', nk: 'moc', nt: 'Tất cả', ns: 0, sheet: null, f: {}, f0: '{}', editId: null, err: '', toast: '', ch: null, clock: null, loginErr: '', loginBusy: false, ...store.load() };
+    this.state = { view: 'login', gate: 'load', kind: 'moc', cur: 0, q: '', filter: 'all', tab: 'len', yf: 'Tất cả', nk: 'moc', nt: 'Tất cả', ns: 0, sheet: null, f: {}, f0: '{}', editId: null, err: '', toast: '', ch: null, clock: null, loginErr: '', loginBusy: false, ...store.load() };
   }
   iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   dm(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) : ''; }
@@ -960,7 +960,7 @@ class App extends Screen {
 
     return {
       isList: s.view === 'list', isItem: s.view === 'item', isChart: s.view === 'chart' && !!ch, isForm: s.view === 'form', isKho: s.view === 'kho', isKim: s.view === 'kim', isGia: s.view === 'gia', showNav: ['list', 'item', 'gia', 'kho', 'kim'].includes(s.view),
-      tabs: [['dan', 'Đan'], ['moc', 'Móc'], ['gia', 'Giá'], ['kho', 'Kho']].map(([id, label]) => ({ label, on: tabOn === id, bg: tabOn === id ? '#cfe5ec' : 'transparent', fg: tabOn === id ? '#14242a' : '#5d6f74', pick: () => set(['dan', 'moc'].includes(id) ? { view: 'list', kind: id, filter: 'all', q: '' } : { view: id }) })),
+      tabs: [['moc', 'Móc'], ['dan', 'Đan'], ['gia', 'Giá'], ['kho', 'Kho']].map(([id, label]) => ({ label, on: tabOn === id, bg: tabOn === id ? '#cfe5ec' : 'transparent', fg: tabOn === id ? '#14242a' : '#5d6f74', pick: () => set(['dan', 'moc'].includes(id) ? { view: 'list', kind: id, filter: 'all', q: '' } : { view: id }) })),
       goHome: () => { location.href = '/'; }, toList: () => set({ view: 'list' }), toast: s.toast,
 
       listSub: mine.length + (s.kind === 'dan' ? ' mẫu đan · ' : ' mẫu móc · ') + mine.filter(y => y.sell).length + ' đang bán', toAdd: () => toForm(null), q: s.q, setQ: e => set({ q: e.target.value }),
@@ -997,7 +997,7 @@ class App extends Screen {
       openMenu: () => this.sheet('menu'), editItem: () => toForm(x), copyItem: () => { const id = newId(); set({ items: [...s.items, { ...JSON.parse(JSON.stringify({ ...x, file: null })), id, name: x.name + ' (bản sao)', st: 'muon', star: false, row: 0, hours: 0, have: 0, used: false, sell: false, prog: [], img: '' }], cur: id, sheet: null }); this.say('Đã tạo bản sao'); }, delItem: () => askDel('mẫu', x.name, () => { if (s.clock && s.clock.id === x.id) { clearInterval(this.t); store.set('clock', null); set({ clock: null }); } set({ items: s.items.filter(y => y.id !== x.id), view: 'list', kind: x.kind, filter: 'all' }); }, ' Chart, ảnh và ghi chú của mẫu cũng bị xóa.'),
 
       formTitle: editing ? 'Sửa mẫu' : 'Thêm mẫu', saveLabel: editing ? 'Lưu thay đổi' : 'Lưu', f: F, hasErr: !!s.err, err: s.err, isEdit: editing, fDan: fdan, fMoc: !fdan,
-      kindChips: [['dan', 'Đan'], ['moc', 'Móc']].map(([k, l]) => ({ label: l, on: fv.kind === k, bg: fv.kind === k ? '#cfe5ec' : 'transparent', pick: () => setF({ kind: k, nmm: 0, needles: fv.kind === k ? fv.needles : [] }) })), fSts: Object.keys(TAG).map(k => ({ label: TAG[k][0], on: fv.st === k, bg: TAG[k][1], fg: TAG[k][2], ring: fv.st === k ? '2px solid #14242a' : 'none', pick: () => setF({ st: k }) })),
+      kindChips: [['moc', 'Móc'], ['dan', 'Đan']].map(([k, l]) => ({ label: l, on: fv.kind === k, bg: fv.kind === k ? '#cfe5ec' : 'transparent', pick: () => setF({ kind: k, nmm: 0, needles: fv.kind === k ? fv.needles : [] }) })), fSts: Object.keys(TAG).map(k => ({ label: TAG[k][0], on: fv.st === k, bg: TAG[k][1], fg: TAG[k][2], ring: fv.st === k ? '2px solid #14242a' : 'none', pick: () => setF({ st: k }) })),
       photoLabel: f.img ? 'Đổi ảnh thành phẩm' : 'Chụp hoặc tải ảnh thành phẩm', pickPhoto: e => this.readPhoto(e, img => setF({ img })), dropPhoto: () => setF({ img: '' }),
       gaugeLabel: fdan ? 'Mật độ 10 cm' : 'Chi tiết khác', gaugePh: fdan ? '22 mũi × 30 hàng' : '2 quai, 60 cm', totalLabel: fdan ? 'Tổng số hàng' : 'Tổng số vòng', toolLabel: fdan ? 'Kim đan từ kho' : 'Kim móc từ kho',
       fYarns: s.yarns.map(y => ({ title: y.name, left: 'Còn ' + vn(y.qty) + ' cuộn · ' + this.vnd(y.price), color: y.color, ...stepper('yarns', y.id, 1) })), fSizes: fSizes.map(v => opt(vn(v), v === fmm, () => setF({ nmm: v }))), fNeedles: own.filter(n => n.sizes.includes(fmm)).map(n => { const on = fv.needles.some(k => k.id === n.id && k.mm === fmm); return opt(n.brand + ' ' + mm(fmm), on, () => setF({ nmm: fmm, needles: on ? fv.needles.filter(k => !(k.id === n.id && k.mm === fmm)) : [...fv.needles, { id: n.id, mm: fmm }] })); }), noOwn: !own.length, pickedN: nks(fv).length ? 'Đã chọn: ' + nks(fv).join(', ') : 'Chọn cỡ trước, rồi chọn hãng.', fParts: s.parts.map(p => ({ title: p.name, left: 'Còn ' + vn(p.qty) + ' ' + p.unit + ' · ' + this.vnd(p.price), ...stepper('parts', p.id, p.unit === 'm' ? .5 : 1) })),
