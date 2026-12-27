@@ -26,6 +26,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 .dm .btn{min-height:52px;padding:0 18px;border-radius:99px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
 .dm .seg{min-height:44px;border-radius:99px;font-size:14px;font-weight:600}
 .dm .fl{display:block;font-size:13px;font-weight:600;color:#5d6f74;margin-top:14px}
+.dm input.num{width:58px;flex:none;border:0;background:#f2f6f6;border-radius:14px;padding:10px 4px;font:inherit;font-size:16px;font-weight:600;text-align:center;color:#14242a;height:46px}
 .dm textarea.grow{flex:1;min-width:0;display:block;border:0;background:#f2f6f6;border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;color:#14242a;min-height:46px;resize:none;overflow:hidden}
 .dm .fl input,.dm .fl textarea{display:block;width:100%;border:0;background:#f2f6f6;border-radius:16px;padding:12px 14px;font:inherit;font-size:16px;font-weight:400;color:#14242a;margin-top:6px;min-height:46px;resize:vertical}
 .dm .fl ::placeholder{color:#5d6f74}
@@ -140,10 +141,11 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <button onClick="{{r.pick}}" aria-label="Tới hàng chart {{r.n}}" aria-pressed="{{r.on}}" style="display: flex; align-items: center; gap: 4px; padding: 2px 4px; border-radius: 10px; background: {{r.band}}; outline: {{r.ring}}; outline-offset: -2px"><span style="width: 20px; text-align: right; font-size: 11px; color: #5d6f74">{{r.l}}</span><span style="display: grid; grid-template-columns: {{kCols}}; gap: 1px; background: #dbe4e5; border: 1px solid #dbe4e5">
 <x-for each="{{r.cells}}" as="c"><span style="height: {{kCell}}; display: grid; place-items: center; font-size: 13px; font-weight: 700; line-height: 1; background: {{c.bg}}; color: {{c.fg}}">{{c.g}}</span></x-for></span><span style="width: 20px; text-align: left; font-size: 11px; color: #5d6f74">{{r.r}}</span></button></x-for></div></div></x-if>
 <x-if test="{{hasCr}}"><p class="m" style="margin-bottom: 6px">Chạm một hàng để nhảy tới đó.</p>
+<div style="display: flex; justify-content: space-between; padding: 0 10px; font-size: 12px; color: #5d6f74"><span>Hàng</span><span>Số mũi</span></div>
 <x-for each="{{cRows}}" as="r">
 <button onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="width: 100%; min-height: 48px; display: flex; align-items: baseline; gap: 10px; padding: 12px 10px; border-radius: 18px; margin: 2px 0; text-align: left; background: {{r.bg}}; outline: {{r.ring}}; outline-offset: -2px"><b style="width: 36px; flex: none; font-size: 15px; color: #0d4a5b">{{r.label}}</b>
 <x-if test="{{r.text}}"><span class="ow" style="flex: 1; min-width: 0; font-size: 16px; white-space: pre-wrap">{{r.text}}</span></x-if>
-<x-if test="{{r.empty}}"><span class="m">Hàng trống</span></x-if></button></x-for></x-if>
+<x-if test="{{r.empty}}"><span class="m" style="flex: 1">Hàng trống</span></x-if><b style="font-size: 16px; white-space: nowrap">{{r.n}}</b></button></x-for></x-if>
 <x-if test="{{hasChart}}">
 <div class="g2" style="gap: 8px 10px; margin-top: 14px; font-size: 13px">
 <x-for each="{{legend}}" as="l">
@@ -411,9 +413,10 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <x-for each="{{starts}}" as="s">
 <button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="border-radius: 18px; padding: 10px 12px; text-align: left; background: #fff; outline: {{s.ring}}; outline-offset: -2px"><b style="display: block; font-size: 15px">{{s.a}}</b><span style="font-size: 12px; color: #5d6f74">{{s.b}}</span></button></x-for></div>
 <section class="card" style="padding: 10px">
+<div style="display: flex; justify-content: space-between; padding: 0 14px 4px 10px; font-size: 12px; color: #5d6f74"><span>Hàng</span><span>Số mũi</span></div>
 <x-for each="{{eRows}}" as="r">
 <div style="border-radius: 20px; padding: 6px; margin: 2px 0; background: {{r.bg}}">
-<label style="display: flex; align-items: flex-start; gap: 6px"><b style="width: 38px; flex: none; padding: 11px 0 0 4px; font-size: 15px; color: #0d4a5b">{{r.label}}</b><textarea class="grow" rows="1" aria-label="Hàng {{r.label}}" value="{{r.text}}" onClick="{{r.pick}}" onChange="{{r.set}}" placeholder="{{r.ph}}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="next"></textarea></label>
+<div style="display: flex; align-items: flex-start; gap: 6px"><b style="width: 38px; flex: none; padding: 11px 0 0 4px; font-size: 15px; color: #0d4a5b">{{r.label}}</b><textarea class="grow" rows="1" aria-label="Hàng {{r.label}}" value="{{r.text}}" onClick="{{r.pick}}" onChange="{{r.set}}" placeholder="{{r.ph}}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="next"></textarea><input class="num" value="{{r.n}}" onChange="{{r.setN}}" onClick="{{r.pick}}" aria-label="Số mũi {{r.label}}" inputmode="numeric" autocomplete="off" maxlength="5"></div>
 <x-if test="{{r.on}}">
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px">
 <button class="seg" onClick="{{insRow}}" style="background: #fff">Chèn dưới</button>
@@ -810,7 +813,7 @@ class App extends Screen {
     if (x.extra) add('Túi giấy, nhãn, thiệp', x.extra);
     return { lines: L, sum: L.reduce((a, l) => a + l.v, 0) };
   }
-  /* Mỗi hàng chart móc là một dòng chữ { s }. Bản đầu lưu từng mũi { t: [[khóa, số]], rep, lo } nên đổi sang chữ khi đọc */
+  /* Mỗi hàng chart móc là một dòng chữ kèm tổng số mũi tự điền { s, n }. Bản đầu lưu từng mũi { t: [[khóa, số]], rep, lo } nên đổi sang chữ khi đọc */
   rowText(r) {
     if (!r.t) return r.s || '';
     const t = r.t.map(([k, n]) => n + ({ c: 'Ch', v: 'V', a: 'A' }[k] || k)).join(', ');
@@ -818,7 +821,7 @@ class App extends Screen {
   }
   openChart(x) {
     const knit = x.kind === 'dan', c = x.chart;
-    const doc = knit ? (c && c.knit) || { w: 12, h: 12, cells: Array.from({ length: 144 }, () => ({ s: '.', c: '' })) } : c && c.cro ? { start: c.cro.start, rows: c.cro.rows.map(r => ({ s: this.rowText(r) })) } : { start: 'mr', rows: [{ s: '' }] };
+    const doc = knit ? (c && c.knit) || { w: 12, h: 12, cells: Array.from({ length: 144 }, () => ({ s: '.', c: '' })) } : c && c.cro ? { start: c.cro.start, rows: c.cro.rows.map(r => ({ s: this.rowText(r), n: r.n || '' })) } : { start: 'mr', rows: [{ s: '', n: '' }] };
     return { id: x.id, knit, doc: JSON.parse(JSON.stringify(doc)), hist: [], tool: 'o', color: '', cur: knit ? 0 : doc.rows.length - 1 };
   }
   stopClock() {
@@ -859,7 +862,7 @@ class App extends Screen {
     const used = cr ? new Set(cr.rows.flatMap(r => this.rowText(r).split(/[^A-Za-zÀ-ỹ]+/))) : new Set();
     const cell = c => { const bg = c.c || KN[c.s][2]; return { g: KN[c.s][0], bg, fg: bg === '#0d4a5b' ? '#fff' : '#14242a' }; };
     const kRows = (doc, curRow, pick) => Array.from({ length: doc.h }, (_, i) => { const n = doc.h - i, on = n === curRow; return { n, on, l: n % 2 ? '' : n, r: n % 2 ? n : '', band: on ? '#edf3a6' : 'transparent', ring: on ? '2px solid #e0469b' : 'none', op: 1, cells: doc.cells.slice(i * doc.w, (i + 1) * doc.w).map(cell), pick: () => pick(n) }; });
-    const cRows = (doc, curRow, pick) => doc.rows.map((r, i) => { const on = i === curRow, text = this.rowText(r); return { label: doc.start === 'mr' && !i ? 'MR' : 'H' + (i + 1), on, bg: on ? '#edf3a6' : 'transparent', ring: on ? '2px solid #e0469b' : 'none', text, empty: !text, pick: () => pick(i) }; });
+    const cRows = (doc, curRow, pick) => doc.rows.map((r, i) => { const on = i === curRow, text = this.rowText(r); return { label: doc.start === 'mr' && !i ? 'MR' : 'H' + (i + 1), on, bg: on ? '#edf3a6' : 'transparent', ring: on ? '2px solid #e0469b' : 'none', text, n: r.n || '', empty: !text, pick: () => pick(i) }; });
     const chartRow = kn && x.row ? ((x.row - 1) % kn.h) + 1 : 0;
     const goRow = n => this.upd(x.id, () => ({ row: Math.max(0, x.total ? Math.min(x.total, n) : n), last: Math.max(...s.items.map(y => y.last)) + 1 }));
     const note = x.notes.filter(n => n.row >= x.row).sort((a, b) => a.row - b.row)[0];
@@ -1013,19 +1016,27 @@ class App extends Screen {
       eRows: ch && !ch.knit ? cRows(D, cc, i => { if (i !== this.state.ch.cur) setC({ cur: i }); }).map((r, i) => ({ ...r, ph: i ? 'Viết hàng này' : 'Ví dụ: 6x', set: e => {
         const lines = e.target.value.split(/\r?\n/);
         if (lines.length > 1) {
-          /* Enter tách hàng tại con trỏ; dán nhiều dòng thì bỏ dòng trống và nhãn hàng có sẵn */
-          const rows = (lines.length > 2 ? lines.filter(l => l.trim()) : lines).map(l => ({ s: l.replace(/^\s*(MR|[HR]\s?\d+)\s*[:.)]\s*/i, '').trim() }));
-          if (!rows.length) rows.push({ s: '' });
+          /* Enter tách hàng tại con trỏ; dán nhiều dòng thì bỏ dòng trống, nhãn hàng có sẵn, và chuyển "(18 mũi)" cuối dòng sang cột số mũi */
+          const paste = lines.length > 2 || e.inputType === 'insertFromPaste', rows = (paste ? lines.filter(l => l.trim()) : lines).map(l => {
+            const t = l.replace(/^\s*(MR|[HR]\s?\d+)\s*[:.)]\s*/i, '').trim(), m = paste && /^(.*\S)\s*[([]\s*(\d+)\s*(?:mũi|m|sts?)?\s*[)\]]\.?$/i.exec(t);
+            return m ? { s: m[1], n: m[2] } : { s: t, n: '' };
+          });
+          if (!rows.length) rows.push({ s: '', n: '' });
+          if (!rows[0].n) rows[0].n = D.rows[i].n;
           this.goTo = i + rows.length - 1; edit(d => { d.rows.splice(i, 1, ...rows); }, { cur: this.goTo });
-        } else if (this.state.ch.typing === i) { const c = this.state.ch; setC({ doc: { ...c.doc, rows: c.doc.rows.map((y, j) => j === i ? { s: lines[0] } : y) } }); }
+        } else if (this.state.ch.typing === i) { const c = this.state.ch; setC({ doc: { ...c.doc, rows: c.doc.rows.map((y, j) => j === i ? { ...y, s: lines[0] } : y) } }); }
         else edit(d => { d.rows[i].s = lines[0]; }, { cur: i, typing: i });
+      }, setN: e => {
+        const n = e.target.value.replace(/\D/g, ''), c = this.state.ch; e.target.value = n;
+        if (c.typing === 'n' + i) setC({ doc: { ...c.doc, rows: c.doc.rows.map((y, j) => j === i ? { ...y, n } : y) } });
+        else edit(d => { d.rows[i].n = n; }, { cur: i, typing: 'n' + i });
       } })) : [],
       starts: ch && !ch.knit ? [['mr', 'Vòng MR', 'Móc tròn, đếm từ H2'], ['h1', 'Bắt đầu từ H1', 'Đếm H1 đến Hn']].map(([k, a, b]) => ({ a, b, on: D.start === k, bg: D.start === k ? '#cfe5ec' : '#f2f6f6', ring: D.start === k ? '2px solid #0d4a5b' : 'none', pick: () => D.start !== k && edit(d => { d.start = k; }) })) : [],
       pal: ch ? ch.knit ? Object.keys(KN).map(k => ({ g: KN[k][0] || '□', name: KN[k][1], on: ch.tool === k, bg: KN[k][2] === '#fff' ? '#f2f6f6' : KN[k][2], ring: ch.tool === k ? '2px solid #e0469b' : 'none', pick: () => setC({ tool: k }) })) : [] : [], palHint: ch && ch.knit ? 'Đang vẽ: ' + KN[ch.tool][1] + '. Chạm vào ô để điền.' : '',
       colors: ch && ch.knit ? COL.map(([hex, name, show]) => ({ hex: show || hex, name, on: ch.color === hex, ring: ch.color === hex ? '2px solid #e0469b' : 'none', pick: () => setC({ color: hex }) })) : [], kTools: knitTools.map(([label, act]) => ({ label, act })),
-      addRow: () => { this.goTo = D.rows.length; edit(d => { d.rows.push({ s: '' }); }, { cur: D.rows.length }); }, insRow: () => { this.goTo = cc + 1; edit(d => { d.rows.splice(cc + 1, 0, { s: '' }); }, { cur: cc + 1 }); }, copyRow: () => edit(d => { d.rows.splice(cc + 1, 0, { ...d.rows[cc] }); }, { cur: cc + 1 }), delRow: () => D.rows.length > 1 ? edit(d => { d.rows.splice(cc, 1); }, { cur: Math.max(0, cc - 1) }) : this.say('Chart cần ít nhất 1 hàng'),
+      addRow: () => { this.goTo = D.rows.length; edit(d => { d.rows.push({ s: '', n: '' }); }, { cur: D.rows.length }); }, insRow: () => { this.goTo = cc + 1; edit(d => { d.rows.splice(cc + 1, 0, { s: '', n: '' }); }, { cur: cc + 1 }); }, copyRow: () => edit(d => { d.rows.splice(cc + 1, 0, { ...d.rows[cc] }); }, { cur: cc + 1 }), delRow: () => D.rows.length > 1 ? edit(d => { d.rows.splice(cc, 1); }, { cur: Math.max(0, cc - 1) }) : this.say('Chart cần ít nhất 1 hàng'),
       undo: () => { if (!ch.hist.length) { this.say('Chưa có gì để hoàn tác'); return; } setC({ doc: JSON.parse(ch.hist[ch.hist.length - 1]), hist: ch.hist.slice(0, -1), typing: null }); }, closeChart: () => ch.hist.length ? set({ sheet: 'leave' }) : leaveChart(),
-      saveChart: () => { if (!ch.knit) { while (D.rows.length > 1 && !D.rows[D.rows.length - 1].s.trim()) D.rows.pop(); if (D.rows.every(r => !r.s.trim())) { this.say('Chart chưa có hàng nào'); return; } } this.upd(x.id, y => ({ chart: ch.knit ? { knit: D } : { cro: D }, total: y.total || (ch.knit ? D.h : D.rows.length) })); leaveChart(); this.say('Đã lưu chart'); },
+      saveChart: () => { if (!ch.knit) { const blank = r => !r.s.trim() && !r.n; while (D.rows.length > 1 && blank(D.rows[D.rows.length - 1])) D.rows.pop(); if (D.rows.every(blank)) { this.say('Chart chưa có hàng nào'); return; } } this.upd(x.id, y => ({ chart: ch.knit ? { knit: D } : { cro: D }, total: y.total || (ch.knit ? D.h : D.rows.length) })); leaveChart(); this.say('Đã lưu chart'); },
 
       month: 'Tháng ' + (new Date().getMonth() + 1), soldText: sold.reduce((a, o) => a + o.qty, 0) + ' cái đã bán', revenue: this.vnd(rev), profWord: prof < 0 ? 'lỗ' : 'lãi', profit: this.vnd(Math.abs(prof)), gStats: [['Đang bán', sells.length + ' mẫu'], ['Có sẵn', sells.reduce((a, y) => a + y.have, 0) + ' cái'], ['Đặt trước', s.orders.filter(o => o.st === 'dat').length + ' đơn']].map(([k, v]) => ({ k, v })), rateText: 'Giá công ' + this.vnd(s.rate) + '/giờ', openRate: () => this.sheet('rate', { rate: vn(s.rate, 0) }),
       prices: sells.map(y => { const c = this.cost(y).sum, wait = s.orders.filter(o => o.item === y.id && o.st === 'dat').length; return { ...deco(y), stock: [y.have ? 'Còn ' + y.have : 'Làm theo đơn', wait ? wait + ' đặt trước' : ''].filter(Boolean).join(' · '), boxes: [['Giá vốn', this.short(c), '#f2f6f6'], [y.price && y.price < c ? 'Lỗ mỗi cái' : 'Lãi mỗi cái', y.price ? this.short(Math.abs(y.price - c)) : '—', '#f2f6f6'], ['Tỉ lệ lãi', y.price ? Math.round((y.price - c) / y.price * 100) + '%' : '—', '#edf3a6']].map(([k, v, bg]) => ({ k, v, bg })) }; }), noPrices: !sells.length, openSellPick: () => this.sheet('pickSell'), sellPick: s.items.filter(y => !y.sell).map(y => ({ label: y.name, act: () => priceForm(y) })), noSellPick: s.items.every(y => y.sell), addOrder: () => newOrder(null), orders: s.orders.slice().sort((a, b) => b.date.localeCompare(a.date)).map(orderRow), noOrders: !s.orders.length,
