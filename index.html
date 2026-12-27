@@ -90,11 +90,6 @@ const ME = 'Thư';
 const SAMPLE = {
   calo: { eaten: 1240, goal: 1800, macros: [['Đạm', 62, 90, 'var(--teal)'], ['Tinh bột', 150, 220, 'var(--pink)'], ['Chất béo', 38, 60, 'var(--lav)']] },
   trip: { name: 'Huế - Đà Nẵng', start: '2027-04-12', end: '2027-04-15', type: 'Solo' },
-  books: [
-    { title: 'Rừng Na Uy', author: 'Haruki Murakami', page: 256, total: 400, cover: 'var(--lav)' },
-    { title: 'Nhà giả kim', author: 'Paulo Coelho', page: 68, total: 228, cover: 'var(--sky)' }
-  ],
-  wishlist: 6, bookCount: 48,
   recipes: {
     banh: [
       { name: 'Bông lan trứng muối', a: '60 phút', b: 'Khuôn 18 cm', tint: 'var(--pink)' },
@@ -138,7 +133,7 @@ const COVER = '<svg width="46" height="58" viewBox="0 0 46 58" aria-hidden="true
 const remain = () => Math.max(0, SAMPLE.calo.goal - SAMPLE.calo.eaten);
 const BOOKS = [
   { id: 'travel', name: 'Du lịch', icon: 'travel', bg: 'var(--teal)', dark: true, href: TRAVEL_URL, sub: () => 'Mở Sổ tay du lịch' },
-  { id: 'books', name: 'Tủ sách', icon: 'book', bg: 'var(--pink)', href: '#sach', sub: () => `${SAMPLE.bookCount} cuốn · ${SAMPLE.books.length} đang đọc` },
+  { id: 'books', name: 'Tủ sách', icon: 'book', bg: 'var(--pink)', href: '/tu-sach', sub: () => { const c = store.get('tusach-count', null); return c ? `${c.n} cuốn · ${c.dang} đang đọc` : 'Mở tủ sách' } },
   { id: 'recipes', name: 'Làm bánh', icon: 'cake', bg: 'var(--lav)', href: '/lam-banh', sub: () => `${store.get('banh-count', 6)} công thức` },
   { id: 'yarn', name: 'Đan móc len', icon: 'yarn', bg: 'var(--sky)', href: '/dan-moc', sub: () => { const c = store.get('danmoc-count', null); return c ? `${c.n} mẫu · ${c.sell} đang bán` : 'Mở sổ đan móc' } },
   { id: 'calo', name: 'Calories', icon: 'flame', bg: 'var(--lime)', href: '#calo', sub: () => `Còn ${fmt(remain())} kcal hôm nay` },
@@ -163,6 +158,14 @@ const YARN_TAG = { moi: 'Mới lưu', muon: 'Muốn làm', dang: 'Đang làm', x
 const yarnItems = () => store.get('danmoc-items', []).sort((a, b) => b.last - a.last || b.id - a.id).slice(0, 3)
   .map(x => ({ name: x.name, a: (x.kind === 'dan' ? 'Đan' : 'Móc') + (x.total ? ` · ${x.kind === 'dan' ? 'hàng' : 'vòng'} ${x.row}/${x.total}` : ''), b: YARN_TAG[x.st], tint: x.tint }));
 
+/* Sách đang đọc, lấy từ bản lưu trong máy của trang /tu-sach */
+const BOOK_TINT = ['var(--pink)', 'var(--lav)', 'var(--sky)', 'var(--lime)'];
+const reading = () => store.get('tusach-books', []).filter(b => b.st === 'dang').sort((a, b) => (b.seen || 0) - (a.seen || 0) || b.id - a.id).slice(0, 6).map(b => {
+  const end = b.lang === 'tranh' ? b.latest : b.total, per = b.unit === '%';
+  return { title: b.title, author: b.author, cover: BOOK_TINT[b.id % 4], pct: b.cur === '' ? null : per ? Math.min(100, b.cur) : end ? Math.min(100, Math.round(b.cur / end * 100)) : null,
+    at: b.cur === '' ? 'Chưa ghi đọc tới đâu' : per ? `Đã đọc ${b.cur}%` : `${b.unit === 'trang' ? 'Trang' : 'Chương'} ${b.cur}${end ? '/' + end : ''}` };
+});
+
 /* ===== Trang chủ ===== */
 function home() {
   const c = SAMPLE.calo, pct = Math.min(1, c.eaten / c.goal), C = 2 * Math.PI * 46;
@@ -170,10 +173,10 @@ function home() {
   const tiles = BOOKS.map(b => `<a class="pk${b.dark ? ' dark' : ''}${b.wide ? ' wide' : ''}${b.light ? ' light' : ''}" style="background:${b.bg}" ${linkAttrs(b)}>
     ${ART[b.id]}
     <div><div class="row" style="gap:8px"><b class="sp">${b.name}</b><span class="go">${ic('arrow')}</span></div>${b.html || `<small>${esc(b.sub())}</small>`}</div></a>`).join('');
-  const books = SAMPLE.books.map(k => `<a class="bk" href="#sach"><div class="cv" style="background:${k.cover}">${COVER}</div>
+  const books = reading().map(k => `<a class="bk" href="/tu-sach"><div class="cv" style="background:${k.cover}">${COVER}</div>
     <div><b>${esc(k.title)}</b><small>${esc(k.author)}</small></div>
-    <div><div class="bar"><i style="width:${Math.round(k.page / k.total * 100)}%;background:var(--hot)"></i></div><small style="font-size:12px">Trang ${k.page}/${k.total}</small></div></a>`).join('')
-    + `<a class="bk" href="#sach"><div class="cv" style="background:var(--pink)">${COVER}</div><div><b>Muốn đọc tiếp</b><small>Danh sách chờ: ${SAMPLE.wishlist}</small></div></a>`;
+    <div>${k.pct === null ? '' : `<div class="bar"><i style="width:${k.pct}%;background:var(--hot)"></i></div>`}<small style="font-size:12px">${esc(k.at)}</small></div></a>`).join('')
+    + `<a class="bk" href="/tu-sach"><div class="cv" style="background:var(--pink)">${COVER}</div><div><b>Muốn đọc</b><small>${store.get('tusach-count', { muon: 0 }).muon} cuốn đang chờ</small></div></a>`;
   const recipes = (ui.tab === 'len' ? yarnItems() : SAMPLE.recipes.banh).map(r => `<a class="rc" href="${ui.tab === 'banh' ? '/lam-banh' : '/dan-moc'}"><span class="th" style="background:${r.tint}">${THUMB[ui.tab]}</span>
     <div><b>${esc(r.name)}</b><div class="meta"><span class="chip sm">${esc(r.a)}</span><span class="chip sm">${esc(r.b)}</span></div></div>
     <span style="color:var(--mute)">${ic('chev')}</span></a>`).join('');
@@ -208,7 +211,7 @@ function home() {
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:12px"><span class="chip" style="background:var(--sky)">${s.d}–${e.d}/${e.m}/${e.y}</span><span class="chip" style="background:var(--lav)">${t.type}</span><span class="chip">Xem trong Sổ tay du lịch</span></div>
   </a>
 
-  <section id="sach"><div class="head"><h2 class="sp">Đang đọc</h2><a class="lnk" href="#sach">Tủ sách</a></div><div class="scroll">${books}</div></section>
+  <section id="sach"><div class="head"><h2 class="sp">Đang đọc</h2><a class="lnk" href="/tu-sach">Tủ sách</a></div><div class="scroll">${books}</div></section>
 
   <section id="congthuc"><h2>Đang làm gần đây</h2>
     <div class="tabs" role="tablist">${[['banh', 'Làm bánh'], ['len', 'Đan móc len']].map(([v, l]) => `<button role="tab" data-tab="${v}" aria-selected="${ui.tab === v}">${l}</button>`).join('')}</div>
