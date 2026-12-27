@@ -5,6 +5,7 @@ Website quản lý cá nhân (tiếng Việt, ưu tiên điện thoại): Sổ t
 - `index.html`: trang chủ
 - `app-nav.js`: thanh điều hướng dùng chung (danh sách sổ trong `NOTEBOOKS`)
 - `du-lich/`: Sổ tay du lịch (khách xem được, không sửa)
+- `lam-banh/`: Sổ làm bánh (riêng tư, đăng nhập bằng tài khoản sổ tay du lịch; dữ liệu ở bảng `banh_items` và kho ảnh `banh` trên Supabase, máy giữ một bản để dùng khi mất mạng)
 - `vercel.json`: cấu hình Vercel (cleanUrls)
 
 Trang tĩnh, không cần build. Đang chạy tại https://web-quan-ly-eika-languages.vercel.app
