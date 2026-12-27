@@ -92,9 +92,9 @@
   /* ===== Hiện số liệu lên trang: [data-tc-sum] là ô tổng kết, [data-tc-note] là dòng báo ===== */
   let note = null;
   function paint() {
-    const m = month(), row = (l, v) => `<span class="tc-row"><span>${l}</span><b>${v}</b></span>`;
+    const m = month(), row = (l, v, c = '') => `<span class="tc-row"><span>${l}</span><b${c && ` style="color:${c}"`}>${v}</b></span>`;
     document.querySelectorAll('[data-tc-sum]').forEach(el => {
-      el.innerHTML = m ? row('Thu', vnd(m.thu)) + row('Chi', vnd(m.chi)) + row('Còn', (m.left < 0 ? '-' : '') + vnd(m.left)) : '<small>Đăng nhập để xem</small>';
+      el.innerHTML = m ? row('Thu', vnd(m.thu), '#1b7a47') + row('Chi', vnd(m.chi), '#c02f7c') + row('Còn', (m.left < 0 ? '-' : '') + vnd(m.left)) : '<small>Đăng nhập để xem</small>';
     });
     const wait = failed && me() && load(me()).dirty.length;
     document.querySelectorAll('[data-tc-note]').forEach(el => {
@@ -109,18 +109,21 @@
 .tc-row{display:flex;justify-content:space-between;gap:6px;font-size:13px;line-height:1.55}.tc-row span{color:#5d6f74}.tc-row b{font-size:13px!important;font-weight:600}
 .tc-ok,.tc-wait{margin:10px 0 0;font-size:14px}.tc-ok{color:#0d4a5b;font-weight:600}.tc-wait{color:#5d6f74}
 .tc-ok button{min-height:44px;padding:0 8px;font:inherit;border:0;background:none;cursor:pointer;color:#14242a;text-decoration:underline 2px #e0469b;text-underline-offset:5px}
-.tc-f{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.tc-f{--c:#0d4a5b;--t:#f2f6f6;display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.tc-f[data-k=chi]{--c:#c02f7c;--t:#fae3f2}.tc-f[data-k=thu]{--c:#1b7a47;--t:#dcf1e0}
 .tc-f fieldset{border:0;margin:0;padding:0;min-width:0}.tc-f legend,.tc-f label.l{display:block;padding:0;margin:0 0 6px;font-size:13px;color:#5d6f74}
 .tc-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tc-cats{display:flex;flex-wrap:wrap;gap:6px}
 .tc-f .o{position:relative}.tc-f .o input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .tc-f .o span{display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:99px;background:#f2f6f6;font-size:14px;font-weight:500}.tc-two .o span{font-size:15px;font-weight:600}
-.tc-f .o input:checked+span{background:#0d4a5b;color:#fff}.tc-f .o input:focus-visible+span{outline:2px solid #e0469b;outline-offset:2px}
-.tc-f .in{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:48px;border:0;border-radius:16px;background:#f2f6f6;padding:0 14px;font:16px "Be Vietnam Pro",system-ui,sans-serif;color:#14242a;-webkit-appearance:none;appearance:none}
-.tc-f .in::-webkit-date-and-time-value{text-align:left}
-.tc-n{display:flex;align-items:baseline;gap:6px;background:#f2f6f6;border-radius:20px;padding:6px 16px}.tc-n:focus-within{outline:2px solid #e0469b;outline-offset:2px}
-.tc-n input{flex:1;min-width:0;border:0;background:none;outline:none!important;font:700 30px/1.5 "Be Vietnam Pro",system-ui,sans-serif;color:#14242a}.tc-n input::placeholder{color:#5d6f74}
+.tc-cats .o:nth-child(4n+1) span{background:#f3cbe7}.tc-cats .o:nth-child(4n+2) span{background:#d9d5f6}.tc-cats .o:nth-child(4n+3) span{background:#cfe5ec}.tc-cats .o:nth-child(4n) span{background:#edf3a6}
+.tc-f .o input:checked+span{background:var(--c)!important;color:#fff}.tc-f .o input:focus-visible+span{outline:2px solid #e0469b;outline-offset:2px}
+.tc-f .in{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:48px;border:0;border-radius:16px;background:#f2f6f6;padding:12px 14px;font:16px/24px "Be Vietnam Pro",system-ui,sans-serif;color:#14242a;-webkit-appearance:none;appearance:none}
+.tc-day{position:relative;display:block}.tc-day input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.tc-day input:focus-visible+.in{outline:2px solid #e0469b;outline-offset:2px}
+.tc-f .tc-day .in{display:flex;align-items:center;gap:8px;white-space:nowrap}.tc-day svg{width:20px;height:20px;margin-left:auto;flex:none;color:var(--c)}
+.tc-n{display:flex;align-items:baseline;gap:6px;background:var(--t);color:var(--c);border-radius:20px;padding:6px 16px}.tc-n:focus-within{outline:2px solid #e0469b;outline-offset:2px}
+.tc-n input{flex:1;min-width:0;border:0;margin:0;padding:0;-webkit-appearance:none;appearance:none;background:none;outline:none!important;font:700 30px/1.5 "Be Vietnam Pro",system-ui,sans-serif;color:inherit}.tc-n input::placeholder{color:#5d6f74}
 .tc-err{margin:4px 0 0;font-size:14px;font-weight:600;color:#b3246f}.tc-err:empty{display:none}
-.tc-go{min-height:52px;border:0;border-radius:99px;background:#0d4a5b;color:#fff;font:600 16px "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer}.tc-go:disabled{opacity:.6}`;
+.tc-go{min-height:52px;border:0;border-radius:99px;background:var(--c);color:#fff;font:600 16px "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer}.tc-go:disabled{opacity:.6}`;
   document.head.append(st);
   const layer = document.createElement('div'); document.body.append(layer);
   const $ = q => layer.querySelector(q);
@@ -133,16 +136,18 @@
     $('.gn-sh').focus();
   }
   const opts = (name, list, on) => list.map(([v, l]) => `<label class="o"><input type="radio" name="${name}" value="${v}"${v === on ? ' checked' : ''}><span>${l}</span></label>`).join('');
+  /* Chữ ngày tự hiện, ô chọn ngày thật nằm trong suốt ở trên vì mỗi máy vẽ một kiểu */
+  const dayText = v => { const [y, m, d] = v.split('-'); return v === today() ? 'Hôm nay' : `${d}/${m}/${y}` };
   const same = l => l.map(x => [x, x]);
   function open(kind = 'chi') {
     if (!layer.innerHTML) from = document.activeElement;
     if (!me()) return login(kind);
-    sheet('Thêm giao dịch', `<form class="tc-f" data-tc-form="add" novalidate>
+    sheet('Thêm giao dịch', `<form class="tc-f" data-tc-form="add" data-k="${kind}" novalidate>
       <fieldset aria-label="Loại"><div class="tc-two">${opts('kind', [['chi', 'Chi'], ['thu', 'Thu']], kind)}</div></fieldset>
       <div><label class="l" for="tcN">Số tiền</label><div class="tc-n"><input id="tcN" name="n" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="tcErr"><b>đ</b></div><p class="tc-err" id="tcErr" role="alert"></p></div>
       <fieldset><legend>Danh mục</legend><div class="tc-cats">${opts('cat', same(CATS[kind]), CATS[kind][0])}</div></fieldset>
       <fieldset><legend id="tcPay">${kind === 'chi' ? 'Trả bằng' : 'Nhận bằng'}</legend><div class="tc-two">${opts('pay', Object.entries(PAYS), 'mat')}</div></fieldset>
-      <div class="tc-two"><div><label class="l" for="tcD">Ngày</label><input class="in" id="tcD" name="date" type="date" value="${today()}"></div>
+      <div class="tc-two"><div><label class="l" for="tcD">Ngày</label><div class="tc-day"><input id="tcD" name="date" type="date" value="${today()}"><span class="in"><b id="tcDay" style="font-weight:400">${dayText(today())}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span></div></div>
       <div><label class="l" for="tcG">Ghi chú</label><input class="in" id="tcG" name="note" maxlength="120" autocomplete="off" placeholder="Ví dụ: trà sữa"></div></div>
       <button class="tc-go">Lưu</button></form>`);
   }
@@ -184,8 +189,10 @@
     if (k === 'add') add(e.target); else doLogin(e.target);
   });
   layer.addEventListener('change', e => {
+    if (e.target.name === 'date') { if (!e.target.value) e.target.value = today(); $('#tcDay').textContent = dayText(e.target.value) }
     if (e.target.name !== 'kind') return;
     const k = e.target.value;
+    $('.tc-f').dataset.k = k;
     $('.tc-cats').innerHTML = opts('cat', same(CATS[k]), CATS[k][0]);
     $('#tcPay').textContent = k === 'chi' ? 'Trả bằng' : 'Nhận bằng';
   });
@@ -200,6 +207,7 @@
     i.setSelectionRange(p, p);
     $('#tcErr').textContent = '';
   });
+  layer.addEventListener('click', e => { if (e.target.id === 'tcD') try { e.target.showPicker() } catch { } });
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-tc]');
     if (!el) return;
