@@ -107,6 +107,7 @@ svg.i{width:22px;height:22px;flex:none}
 .timer{background:var(--teal);color:#fff;border-radius:28px;padding:16px 18px;display:flex;align-items:center;gap:16px}
 #clock{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-variant-numeric:tabular-nums}
 .tb{min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.18);font-weight:600;font-size:14px}
+.sync{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;width:100%}
 .star{width:48px;height:48px;font-size:30px;line-height:1;color:#bccbcd}.star.on{color:#c98a00}
 body.cooking #gnav{display:none}
 body.cooking #app{min-height:100dvh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -142,6 +143,7 @@ const IC = {
   edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   check:'<path d="M5 12l5 5 9-10"/>',
   sort:'<path d="M7 5v14M4 16l3 3 3-3M13 7h7M13 12h5M13 17h3"/>',
+  cloud:'<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17.5 18z"/>',
   trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'
 };
 
@@ -219,7 +221,6 @@ const uniq=xs=>[...new Set(xs.filter(Boolean))];
 const isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const today=()=>isoOf(new Date());
 const dm=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+(s.slice(0,4)===today().slice(0,4)?'':'/'+s.slice(0,4)):'';
-const nextId=xs=>Math.max(0,...xs.map(x=>x.id))+1;
 const lines=t=>(t||'').split('\n').map(l=>l.trim()).filter(Boolean);
 /* Số kiểu Việt: 1,5 và 1.200; vẫn hiểu 1.5 */
 function num(s){
@@ -227,7 +228,7 @@ function num(s){
   return isNaN(n)||n<0?null:n;
 }
 
-/* ===== Lưu trữ: chữ nằm trong localStorage, ảnh nằm trong IndexedDB ===== */
+/* ===== Bản lưu trong máy: chữ nằm trong localStorage, ảnh nằm trong IndexedDB ===== */
 const st = {
   get(k,d){try{return JSON.parse(localStorage.getItem('banh-'+k))??d}catch{return d}},
   set(k,v){try{localStorage.setItem('banh-'+k,JSON.stringify(v));return true}catch{toast('Không lưu được, bộ nhớ trình duyệt đã đầy');return false}}
@@ -245,7 +246,7 @@ async function loadPhotos(){
   const [keys,vals]=await Promise.all([all(s.getAllKeys()),all(s.getAll())]);
   photos=Object.fromEntries(keys.map((k,i)=>[k,vals[i]]));
 }
-async function savePhoto(id,src){
+async function savePhotoLocal(id,src){
   if(src)photos[id]=src;else delete photos[id];
   try{
     const t=(await photoDb).transaction('photos','readwrite'),s=t.objectStore('photos');
@@ -342,14 +343,16 @@ function firstTools(){
 }
 let recipes,stock,tools,cook;
 function load(){
+  sync={...EMPTY_SYNC,dirty:{},ver:{},photo:{},photoDirty:{},...st.get('sync',{})};
   recipes=st.get('recipes',null)||firstRecipes();
   stock=st.get('stock',null)||SAMPLE_STOCK.map((x,i)=>({id:i+1,exp:'',price:'',fridge:false,...x}));
   tools=st.get('tools',null)||firstTools();
   cook=st.get('cook',null);
   if(cook&&!recipes.find(r=>r.id===cook.id)?.steps[cook.i])cook=null;
+  Object.keys(KINDS).forEach(snap);
 }
-const saveRecipes=()=>{st.set('count',recipes.length);return st.set('recipes',recipes)}; /* trang chủ đọc banh-count */
-const saveStock=()=>st.set('stock',stock),saveTools=()=>st.set('tools',tools),saveCook=()=>st.set('cook',cook);
+const saveRecipes=()=>{st.set('count',recipes.length);return saveKind('recipes')}; /* trang chủ đọc banh-count */
+const saveStock=()=>saveKind('stock'),saveTools=()=>saveKind('tools'),saveCook=()=>st.set('cook',cook);
 const recipeOf=id=>recipes.find(r=>r.id===id);
 const allGroups=()=>uniq(['Bông lan','Cookie','Tart','Bánh mì',...recipes.map(r=>r.group)]);
 
@@ -400,6 +403,7 @@ const tabs=()=>`<div class="tabs2" role="tablist" aria-label="Sổ làm bánh"><
 const head=(sub,title,label,act)=>`<header class="row"><a class="circ" href="/" aria-label="Về trang chủ">${ic('back')}</a><div class="sp"><p class="mute" id="sub">${sub}</p><h1>${title}</h1></div><button class="circ teal" data-a="${act}" aria-label="${label}">${ic('plus',2)}</button></header>`;
 const field=(f,k,label,ph='',attrs='')=>`<label class="field">${label}<input data-f="${k}" value="${esc(f[k])}" placeholder="${esc(ph)}" ${attrs}></label>`;
 const area=(f,k,label,ph,rows)=>`<label class="field">${label}<textarea data-f="${k}" rows="${rows}" placeholder="${esc(ph)}">\n${esc(f[k])}</textarea></label>`;
+const syncLine=()=>`<button class="sync mute" id="sync" data-a="sheet" data-v="account">${syncText()}</button>`;
 const errLine=()=>err?`<p class="err" role="alert">${esc(err)}</p>`:'';
 
 /* ===== Danh sách ===== */
@@ -432,7 +436,7 @@ function renderList(){
     <span class="go">Tiếp tục</span></button>`:''}
   <div class="scroller">${['Tất cả','Yêu thích',...allGroups(),'Muốn thử'].map(g=>chip('filter',g,g,filter===g,'w')).join('')}</div>
   <section><div class="row" style="margin-bottom:8px"><h2 class="sp">Công thức bánh</h2><button class="row mute" data-a="sheet" data-v="sort" style="min-height:44px;gap:6px">${ic('sort')}${SORTS[sort][0]}</button></div>
-  <div id="results">${results()}</div></section>`;
+  <div id="results">${results()}</div></section>${syncLine()}`;
 }
 
 /* ===== Chi tiết công thức ===== */
@@ -545,7 +549,7 @@ async function saveRecipe(){
   const data={name:f.name,link:f.link,group:f.newGroup||f.group,prep:f.prep,bake:f.bake,time:f.time,temp:f.temp,ings,
     pan:old&&f.pan===panKeyOf(old.pan)?old.pan:panLabelOf(f.pan),
     steps:steps.map(s=>({...s,ings:s.ings.filter(t=>{const m=/^([\d.,]+) (\S+)/.exec(t);return !m||amounts.has(num(m[1])+' '+m[2])})}))};
-  const r=old?{...old,...data,edited:today()}:{id:Date.now(),...data,tint:['var(--pink)','var(--lav)','var(--sky)','var(--lime)'][recipes.length%4],fav:false,made:0,rating:0,madeAt:'',edited:'',logs:[]};
+  const r=old?{...old,...data,edited:today()}:{id:newId(),...data,tint:['var(--pink)','var(--lav)','var(--sky)','var(--lime)'][recipes.length%4],fav:false,made:0,rating:0,madeAt:'',edited:'',logs:[]};
   const before=recipes;
   recipes=old?recipes.map(x=>x.id===r.id?r:x):[...recipes,r];
   if(!saveRecipes()){recipes=before;return}
@@ -579,14 +583,14 @@ function renderKho(){
       <div class="wrap">${xs.map(t=>`<button class="tool${t.have?' on':''}${toolEdit?' ed':''}" data-a="tool" data-v="${t.id}" ${toolEdit?`aria-label="Sửa ${esc(t.name)}"`:`aria-pressed="${t.have}"`}>${esc(t.name)}</button>`).join('')}<button class="tool dash" data-a="addTool" data-v="${g}" aria-label="Thêm vào ${g}">+ Thêm</button></div></section>`}).join('')}`;
   return `${head('Kho đồ làm bánh','Làm bánh',nl?'Thêm nguyên liệu':'Thêm dụng cụ','addKho')}${tabs()}
   <div class="sub-tabs" role="tablist" aria-label="Loại đồ trong kho">${[['nl','Nguyên liệu'],['dc','Dụng cụ']].map(([k,l])=>`<button role="tab" data-a="khoTab" data-v="${k}" aria-selected="${khoTab===k}">${l}</button>`).join('')}</div>
-  <div class="grid3">${stats.map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('')}</div>${body}`;
+  <div class="grid3">${stats.map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('')}</div>${body}${syncLine()}`;
 }
 function saveStockItem(){
   const f=sheetForm,name=f.name.trim(),qty=num(f.qty),old=stock.find(x=>x.id===sheetArg);
   err=!name?'Bạn chưa nhập tên nguyên liệu.':qty===null?'Số lượng cần là số, ví dụ 500 hoặc 1,5.'
     :stock.some(x=>x!==old&&x.name.toLowerCase()===name.toLowerCase())?`Kho đã có ${name}, bạn mở món đó để sửa.`:'';
   if(err)return drawSheet();
-  const x={id:old?old.id:nextId(stock),name,qty,unit:f.unit,low:num(f.low)||0,full:old&&old.unit===f.unit?Math.max(old.full,qty):qty,group:f.newGroup.trim()||f.group,exp:f.exp,price:f.price.trim(),fridge:f.fridge};
+  const x={id:old?old.id:newId(),name,qty,unit:f.unit,low:num(f.low)||0,full:old&&old.unit===f.unit?Math.max(old.full,qty):qty,group:f.newGroup.trim()||f.group,exp:f.exp,price:f.price.trim(),fridge:f.fridge};
   stock=old?stock.map(y=>y===old?x:y):[...stock,x];
   if(!old)khoFilter='all';
   if(saveStock())toast(old?'Đã lưu '+name:`Đã thêm ${name} vào kho`);
@@ -596,7 +600,7 @@ function saveTool(){
   const f=sheetForm,name=f.name.trim(),old=tools.find(t=>t.id===sheetArg);
   err=!name?'Bạn chưa nhập tên dụng cụ.':tools.some(t=>t!==old&&t.name.toLowerCase()===name.toLowerCase())?`Danh sách đã có ${name}.`:'';
   if(err)return drawSheet();
-  tools=old?tools.map(t=>t===old?{...t,name,group:f.group}:t):[...tools,{id:nextId(tools),name,group:f.group,have:true}];
+  tools=old?tools.map(t=>t===old?{...t,name,group:f.group}:t):[...tools,{id:newId(),name,group:f.group,have:true}];
   if(saveTools())toast('Đã lưu '+name);
   closeSheet();draw();
 }
@@ -620,6 +624,9 @@ const SHEETS={
   delStock:()=>['Xóa khỏi kho?',delText(stock.find(x=>x.id===sheetArg).name)+two('Giữ lại','close','Xóa','delStock',1)],
   tool:()=>[sheetArg?'Sửa dụng cụ':'Thêm dụng cụ',`${field(sheetForm,'name','Tên dụng cụ','Ví dụ: Khuôn tròn 24 cm')}${errLine()}<span class="field">Loại</span><div class="wrap" style="margin-top:6px">${TOOL_GROUPS.map(g=>chip('toolGroup',g,g,sheetForm.group===g)).join('')}</div>
     <button class="btn full big" data-a="saveTool" style="margin-top:16px">${sheetArg?'Lưu thay đổi':'Lưu'}</button>${sheetArg?'<button class="btn full red" data-a="sheet" data-v="delTool">Xóa khỏi danh sách</button>':''}`],
+  account:()=>['Tài khoản',`<p style="margin-top:8px">${email?`Đang đăng nhập: <b>${esc(email)}</b>`:'Chưa kết nối được máy chủ.'}</p><p class="mute" style="margin-top:4px">${hasDirty()?'Còn thay đổi chưa lưu online.':lastSync?'Lưu online lần cuối lúc '+new Date(lastSync).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'.':''}</p>
+    <button class="btn full big" data-a="syncNow" style="margin-top:14px">Lưu và cập nhật ngay</button>
+    ${email?'<p class="mute" style="margin-top:14px">Đăng xuất sẽ thoát cả sổ tay du lịch trên máy này. Dữ liệu online vẫn còn.</p><button class="btn full red" data-a="logout">Đăng xuất</button>':''}`],
   delTool:()=>['Xóa dụng cụ?',delText(tools.find(x=>x.id===sheetArg).name)+two('Giữ lại','close','Xóa','delTool',1)]
 };
 const layer=document.createElement('div');document.body.append(layer);
@@ -645,7 +652,7 @@ function closeSheet(){
 const stockForm=x=>({name:x.name,qty:vn(x.qty),low:x.low?vn(x.low):'',unit:x.unit,group:x.group,newGroup:'',exp:x.exp,price:x.price,fridge:x.fridge});
 
 /* ===== Vẽ màn hình ===== */
-const VIEWS={list:renderList,recipe:renderRecipe,cook:renderCook,form:renderForm,kho:renderKho};
+const VIEWS={list:renderList,recipe:renderRecipe,cook:renderCook,form:renderForm,kho:renderKho,login:renderLogin};
 const focusKey=el=>el?.dataset?.a?`[data-a="${el.dataset.a}"]${el.dataset.v!==undefined?`[data-v="${CSS.escape(el.dataset.v)}"]`:''}`:el?.dataset?.f?`[data-f="${el.dataset.f}"]`:null;
 function draw(){
   const app=$('#app'),key=app.contains(document.activeElement)?focusKey(document.activeElement):null,x=$('.scroller')?.scrollLeft;
@@ -673,9 +680,267 @@ function pickPhoto(cb){
   inp.click();
 }
 
+/* ===== Lưu online (Supabase, dùng chung tài khoản với sổ tay du lịch) =====
+   Mỗi công thức, nguyên liệu, dụng cụ là một dòng trong bảng banh_items, chỉ chủ tài khoản đọc và ghi được.
+   Máy luôn lưu một bản trong localStorage; thay đổi được ghi vào sync.dirty rồi đẩy lên khi có mạng. */
+const SB_URL='https://viomxkocjtzcddwiwkkf.supabase.co',SB_KEY='sb_publishable_fjTVaoxdLsBXpM6NpdQrxQ_7-jqhLTg';
+const KINDS={
+  recipes:{get:()=>recipes,set:v=>{recipes=v}},
+  stock:{get:()=>stock,set:v=>{stock=v}},
+  tools:{get:()=>tools,set:v=>{tools=v}}
+};
+let sb=null,uid=null,email='';
+/* uid: tài khoản đã đồng bộ trên máy này · since: mốc đã kéo về · dirty: dòng chưa đẩy lên · ver: phiên bản đã biết
+   photo: ảnh đang có trong máy là của tệp nào · photoDirty: ảnh chưa đẩy lên */
+let sync={},seen={},gate='',syncState='idle',syncing=null,syncAgain=false,syncT=0,lastSync=0;
+const EMPTY_SYNC={uid:'',since:'',dirty:{},ver:{},photo:{},photoDirty:{}};
+const saveSync=()=>st.set('sync',sync);
+let lastId=0;
+const newId=()=>lastId=Math.max(Date.now(),lastId+1);
+/* Postgres đổi thứ tự khóa trong jsonb nên so sánh theo khóa đã sắp xếp */
+const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(y=>[y,x[y]])):x);
+const snap=kind=>{seen[kind]=new Map(KINDS[kind].get().map(x=>[x.id,stable(x)]))};
+function saveKind(kind){
+  const list=KINDS[kind].get();
+  if(sync.uid){
+    const now=new Map(list.map(x=>[x.id,stable(x)])),old=seen[kind];
+    const changed=[...now].filter(([id,v])=>old.get(id)!==v).map(([id])=>id).concat([...old.keys()].filter(id=>!now.has(id)));
+    changed.forEach(id=>{const k=kind+':'+id;sync.dirty[k]=(sync.dirty[k]||0)+1});
+    if(changed.length)saveSync();
+  }
+  const ok=st.set(kind,list);
+  if(ok){snap(kind);if(sync.uid&&hasDirty())scheduleSync(800)}
+  return ok;
+}
+const hasDirty=()=>Object.keys(sync.dirty).length+Object.keys(sync.photoDirty).length>0;
+/* Đang nhập, đang nấu thì chưa đụng vào dữ liệu trên màn hình */
+const busy=()=>!!sheet||view==='form'||view==='cook'||document.activeElement?.id==='q';
+function scheduleSync(ms=0){clearTimeout(syncT);syncT=setTimeout(syncNow,ms)}
+function setSync(s){syncState=s;const el=$('#sync');if(el)el.innerHTML=syncText()}
+const syncText=()=>ic('cloud')+(syncState==='run'?'Đang lưu online…':syncState==='err'?'Chưa lưu online được, sẽ tự thử lại':hasDirty()?'Đang chờ lưu online':'Đã lưu online');
+
+async function syncNow(){
+  if(!sb||!uid)return false;
+  if(busy()){scheduleSync(5000);return false}
+  if(syncing){syncAgain=true;return syncing}
+  setSync('run');
+  syncing=runSync().then(done=>{lastSync=Date.now();setSync('idle');if(!done)scheduleSync(5000);return done},e=>{console.warn('sync',e);setSync('err');scheduleSync(30000);return false});
+  const ok=await syncing;syncing=null;
+  if(syncAgain){syncAgain=false;scheduleSync(300)}
+  return ok;
+}
+async function runSync(){
+  await photosReady;
+  const first=sync.uid!==uid,rows=await pullRows(first?'':sync.since);
+  if(!first&&busy())return false;
+  if(first)firstMerge(rows);else applyRows(rows);
+  await pushPhotos();
+  await pushRows();
+  await pullPhotos();
+  return true;
+}
+const must=({data,error})=>{if(error)throw error;return data};
+async function pullRows(since){
+  const out=[];
+  for(;;){
+    let q=sb.from('banh_items').select('kind,id,data,deleted,updated_at').order('updated_at').order('kind').order('id').range(out.length,out.length+999);
+    /* lùi 1 phút phòng dòng ghi trễ; dòng đã biết sẽ được bỏ qua */
+    if(since)q=q.gte('updated_at',new Date(Date.parse(since)-6e4).toISOString());
+    const rows=must(await q);out.push(...rows);
+    if(rows.length<1000)return out;
+  }
+}
+/* Ghi dữ liệu vừa kéo về vào máy, không tính là thay đổi mới */
+function storePulled(rows,maps){
+  rows.forEach(r=>{sync.ver[r.kind+':'+r.id]=r.updated_at;if(r.updated_at>sync.since)sync.since=r.updated_at});
+  let changed=false;
+  Object.keys(KINDS).forEach(kind=>{
+    const list=[...maps[kind].values()];
+    if(stable(list)===stable(KINDS[kind].get()))return;
+    changed=true;KINDS[kind].set(list);
+    if(!st.set(kind,list))throw new Error('quota');
+    snap(kind);
+  });
+  st.set('count',recipes.length);saveSync();
+  if(cook&&!recipeOf(cook.id)?.steps[cook.i]){cook=null;saveCook()}
+  if(changed&&!busy()&&view!=='login'){if(view==='recipe'&&!recipeOf(cur))view='list';draw()}
+}
+const toMaps=()=>Object.fromEntries(Object.keys(KINDS).map(k=>[k,new Map(KINDS[k].get().map(x=>[x.id,x]))]));
+function applyRows(all){
+  const rows=all.filter(r=>sync.ver[r.kind+':'+r.id]!==r.updated_at),maps=toMaps(),copies=[];
+  rows.forEach(r=>{
+    const k=r.kind+':'+r.id,m=maps[r.kind],mine=m.get(r.id);
+    if(!sync.dirty[k]){if(r.deleted)m.delete(r.id);else m.set(r.id,r.data);return}
+    /* Hai máy cùng sửa một món */
+    if(!mine){if(!r.deleted){m.set(r.id,r.data);delete sync.dirty[k]}return}
+    if(!r.deleted&&r.kind==='recipes'&&stable(mine)!==stable(r.data))copies.push({...r.data,id:newId(),name:r.data.name+' (bản từ máy khác)',photo:''});
+  });
+  storePulled(rows,maps);
+  if(copies.length){recipes=[...recipes,...copies];saveRecipes()}
+}
+/* Lần đầu đăng nhập trên máy này: giữ mọi thứ đang có trong máy, gộp với bản online */
+const isSample={
+  recipes:x=>SAMPLES.some(s=>s.id===x.id&&stable({...fromOld(s),fav:0})===stable({...x,fav:0})),
+  stock:x=>SAMPLE_STOCK.some((s,i)=>i+1===x.id&&s.name===x.name&&s.qty===x.qty),
+  tools:x=>Object.values(PANTRY_TOOLS).flat().includes(x.name)
+};
+function firstMerge(rows){
+  const cloud=toMaps(),add={recipes:[],stock:[],tools:[]},all=new Map(rows.map(r=>[r.kind+':'+r.id,r])),moved={},keep=[];
+  Object.values(cloud).forEach(m=>m.clear());
+  rows.forEach(r=>{if(!r.deleted)cloud[r.kind].set(r.id,r.data)});
+  Object.keys(KINDS).forEach(kind=>KINDS[kind].get().forEach(x=>{
+    const c=all.get(kind+':'+x.id),same=y=>y.name.toLowerCase()===x.name.toLowerCase();
+    if(rows.length&&isSample[kind](x)&&!(kind==='recipes'&&photos[x.id]))return;
+    if(c&&!c.deleted&&stable({...c.data,photo:0})===stable({...x,photo:0})){if(kind==='recipes'&&photos[x.id]&&!c.data.photo)keep.push(x.id);return}
+    if(kind!=='recipes'&&[...cloud[kind].values()].some(same))return;
+    if(!c)return add[kind].push(x);
+    const id=newId();moved[x.id]=kind==='recipes'?id:moved[x.id];
+    add[kind].push({...x,id,photo:'',name:kind==='recipes'&&[...cloud.recipes.values()].some(same)?x.name+' (bản trên máy này)':x.name});
+  }));
+  /* Lưu phần gộp ngay trong một lần: nếu tắt trang giữa chừng thì các món vẫn được đánh dấu chưa đẩy */
+  const next={...EMPTY_SYNC,uid,dirty:{},ver:{},photo:{},photoDirty:{}};
+  Object.keys(add).forEach(kind=>add[kind].forEach(x=>{next.dirty[kind+':'+x.id]=1;cloud[kind].set(x.id,x)}));
+  Object.entries(moved).forEach(([a,b])=>{if(b&&photos[a]){savePhotoLocal(b,photos[a]);savePhotoLocal(+a,'');next.photoDirty[b]=1}});
+  keep.forEach(id=>{next.photoDirty[id]=1});
+  add.recipes.forEach(x=>{if(photos[x.id])next.photoDirty[x.id]=1});
+  sync=next;storePulled(rows,cloud);
+}
+async function pushRows(){
+  const sent={...sync.dirty},keys=Object.keys(sent);
+  for(let i=0;i<keys.length;i+=200){
+    const part=keys.slice(i,i+200).map(k=>{const [kind,id]=k.split(':'),x=KINDS[kind].get().find(y=>y.id===+id);return {user_id:uid,kind,id:+id,data:x||null,deleted:!x}});
+    must(await sb.from('banh_items').upsert(part,{onConflict:'user_id,kind,id'}).select('kind,id,updated_at')).forEach(r=>{
+      const k=r.kind+':'+r.id;sync.ver[k]=r.updated_at;
+      if(sync.dirty[k]===sent[k])delete sync.dirty[k];
+    });
+    saveSync();
+  }
+}
+/* ===== Ảnh: tệp riêng tư trong kho banh, đường dẫn ghi trong công thức ===== */
+const box=()=>sb.storage.from('banh');
+async function pushPhotos(){
+  for(const [id,n] of Object.entries(sync.photoDirty)){
+    const src=photos[id],before=recipeOf(+id)?.photo||sync.photo[id];
+    let path='';
+    if(src&&recipeOf(+id)){
+      path=`${uid}/${id}-${Date.now()}.jpg`;
+      must(await box().upload(path,await (await fetch(src)).blob(),{contentType:'image/jpeg',cacheControl:'31536000'}));
+    }
+    const r=recipeOf(+id);
+    if(path)sync.photo[id]=path;else delete sync.photo[id];
+    if(sync.photoDirty[id]===n)delete sync.photoDirty[id];
+    saveSync();
+    if(r&&(r.photo||'')!==path){r.photo=path;saveRecipes()}
+    if(before&&before!==path)await box().remove([before]);
+  }
+}
+async function pullPhotos(){
+  let changed=false;
+  for(const r of recipes){
+    const path=r.photo||'';
+    if(sync.photoDirty[r.id]||(sync.photo[r.id]||'')===path)continue;
+    if(path){
+      const {data,error}=await box().download(path);
+      if(error){console.warn('photo',error);continue}
+      await savePhotoLocal(r.id,await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(data)}));
+      sync.photo[r.id]=path;
+    }else{await savePhotoLocal(r.id,'');delete sync.photo[r.id]}
+    changed=true;
+  }
+  for(const id of Object.keys(sync.photo))if(!recipeOf(+id)&&!sync.photoDirty[id]){await savePhotoLocal(+id,'');delete sync.photo[id];changed=true}
+  if(changed){saveSync();if(!busy()&&view!=='login')draw()}
+}
+function savePhoto(id,src){
+  if(sync.uid){sync.photoDirty[id]=(sync.photoDirty[id]||0)+1;saveSync();scheduleSync(800)}
+  return savePhotoLocal(id,src);
+}
+
+/* ===== Đăng nhập ===== */
+function renderLogin(){
+  const own=['recipes','userRecipes'].some(k=>localStorage.getItem('banh-'+k));
+  return `<header class="row"><a class="circ" href="/" aria-label="Về trang chủ">${ic('back')}</a><div class="sp"><p class="mute">Sổ riêng tư</p><h1>Sổ làm bánh</h1></div></header>
+  ${gate==='load'?'<p class="card mute" role="status">Đang mở sổ của bạn…</p>'
+  :gate==='retry'?`<section class="card"><p role="alert">Chưa kết nối được để tải sổ. Dữ liệu trong máy vẫn còn nguyên.</p><button class="btn full big" data-a="retry" style="margin-top:14px">Thử lại</button></section>`
+  :`<form class="card" id="login" style="padding:18px"><h2>Đăng nhập</h2><p class="mute" style="margin-top:4px">Dùng email và mật khẩu của sổ tay du lịch.${own?' Công thức và kho đang có trong máy này vẫn còn, đăng nhập xong sẽ được lưu online.':''}</p>
+    <label class="field">Email<input name="email" type="email" autocomplete="username" required></label>
+    <label class="field">Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr" role="alert"></p><button class="btn full big" style="margin-top:14px">Đăng nhập</button></form>`}`;
+}
+function showGate(g){gate=g;closeSheet();if(view==='cook'){pauseTimer();saveCook()}go('login')}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='login')return;
+  e.preventDefault();
+  const f=e.target,b=f.querySelector('button'),fail=t=>{$('#loginErr').textContent=t;b.disabled=false;b.textContent='Đăng nhập'};
+  if(!sb)return fail('Chưa kết nối được máy chủ. Bạn kiểm tra mạng rồi tải lại trang.');
+  b.disabled=true;b.textContent='Đang đăng nhập…';$('#loginErr').textContent='';
+  try{
+    const {data,error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
+    if(error)return fail(error.status===400?'Email hoặc mật khẩu chưa đúng.':'Chưa đăng nhập được. Bạn kiểm tra mạng rồi thử lại.');
+    const owner=await sb.rpc('stdl_is_owner');
+    if(owner.error||!owner.data){await sb.auth.signOut({scope:'local'});return fail(owner.error?'Chưa đăng nhập được. Bạn thử lại nhé.':'Tài khoản này không có quyền mở sổ.')}
+    await enter(data.session);
+  }catch{fail('Chưa đăng nhập được. Bạn kiểm tra mạng rồi thử lại.')}
+});
+let entering=null;
+/* Vào sổ sau khi có phiên đăng nhập; lần đầu trên máy thì đợi gộp xong mới hiện */
+function enter(session){
+  uid=session.user.id;email=session.user.email||'';
+  if(sync.uid===uid){if(view==='login')start();scheduleSync();return}
+  return entering=entering||(async()=>{
+    showGate('load');
+    const ok=await syncNow();entering=null;
+    if(ok||sync.uid===uid)start();else{clearTimeout(syncT);showGate('retry')}
+  })();
+}
+function start(){
+  if(location.hash==='#them'){history.replaceState(null,'',location.pathname);openForm(null)}else go('list');
+}
+async function logout(){
+  closeSheet();toast('Đang lưu nốt rồi đăng xuất…');
+  /* Chỉ đăng xuất khi mọi thay đổi đã lên online, vì bản trong máy sẽ được xóa */
+  for(let i=0;i<3&&hasDirty();i++)await syncNow();
+  if(hasDirty())return toast('Còn thay đổi chưa lưu online nên chưa đăng xuất. Bạn thử lại khi có mạng.');
+  clearTimeout(syncT);uid=null;
+  await sb.auth.signOut({scope:'local'});
+  for(const k of Object.keys(localStorage))if(k.startsWith('banh-'))localStorage.removeItem(k);
+  for(const id of Object.keys(photos))await savePhotoLocal(+id,'');
+  load();showGate('login');
+}
+function boot(){
+  const hasSession=!!localStorage.getItem('stdl-auth');
+  if(sync.uid&&hasSession)start();else showGate(hasSession?'load':'login');
+  connect();
+}
+async function connect(){
+  try{
+    if(!window.supabase)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('cdn'))};document.head.append(s)});
+    if(!sb){
+      sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'stdl-auth'}});
+      /* Không gọi Supabase ngay trong hàm này, thư viện sẽ bị khóa chờ nhau */
+      sb.auth.onAuthStateChange((ev,s)=>{
+        if(ev==='SIGNED_OUT'){uid=null;clearTimeout(syncT);setTimeout(()=>{if(!uid&&(view!=='login'||gate!=='login'))showGate('login')})}
+        else if(ev==='TOKEN_REFRESHED'&&s&&!uid)setTimeout(()=>enter(s));
+      });
+    }
+    const {data}=await sb.auth.getSession();
+    if(data.session)return await enter(data.session);
+    if(!localStorage.getItem('stdl-auth')){if(view!=='login'||gate!=='login')showGate('login');return}
+    throw new Error('offline');
+  }catch(e){
+    console.warn('connect',e);setSync('err');
+    if(view!=='login')setTimeout(connect,30000);else if(gate==='load')showGate('retry');
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&sync.uid)scheduleSync(300);else if(document.hidden&&hasDirty())syncNow();
+  /* Vừa đăng nhập ở thẻ khác */
+  else if(!document.hidden&&sb&&!uid&&view==='login'&&gate==='login'&&localStorage.getItem('stdl-auth'))connect()});
+addEventListener('online',()=>scheduleSync(300));
+
+
 /* ===== Các nút: data-a là tên việc, data-v là giá trị ===== */
 const setForm=o=>{Object.assign(form,o);draw()},setSheet=o=>{Object.assign(sheetForm,o);err='';drawSheet()};
 const ACT={
+  syncNow:()=>{closeSheet();sb&&uid?syncNow().then(ok=>toast(ok?'Đã cập nhật':'Chưa kết nối được, sẽ tự thử lại')):location.reload()},logout,retry:()=>location.reload(),
   go:v=>go(v),open:v=>openRecipe(+v),add:()=>openForm(null),
   fav:v=>{const r=recipeOf(+v);r.fav=!r.fav;saveRecipes();draw()},
   filter:v=>{filter=v;draw()},sort:v=>{sort=v;closeSheet();draw()},
@@ -733,6 +998,7 @@ const ACT={
 document.addEventListener('click',e=>{
   /* Bấm icon Làm bánh ở menu dưới khi đang ở trang này: về danh sách, không tải lại */
   const a=e.target.closest('a[href="/lam-banh"],a[href="/lam-banh#them"]');
+  if(a&&view==='login'){e.preventDefault();return}
   if(a){e.preventDefault();return leaveForm(()=>a.hash?openForm(null):go('list'))}
   const el=e.target.closest('[data-a]');if(!el)return;
   if(el.dataset.a==='backdrop'){if(e.target===el)closeSheet();return}
@@ -747,13 +1013,14 @@ document.addEventListener('input',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 /* Mở hai thẻ cùng lúc: thẻ kia vừa lưu thì đọc lại, trừ khi đang nhập dở hoặc đang làm bánh */
 addEventListener('storage',e=>{
-  if(!e.key?.startsWith('banh-')||sheet||view==='form'||view==='cook')return;
+  if(!e.key?.startsWith('banh-')||busy()||view==='login'||syncing||!localStorage.getItem('banh-sync'))return;
   load();if(view==='recipe'&&!recipeOf(cur))view='list';draw();
 });
 
-load();saveRecipes();saveStock();saveTools();
-if(location.hash==='#them'){history.replaceState(null,'',location.pathname);openForm(null)}else draw();
-loadPhotos().then(()=>{if(Object.keys(photos).length&&view!=='form'&&view!=='cook')draw()}).catch(()=>{});
+load();
+if(sync.uid){st.set('count',recipes.length)}
+const photosReady=loadPhotos().then(()=>{if(Object.keys(photos).length&&view!=='form'&&view!=='cook'&&view!=='login')draw()}).catch(()=>{});
+boot();
 </script>
 <script src="/app-nav.js"></script>
 </body>
