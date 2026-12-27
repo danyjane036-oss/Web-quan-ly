@@ -26,6 +26,8 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 .dm .btn{min-height:52px;padding:0 18px;border-radius:99px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
 .dm .seg{min-height:44px;border-radius:99px;font-size:14px;font-weight:600}
 .dm .fl{display:block;font-size:13px;font-weight:600;color:#5d6f74;margin-top:14px}
+.dm input.num{width:58px;flex:none;border:0;background:#f2f6f6;border-radius:14px;padding:10px 4px;font:inherit;font-size:16px;font-weight:600;text-align:center;color:#14242a;height:46px}
+.dm textarea.grow{flex:1;min-width:0;display:block;border:0;background:#f2f6f6;border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;color:#14242a;min-height:46px;resize:none;overflow:hidden}
 .dm .fl input,.dm .fl textarea{display:block;width:100%;border:0;background:#f2f6f6;border-radius:16px;padding:12px 14px;font:inherit;font-size:16px;font-weight:400;color:#14242a;margin-top:6px;min-height:46px;resize:vertical}
 .dm .fl ::placeholder{color:#5d6f74}
 .dm .lnk{font-size:14px;font-weight:600;text-decoration:underline 2px #e0469b;text-underline-offset:5px;min-height:44px;min-width:44px;text-align:right}
@@ -46,7 +48,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 .dm .page{max-width:480px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
 .dm .page.bare{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 .dm .page>*{min-width:0}
-.dm .full{overflow-y:auto;max-width:480px;height:100dvh;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.dm .full{max-width:480px;height:100dvh;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 .dm .sync{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;width:100%}
 .dm .btn:disabled{opacity:.5;cursor:default}
 @media (prefers-reduced-motion:no-preference){.dm .sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
@@ -139,13 +141,11 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <button onClick="{{r.pick}}" aria-label="Tới hàng chart {{r.n}}" aria-pressed="{{r.on}}" style="display: flex; align-items: center; gap: 4px; padding: 2px 4px; border-radius: 10px; background: {{r.band}}; outline: {{r.ring}}; outline-offset: -2px"><span style="width: 20px; text-align: right; font-size: 11px; color: #5d6f74">{{r.l}}</span><span style="display: grid; grid-template-columns: {{kCols}}; gap: 1px; background: #dbe4e5; border: 1px solid #dbe4e5">
 <x-for each="{{r.cells}}" as="c"><span style="height: {{kCell}}; display: grid; place-items: center; font-size: 13px; font-weight: 700; line-height: 1; background: {{c.bg}}; color: {{c.fg}}">{{c.g}}</span></x-for></span><span style="width: 20px; text-align: left; font-size: 11px; color: #5d6f74">{{r.r}}</span></button></x-for></div></div></x-if>
 <x-if test="{{hasCr}}"><p class="m" style="margin-bottom: 6px">Chạm một hàng để nhảy tới đó.</p>
+<div style="display: flex; justify-content: space-between; padding: 0 10px; font-size: 12px; color: #5d6f74"><span>Hàng</span><span>Số mũi</span></div>
 <x-for each="{{cRows}}" as="r">
-<button onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 18px; margin: 2px 0; text-align: left; background: {{r.bg}}; outline: {{r.ring}}; outline-offset: -2px"><b style="width: 36px; flex: none; font-size: 15px; color: #0d4a5b">{{r.label}}</b><span style="flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center">
-<x-if test="{{r.loop}}"><span style="padding: 2px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; background: #0d4a5b; color: #fff">{{r.loop}}</span></x-if>
-<x-if test="{{r.hasRep}}"><span>(</span></x-if>
-<x-for each="{{r.toks}}" as="t"><span style="padding: 2px 8px; border-radius: 10px; font-size: 14px; font-weight: 700; background: {{t.bg}}">{{t.n}} {{t.g}}</span></x-for>
-<x-if test="{{r.hasRep}}"><span style="font-size: 14px">) × {{r.rep}}</span></x-if>
-<x-if test="{{r.empty}}"><span class="m">Hàng trống</span></x-if></span><span style="font-size: 13px; font-weight: 600; white-space: nowrap">{{r.total}}</span></button></x-for></x-if>
+<button onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="width: 100%; min-height: 48px; display: flex; align-items: baseline; gap: 10px; padding: 12px 10px; border-radius: 18px; margin: 2px 0; text-align: left; background: {{r.bg}}; outline: {{r.ring}}; outline-offset: -2px"><b style="width: 36px; flex: none; font-size: 15px; color: #0d4a5b">{{r.label}}</b>
+<x-if test="{{r.text}}"><span class="ow" style="flex: 1; min-width: 0; font-size: 16px; white-space: pre-wrap">{{r.text}}</span></x-if>
+<x-if test="{{r.empty}}"><span class="m" style="flex: 1">Hàng trống</span></x-if><b style="font-size: 16px; white-space: nowrap">{{r.n}}</b></button></x-for></x-if>
 <x-if test="{{hasChart}}">
 <div class="g2" style="gap: 8px 10px; margin-top: 14px; font-size: 13px">
 <x-for each="{{legend}}" as="l">
@@ -387,8 +387,8 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <button class="btn add" onClick="{{addKim}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm kim, móc</button></main></x-if>
 <!-- isChart -->
 <x-if test="{{isChart}}">
-<main class="full">
-<header style="display: flex; align-items: center; gap: 8px">
+<main class="{{chartCls}}">
+<header style="display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; background: #e4eced; padding: 6px 0">
 <button class="circ c48" onClick="{{closeChart}}" aria-label="Đóng chart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <div style="flex: 1; min-width: 0"><b style="display: block; font-size: 16px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ch.name}}</b><span class="m">{{ch.sub}}</span></div>
 <button class="circ c48" onClick="{{undo}}" aria-label="Hoàn tác" style="opacity: {{ch.undoOp}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
@@ -412,32 +412,18 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <div class="g2" style="gap: 8px; flex: none">
 <x-for each="{{starts}}" as="s">
 <button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="border-radius: 18px; padding: 10px 12px; text-align: left; background: #fff; outline: {{s.ring}}; outline-offset: -2px"><b style="display: block; font-size: 15px">{{s.a}}</b><span style="font-size: 12px; color: #5d6f74">{{s.b}}</span></button></x-for></div>
-<section class="card scr" style="flex: 1 1 0; min-height: 132px; overflow-y: auto; padding: 10px">
+<section class="card" style="padding: 10px">
+<div style="display: flex; justify-content: space-between; padding: 0 14px 4px 10px; font-size: 12px; color: #5d6f74"><span>Hàng</span><span>Số mũi</span></div>
 <x-for each="{{eRows}}" as="r">
-<button onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 18px; margin: 2px 0; text-align: left; background: {{r.bg}}; outline: {{r.ring}}; outline-offset: -2px"><b style="width: 36px; flex: none; font-size: 15px; color: #0d4a5b">{{r.label}}</b><span style="flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center">
-<x-if test="{{r.loop}}"><span style="padding: 2px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; background: #0d4a5b; color: #fff">{{r.loop}}</span></x-if>
-<x-if test="{{r.hasRep}}"><span>(</span></x-if>
-<x-for each="{{r.toks}}" as="t"><span style="padding: 2px 8px; border-radius: 10px; font-size: 14px; font-weight: 700; background: {{t.bg}}">{{t.n}} {{t.g}}</span></x-for>
-<x-if test="{{r.hasRep}}"><span style="font-size: 14px">) × {{r.rep}}</span></x-if>
-<x-if test="{{r.empty}}"><span class="m">Chạm ký hiệu bên dưới để thêm</span></x-if></span><span style="font-size: 13px; font-weight: 600; white-space: nowrap">{{r.total}}</span></button></x-for>
+<div style="border-radius: 20px; padding: 6px; margin: 2px 0; background: {{r.bg}}">
+<div style="display: flex; align-items: flex-start; gap: 6px"><b style="width: 38px; flex: none; padding: 11px 0 0 4px; font-size: 15px; color: #0d4a5b">{{r.label}}</b><textarea class="grow" rows="1" aria-label="Hàng {{r.label}}" value="{{r.text}}" onClick="{{r.pick}}" onChange="{{r.set}}" placeholder="{{r.ph}}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="next"></textarea><input class="num" value="{{r.n}}" onChange="{{r.setN}}" onClick="{{r.pick}}" aria-label="Số mũi {{r.label}}" inputmode="numeric" autocomplete="off" maxlength="5"></div>
+<x-if test="{{r.on}}">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px">
+<button class="seg" onClick="{{insRow}}" style="background: #fff">Chèn dưới</button>
+<button class="seg" onClick="{{copyRow}}" style="background: #fff">Chép hàng</button>
+<button class="seg" onClick="{{delRow}}" style="background: #fbd5d5; color: #b42318">Xóa hàng</button></div></x-if></div></x-for>
 <button class="btn add" onClick="{{addRow}}" style="margin-top: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm hàng {{nextLabel}}</button></section>
-<section class="card" style="flex: none; padding: 12px 14px">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><b style="font-size: 15px; min-width: 32px">{{curLabel}}</b>
-<x-for each="{{loops}}" as="l">
-<button onClick="{{l.pick}}" aria-label="{{l.name}}" aria-pressed="{{l.on}}" style="min-height: 44px; min-width: 48px; padding: 0 8px; border-radius: 16px; font-size: 14px; font-weight: 700; background: {{l.bg}}; color: {{l.fg}}">{{l.label}}</button></x-for><span style="flex: 1"></span>
-<button class="mini" onClick="{{repMinus}}" aria-label="Giảm số lần lặp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><b style="min-width: 40px; text-align: center">× {{curRep}}</b>
-<button class="mini" onClick="{{repPlus}}" aria-label="Tăng số lần lặp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px">
-<button class="seg" onClick="{{undoTok}}" style="background: #f2f6f6">Bớt 1 mũi</button>
-<button class="seg" onClick="{{copyRow}}" style="background: #f2f6f6">Chép hàng</button>
-<button class="seg" onClick="{{delRow}}" style="background: #fbd5d5; color: #b42318">Xóa hàng</button></div></section>
-<section class="card" style="flex: none; padding: 12px">
-<div style="display: grid; grid-template-columns: repeat(4, auto); gap: 6px; margin-bottom: 8px">
-<x-for each="{{palTabs}}" as="t">
-<button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height: 44px; padding: 0 6px; border-radius: 99px; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button></x-for></div>
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; min-height: 102px; align-content: start">
-<x-for each="{{pal}}" as="p">
-<button onClick="{{p.pick}}" aria-label="{{p.name}}" style="height: 48px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; background: {{p.bg}}"><b style="font-size: 17px">{{p.g}}</b><span style="font-size: 12px; white-space: nowrap">{{p.short}}</span></button></x-for></div></section></x-if></main></x-if>
+<p class="m">Bấm xuống dòng để sang hàng mới. Dán cả đoạn nhiều dòng thì mỗi dòng thành một hàng.</p></x-if></main></x-if>
 <!-- Bảng trượt -->
 <x-if test="{{sheetOn}}">
 <div style="position: fixed; inset: 0; background: rgba(8,25,30,.45); display: flex; flex-direction: column; justify-content: flex-end; z-index: 65">
@@ -710,9 +696,9 @@ class Screen {
     document.body.classList.toggle('nonav', ['form', 'chart', 'login'].includes(s.view));
     document.body.style.overflow = s.sheet ? 'hidden' : '';
     if (was.place && was.place !== place) scrollTo(0, s.view === 'form' || (s.view === 'item' && !was.place.startsWith('chart')) ? 0 : this.scrolls[place] || 0);
-    /* Chart móc: hàng đang sửa luôn nằm trong khung nhìn */
-    if (s.view === 'chart' && !s.ch.knit && this.drawnChart !== s.ch) root.querySelector('.full .scr [aria-pressed=true]').scrollIntoView({ block: 'nearest' });
-    this.drawnChart = s.ch;
+    /* Ô viết chart cao theo chữ */
+    root.querySelectorAll('textarea.grow').forEach(t => { if (t._tall !== t.value) { t._tall = t.value; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; } });
+    if (this.goTo != null) { const t = root.querySelectorAll('textarea.grow')[this.goTo]; this.goTo = null; if (t) { t.focus(); t.setSelectionRange(0, 0); } }
     if (s.sheet && s.sheet !== was.sheet) { const d = root.querySelector('.sheet'); d.scrollTop = 0; d.querySelector('[aria-label="Đóng"]').focus({ preventScroll: true }); }
     if (!s.sheet && was.sheet && this.from && this.from.isConnected) this.from.focus({ preventScroll: true });
     this.shown = { place, sheet: s.sheet };
@@ -827,9 +813,15 @@ class App extends Screen {
     if (x.extra) add('Túi giấy, nhãn, thiệp', x.extra);
     return { lines: L, sum: L.reduce((a, l) => a + l.v, 0) };
   }
+  /* Mỗi hàng chart móc là một dòng chữ kèm tổng số mũi tự điền { s, n }. Bản đầu lưu từng mũi { t: [[khóa, số]], rep, lo } nên đổi sang chữ khi đọc */
+  rowText(r) {
+    if (!r.t) return r.s || '';
+    const t = r.t.map(([k, n]) => n + ({ c: 'Ch', v: 'V', a: 'A' }[k] || k)).join(', ');
+    return (r.lo ? r.lo + ': ' : '') + (r.rep > 1 ? '(' + t + ') × ' + r.rep : t);
+  }
   openChart(x) {
     const knit = x.kind === 'dan', c = x.chart;
-    const doc = knit ? (c && c.knit) || { w: 12, h: 12, cells: Array.from({ length: 144 }, () => ({ s: '.', c: '' })) } : (c && c.cro) || { start: 'mr', rows: [{ t: [], rep: 1 }] };
+    const doc = knit ? (c && c.knit) || { w: 12, h: 12, cells: Array.from({ length: 144 }, () => ({ s: '.', c: '' })) } : c && c.cro ? { start: c.cro.start, rows: c.cro.rows.map(r => ({ s: this.rowText(r), n: r.n || '' })) } : { start: 'mr', rows: [{ s: '', n: '' }] };
     return { id: x.id, knit, doc: JSON.parse(JSON.stringify(doc)), hist: [], tool: 'o', color: '', cur: knit ? 0 : doc.rows.length - 1 };
   }
   stopClock() {
@@ -859,19 +851,18 @@ class App extends Screen {
     const x = s.items.find(y => y.id === s.cur) || { ...this.blank('dan'), id: 0, tint: '#d9d5f6', star: false, row: 0, total: 0, hours: 0, extra: 0, price: 0, have: 0, links: [], notes: [], steps: [], prog: [], file: null, chart: null, lining: null };
     const dan = x.kind === 'dan', hk = HK(x), cost = this.cost(x), kn = x.chart && x.chart.knit, cr = x.chart && x.chart.cro;
     const KN = { '.': ['', 'Mũi lên', '#fff'], '-': ['•', 'Mũi xuống', '#fff'], o: ['○', 'Vòng sợi (tăng 1)', '#cfe5ec'], '/': ['╱', 'Chập 2 nghiêng phải', '#f3cbe7'], '\\': ['╲', 'Chập 2 nghiêng trái', '#d9d5f6'], x: ['×', 'Không có mũi', '#dbe4e5'] };
-    /* Ký hiệu móc kiểu Việt: [ký hiệu, tên đầy đủ, số mũi tạo ra, màu, tên ngắn]. Khóa đã lưu trong chart cũ, đừng đổi */
+    /* Ký hiệu móc kiểu Việt, chỉ để ghi chú thích dưới chart */
     const CR = {
-      c: ['Ch', 'Mũi bính / mắt xích', 1, '#cfe5ec', 'bính'], x: ['x', 'Mũi đơn', 1, '#e4eced', 'đơn'], v: ['V', 'Mũi tăng', 2, '#edf3a6', 'tăng'], a: ['A', 'Mũi giảm', 1, '#f3cbe7', 'giảm'],
-      W: ['W', '3 mũi đơn chung chân', 3, '#edf3a6', '3 chung'], slst: ['slst', 'Mũi trượt', 1, '#cfe5ec', 'trượt'], skip: ['skip', 'Mũi trống, bỏ không móc chân đó', 0, '#e4eced', 'trống'],
-      T: ['T', 'Mũi nửa kép', 1, '#d9d5f6', 'nửa kép'], TV: ['TV', 'Mũi nửa kép tăng', 2, '#edf3a6', 'tăng'], TA: ['TA', 'Mũi nửa kép giảm', 1, '#f3cbe7', 'giảm'],
-      F: ['F', 'Mũi kép đơn', 1, '#d9d5f6', 'kép đơn'], FV: ['FV', 'Mũi kép tăng', 2, '#edf3a6', 'tăng'], FA: ['FA', 'Mũi kép giảm', 1, '#f3cbe7', 'giảm'], FW: ['FW', '3 mũi kép chung chân', 3, '#edf3a6', '3 chung'],
-      E: ['E', 'Mũi kép đôi', 1, '#d9d5f6', 'kép đôi'], EV: ['EV', 'Mũi kép đôi tăng', 2, '#edf3a6', 'tăng'], EA: ['EA', 'Mũi kép đôi giảm', 1, '#f3cbe7', 'giảm'], EW: ['EW', '3 mũi kép đôi chung chân', 3, '#edf3a6', '3 chung']
+      Ch: ['Mũi bính / mắt xích', '#cfe5ec'], x: ['Mũi đơn', '#e4eced'], V: ['Mũi tăng', '#edf3a6'], A: ['Mũi giảm', '#f3cbe7'], W: ['3 mũi đơn chung chân', '#edf3a6'], slst: ['Mũi trượt', '#cfe5ec'], skip: ['Mũi trống, bỏ không móc chân đó', '#e4eced'],
+      T: ['Mũi nửa kép', '#d9d5f6'], TV: ['Mũi nửa kép tăng', '#edf3a6'], TA: ['Mũi nửa kép giảm', '#f3cbe7'],
+      F: ['Mũi kép đơn', '#d9d5f6'], FV: ['Mũi kép tăng', '#edf3a6'], FA: ['Mũi kép giảm', '#f3cbe7'], FW: ['3 mũi kép chung chân', '#edf3a6'],
+      E: ['Mũi kép đôi', '#d9d5f6'], EV: ['Mũi kép đôi tăng', '#edf3a6'], EA: ['Mũi kép đôi giảm', '#f3cbe7'], EW: ['3 mũi kép đôi chung chân', '#edf3a6'],
+      BLO: ['Móc chân phía trong', '#fff'], FLO: ['Móc chân phía ngoài', '#fff']
     };
-    const CR_TABS = [['Cơ bản', ['c', 'x', 'v', 'a', 'W', 'slst', 'skip']], ['Nửa kép', ['T', 'TV', 'TA']], ['Kép đơn', ['F', 'FV', 'FA', 'FW']], ['Kép đôi', ['E', 'EV', 'EA', 'EW']]];
-    const LOOPS = { BLO: 'Móc chân phía trong', FLO: 'Móc chân phía ngoài' };
+    const used = cr ? new Set(cr.rows.flatMap(r => this.rowText(r).split(/[^A-Za-zÀ-ỹ]+/))) : new Set();
     const cell = c => { const bg = c.c || KN[c.s][2]; return { g: KN[c.s][0], bg, fg: bg === '#0d4a5b' ? '#fff' : '#14242a' }; };
     const kRows = (doc, curRow, pick) => Array.from({ length: doc.h }, (_, i) => { const n = doc.h - i, on = n === curRow; return { n, on, l: n % 2 ? '' : n, r: n % 2 ? n : '', band: on ? '#edf3a6' : 'transparent', ring: on ? '2px solid #e0469b' : 'none', op: 1, cells: doc.cells.slice(i * doc.w, (i + 1) * doc.w).map(cell), pick: () => pick(n) }; });
-    const cRows = (doc, curRow, pick) => doc.rows.map((r, i) => { const mr = doc.start === 'mr', on = i === curRow, tot = r.t.reduce((a, [k, n]) => a + n * CR[k][2], 0) * r.rep; return { label: mr && !i ? 'MR' : 'H' + (i + 1), on, bg: on ? '#edf3a6' : 'transparent', ring: on ? '2px solid #e0469b' : 'none', hasRep: r.rep > 1, rep: r.rep, loop: r.lo || '', empty: !r.t.length, toks: r.t.map(([k, n]) => ({ g: CR[k][0], n, bg: on && CR[k][3] === '#edf3a6' ? '#fff' : CR[k][3] })), total: !mr && !i && r.t.every(([k]) => k === 'c') ? tot + ' xích' : tot + ' mũi', pick: () => pick(i) }; });
+    const cRows = (doc, curRow, pick) => doc.rows.map((r, i) => { const on = i === curRow, text = this.rowText(r); return { label: doc.start === 'mr' && !i ? 'MR' : 'H' + (i + 1), on, bg: on ? '#edf3a6' : 'transparent', ring: on ? '2px solid #e0469b' : 'none', text, n: r.n || '', empty: !text, pick: () => pick(i) }; });
     const chartRow = kn && x.row ? ((x.row - 1) % kn.h) + 1 : 0;
     const goRow = n => this.upd(x.id, () => ({ row: Math.max(0, x.total ? Math.min(x.total, n) : n), last: Math.max(...s.items.map(y => y.last)) + 1 }));
     const note = x.notes.filter(n => n.row >= x.row).sort((a, b) => a.row - b.row)[0];
@@ -916,7 +907,7 @@ class App extends Screen {
 
     /* Sửa chart */
     const ch = s.ch, D = ch && ch.doc, setC = o => set({ ch: { ...this.state.ch, ...o } });
-    const edit = (fn, o) => { const c = this.state.ch, doc = JSON.parse(JSON.stringify(c.doc)); fn(doc); setC({ doc, hist: [...c.hist.slice(-40), JSON.stringify(c.doc)], ...(o || {}) }); };
+    const edit = (fn, o) => { const c = this.state.ch, doc = JSON.parse(JSON.stringify(c.doc)); fn(doc); setC({ doc, hist: [...c.hist.slice(-40), JSON.stringify(c.doc)], typing: null, ...(o || {}) }); };
     const cc = ch && !ch.knit ? Math.min(ch.cur, D.rows.length - 1) : 0, COL = [['', 'Không màu', '#fff'], ['#f3cbe7', 'Hồng'], ['#d9d5f6', 'Tím'], ['#cfe5ec', 'Xanh'], ['#edf3a6', 'Chanh'], ['#0d4a5b', 'Xanh đậm']];
     const E = () => ({ s: '.', c: '' }), leaveChart = () => set({ view: 'item', ch: null, sheet: null });
     const knitTools = ch && ch.knit ? [['+ Hàng', () => D.h < 60 && edit(d => { d.h++; d.cells = [...Array.from({ length: d.w }, E), ...d.cells]; })], ['− Hàng', () => D.h > 2 && edit(d => { d.h--; d.cells = d.cells.slice(d.w); })],
@@ -988,7 +979,7 @@ class App extends Screen {
       toggleClock: () => { const mineOn = s.clock && s.clock.id === x.id; if (s.clock) this.stopClock(); if (mineOn) { this.say('Đã cộng vào giờ công'); return; } this.startClock(x.id, Date.now()); },
       steps: x.steps.slice().sort((a, b) => a.a - b.a).map(p => { const on = x.row >= p.a && x.row <= p.b; return { label: hk + ' ' + p.a + (p.b > p.a ? ' đến ' + p.b : ''), text: p.text, bg: on ? '#edf3a6' : '#f2f6f6', ring: on ? '2px solid #e0469b' : 'none', on, go: () => goRow(p.a), edit: sub('step', { ...p, a: String(p.a), b: String(p.b) }) }; }), noSteps: !x.steps.length, addStep: sub('step', { a: '', b: '', text: '' }),
       hasKn: !!kn, hasCr: !!cr, noChart: !x.chart, hasChart: !!x.chart, chartSub: kn ? kn.w + ' mũi × ' + kn.h + ' hàng' : cr ? cr.rows.length + ' hàng' : '', kRows: kn ? kRows(kn, chartRow, n => goRow((x.row ? Math.ceil(x.row / kn.h) - 1 : 0) * kn.h + n)) : [], cRows: cr ? cRows(cr, x.row - 1, i => goRow(i + 1)) : [], kCols: kn ? 'repeat(' + kn.w + ', ' + Math.min(21, Math.floor(270 / kn.w - 1)) + 'px)' : '', kCell: kn ? Math.min(21, Math.max(12, Math.floor(270 / kn.w - 1))) + 'px' : '',
-      legend: dan ? Object.keys(KN).map(k => ({ g: KN[k][0], bg: KN[k][2], name: KN[k][1] })) : cr ? [...Object.keys(CR).filter(k => cr.rows.some(r => r.t.some(t => t[0] === k))).map(k => ({ g: CR[k][0], bg: CR[k][3], name: CR[k][1] })), ...Object.keys(LOOPS).filter(k => cr.rows.some(r => r.lo === k)).map(k => ({ g: k, bg: '#fff', name: LOOPS[k] }))] : [],
+      legend: dan ? Object.keys(KN).map(k => ({ g: KN[k][0], bg: KN[k][2], name: KN[k][1] })) : Object.keys(CR).filter(k => used.has(k)).map(k => ({ g: k, bg: CR[k][1], name: CR[k][0] })),
       editChart: () => set({ view: 'chart', ch: this.openChart(x) }), chartBtn: x.chart ? 'Sửa chart' : dan ? 'Vẽ chart đan' : 'Viết chart móc', zoom: () => this.sheet('zoom'), zCols: kn ? 'repeat(' + kn.w + ', 34px)' : '', openText: () => this.sheet('text'), textRows: s.sheet === 'text' && txt ? asText(txt) : [], delChart: () => askDel('chart', 'Chart của ' + x.name, () => this.upd(x.id, () => ({ chart: null }))),
       links: x.links.map(l => ({ ...l, host: this.host(l.url), yt: /youtu/.test(l.url), web: !/youtu/.test(l.url), edit: sub('link', { ...l }) })), noLinks: !x.links.length, addLink: sub('link', { title: '', url: '' }),
       hasFile: !!x.file, noFile: !x.file, file: x.file ? { name: x.file.name, url: media.src(x.file.ref) } : {}, openFile: e => { if (!media.src(x.file.ref)) { e.preventDefault(); this.say('File đang tải về, bạn thử lại sau chút nhé'); } }, pickFile: async e => {
@@ -1021,16 +1012,31 @@ class App extends Screen {
       },
 
       ch: ch ? { name: x.name, sub: ch.knit ? 'Chart đan · ' + D.w + ' mũi × ' + D.h + ' hàng' : 'Chart móc · ' + D.rows.length + ' hàng', knit: ch.knit, cro: !ch.knit, cols: ch.knit ? 'repeat(' + D.w + ', 24px)' : '', undoOp: ch.hist.length ? 1 : .45 } : {}, cells: ch && ch.knit ? D.cells.map((c, i) => ({ ...cell(c), label: 'Hàng ' + (D.h - Math.floor(i / D.w)) + ', mũi ' + (D.w - i % D.w) + ': ' + KN[c.s][1], paint: () => edit(d => { d.cells[i] = { s: ch.tool, c: ch.color }; }) })) : [],
-      eRows: ch && !ch.knit ? cRows(D, cc, i => setC({ cur: i })) : [], curLabel: ch && !ch.knit ? (D.start === 'mr' && !cc ? 'MR' : 'H' + (cc + 1)) : '', curRep: ch && !ch.knit ? D.rows[cc].rep : 1, nextLabel: ch && !ch.knit ? 'H' + (D.rows.length + 1) : '',
+      chartCls: ch && ch.knit ? 'full' : 'page bare', nextLabel: ch && !ch.knit ? 'H' + (D.rows.length + 1) : '',
+      eRows: ch && !ch.knit ? cRows(D, cc, i => { if (i !== this.state.ch.cur) setC({ cur: i }); }).map((r, i) => ({ ...r, ph: i ? 'Viết hàng này' : 'Ví dụ: 6x', set: e => {
+        const lines = e.target.value.split(/\r?\n/);
+        if (lines.length > 1) {
+          /* Enter tách hàng tại con trỏ; dán nhiều dòng thì bỏ dòng trống, nhãn hàng có sẵn, và chuyển "(18 mũi)" cuối dòng sang cột số mũi */
+          const paste = lines.length > 2 || e.inputType === 'insertFromPaste', rows = (paste ? lines.filter(l => l.trim()) : lines).map(l => {
+            const t = l.replace(/^\s*(MR|[HR]\s?\d+)\s*[:.)]\s*/i, '').trim(), m = paste && /^(.*\S)\s*[([]\s*(\d+)\s*(?:mũi|m|sts?)?\s*[)\]]\.?$/i.exec(t);
+            return m ? { s: m[1], n: m[2] } : { s: t, n: '' };
+          });
+          if (!rows.length) rows.push({ s: '', n: '' });
+          if (!rows[0].n) rows[0].n = D.rows[i].n;
+          this.goTo = i + rows.length - 1; edit(d => { d.rows.splice(i, 1, ...rows); }, { cur: this.goTo });
+        } else if (this.state.ch.typing === i) { const c = this.state.ch; setC({ doc: { ...c.doc, rows: c.doc.rows.map((y, j) => j === i ? { ...y, s: lines[0] } : y) } }); }
+        else edit(d => { d.rows[i].s = lines[0]; }, { cur: i, typing: i });
+      }, setN: e => {
+        const n = e.target.value.replace(/\D/g, ''), c = this.state.ch; e.target.value = n;
+        if (c.typing === 'n' + i) setC({ doc: { ...c.doc, rows: c.doc.rows.map((y, j) => j === i ? { ...y, n } : y) } });
+        else edit(d => { d.rows[i].n = n; }, { cur: i, typing: 'n' + i });
+      } })) : [],
       starts: ch && !ch.knit ? [['mr', 'Vòng MR', 'Móc tròn, đếm từ H2'], ['h1', 'Bắt đầu từ H1', 'Đếm H1 đến Hn']].map(([k, a, b]) => ({ a, b, on: D.start === k, bg: D.start === k ? '#cfe5ec' : '#f2f6f6', ring: D.start === k ? '2px solid #0d4a5b' : 'none', pick: () => D.start !== k && edit(d => { d.start = k; }) })) : [],
-      pal: ch ? ch.knit ? Object.keys(KN).map(k => ({ g: KN[k][0] || '□', name: KN[k][1], on: ch.tool === k, bg: KN[k][2] === '#fff' ? '#f2f6f6' : KN[k][2], ring: ch.tool === k ? '2px solid #e0469b' : 'none', pick: () => setC({ tool: k }) })) : CR_TABS[ch.pt || 0][1].map(k => ({ g: CR[k][0], short: CR[k][4], name: 'Thêm ' + CR[k][1], on: false, bg: CR[k][3], ring: 'none', pick: () => edit(d => { const t = d.rows[cc].t, l = t[t.length - 1]; if (l && l[0] === k) l[1]++; else t.push([k, 1]); }) })) : [], palHint: ch && ch.knit ? 'Đang vẽ: ' + KN[ch.tool][1] + '. Chạm vào ô để điền.' : '',
-      palTabs: ch && !ch.knit ? CR_TABS.map(([label], i) => ({ label, on: (ch.pt || 0) === i, bg: (ch.pt || 0) === i ? '#0d4a5b' : '#f2f6f6', fg: (ch.pt || 0) === i ? '#fff' : '#14242a', pick: () => setC({ pt: i }) })) : [],
-      loops: ch && !ch.knit ? Object.keys(LOOPS).map(k => { const on = D.rows[cc].lo === k; return { label: k, name: k + ': ' + LOOPS[k], on, bg: on ? '#0d4a5b' : '#f2f6f6', fg: on ? '#fff' : '#14242a', pick: () => edit(d => { d.rows[cc].lo = on ? '' : k; }) }; }) : [],
+      pal: ch ? ch.knit ? Object.keys(KN).map(k => ({ g: KN[k][0] || '□', name: KN[k][1], on: ch.tool === k, bg: KN[k][2] === '#fff' ? '#f2f6f6' : KN[k][2], ring: ch.tool === k ? '2px solid #e0469b' : 'none', pick: () => setC({ tool: k }) })) : [] : [], palHint: ch && ch.knit ? 'Đang vẽ: ' + KN[ch.tool][1] + '. Chạm vào ô để điền.' : '',
       colors: ch && ch.knit ? COL.map(([hex, name, show]) => ({ hex: show || hex, name, on: ch.color === hex, ring: ch.color === hex ? '2px solid #e0469b' : 'none', pick: () => setC({ color: hex }) })) : [], kTools: knitTools.map(([label, act]) => ({ label, act })),
-      repPlus: () => edit(d => { d.rows[cc].rep++; }), repMinus: () => D.rows[cc].rep > 1 && edit(d => { d.rows[cc].rep--; }), undoTok: () => D.rows[cc].t.length && edit(d => { const t = d.rows[cc].t, l = t[t.length - 1]; if (l[1] > 1) l[1]--; else t.pop(); }),
-      addRow: () => edit(d => { d.rows.push({ t: [], rep: 1 }); }, { cur: D.rows.length }), copyRow: () => edit(d => { d.rows.splice(cc + 1, 0, JSON.parse(JSON.stringify(d.rows[cc]))); }, { cur: cc + 1 }), delRow: () => D.rows.length > 1 ? edit(d => { d.rows.splice(cc, 1); }, { cur: Math.max(0, cc - 1) }) : this.say('Chart cần ít nhất 1 hàng'),
-      undo: () => { if (!ch.hist.length) { this.say('Chưa có gì để hoàn tác'); return; } setC({ doc: JSON.parse(ch.hist[ch.hist.length - 1]), hist: ch.hist.slice(0, -1) }); }, closeChart: () => ch.hist.length ? set({ sheet: 'leave' }) : leaveChart(),
-      saveChart: () => { if (!ch.knit && D.rows.every(r => !r.t.length)) { this.say('Chart chưa có mũi nào'); return; } this.upd(x.id, y => ({ chart: ch.knit ? { knit: D } : { cro: D }, total: y.total || (ch.knit ? D.h : D.rows.length) })); leaveChart(); this.say('Đã lưu chart'); },
+      addRow: () => { this.goTo = D.rows.length; edit(d => { d.rows.push({ s: '', n: '' }); }, { cur: D.rows.length }); }, insRow: () => { this.goTo = cc + 1; edit(d => { d.rows.splice(cc + 1, 0, { s: '', n: '' }); }, { cur: cc + 1 }); }, copyRow: () => edit(d => { d.rows.splice(cc + 1, 0, { ...d.rows[cc] }); }, { cur: cc + 1 }), delRow: () => D.rows.length > 1 ? edit(d => { d.rows.splice(cc, 1); }, { cur: Math.max(0, cc - 1) }) : this.say('Chart cần ít nhất 1 hàng'),
+      undo: () => { if (!ch.hist.length) { this.say('Chưa có gì để hoàn tác'); return; } setC({ doc: JSON.parse(ch.hist[ch.hist.length - 1]), hist: ch.hist.slice(0, -1), typing: null }); }, closeChart: () => ch.hist.length ? set({ sheet: 'leave' }) : leaveChart(),
+      saveChart: () => { if (!ch.knit) { const blank = r => !r.s.trim() && !r.n; while (D.rows.length > 1 && blank(D.rows[D.rows.length - 1])) D.rows.pop(); if (D.rows.every(blank)) { this.say('Chart chưa có hàng nào'); return; } } this.upd(x.id, y => ({ chart: ch.knit ? { knit: D } : { cro: D }, total: y.total || (ch.knit ? D.h : D.rows.length) })); leaveChart(); this.say('Đã lưu chart'); },
 
       month: 'Tháng ' + (new Date().getMonth() + 1), soldText: sold.reduce((a, o) => a + o.qty, 0) + ' cái đã bán', revenue: this.vnd(rev), profWord: prof < 0 ? 'lỗ' : 'lãi', profit: this.vnd(Math.abs(prof)), gStats: [['Đang bán', sells.length + ' mẫu'], ['Có sẵn', sells.reduce((a, y) => a + y.have, 0) + ' cái'], ['Đặt trước', s.orders.filter(o => o.st === 'dat').length + ' đơn']].map(([k, v]) => ({ k, v })), rateText: 'Giá công ' + this.vnd(s.rate) + '/giờ', openRate: () => this.sheet('rate', { rate: vn(s.rate, 0) }),
       prices: sells.map(y => { const c = this.cost(y).sum, wait = s.orders.filter(o => o.item === y.id && o.st === 'dat').length; return { ...deco(y), stock: [y.have ? 'Còn ' + y.have : 'Làm theo đơn', wait ? wait + ' đặt trước' : ''].filter(Boolean).join(' · '), boxes: [['Giá vốn', this.short(c), '#f2f6f6'], [y.price && y.price < c ? 'Lỗ mỗi cái' : 'Lãi mỗi cái', y.price ? this.short(Math.abs(y.price - c)) : '—', '#f2f6f6'], ['Tỉ lệ lãi', y.price ? Math.round((y.price - c) / y.price * 100) + '%' : '—', '#edf3a6']].map(([k, v, bg]) => ({ k, v, bg })) }; }), noPrices: !sells.length, openSellPick: () => this.sheet('pickSell'), sellPick: s.items.filter(y => !y.sell).map(y => ({ label: y.name, act: () => priceForm(y) })), noSellPick: s.items.every(y => y.sell), addOrder: () => newOrder(null), orders: s.orders.slice().sort((a, b) => b.date.localeCompare(a.date)).map(orderRow), noOrders: !s.orders.length,
