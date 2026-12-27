@@ -108,6 +108,7 @@ svg.i{width:22px;height:22px;flex:none}
 #clock{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-variant-numeric:tabular-nums}
 .tb{min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.18);font-weight:600;font-size:14px}
 .sync{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;width:100%}
+.yield{margin-top:8px;padding:10px 14px;border-radius:16px;background:var(--pink);font-size:15px}
 .star{width:48px;height:48px;font-size:30px;line-height:1;color:#bccbcd}.star.on{color:#c98a00}
 body.cooking #gnav{display:none}
 body.cooking #app{min-height:100dvh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -361,7 +362,7 @@ let view='list',cur=null;
 let q='',filter='Tất cả',sort='last';
 let mult=1,pan=18,cup=false,done={},checkKho=false,allSteps=false;
 let khoTab='nl',khoFilter='all',toolEdit=false;
-let form={},formStart='{}',err='';
+let form={},formStart='{}',err='',errKey='';
 let sheet=null,sheetForm={},sheetArg=null; /* bảng trượt từ dưới lên */
 const $=s=>document.querySelector(s);
 const TOOL_GROUPS=['Khuôn','Máy','Dụng cụ nhỏ'];
@@ -460,7 +461,8 @@ function renderRecipe(){
     <p class="mute">Nguồn: ${host?`<a href="${esc(r.link)}" target="_blank" rel="noopener" style="font-weight:600;text-decoration:underline">${esc(host)}</a>`:'tự ghi'}${r.edited?` · sửa ${dm(r.edited)}`:''}</p>
     <div class="grid3" style="margin-top:14px">${[['Chuẩn bị',r.prep],['Nướng',r.bake],['Nhiệt lò',r.temp]].map(([k,v])=>`<div class="stat"><span>${k}</span><b>${esc(v||'—')}</b></div>`).join('')}</div></section>
   <section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row"><h2 class="sp">Điều chỉnh lượng</h2><span class="chip" style="background:var(--lime)">Hệ số ×${vn(f)}</span></div>
-    <div><p class="lb">Số mẻ</p>${segs('mult',[[.5,'×½'],[1,'×1'],[1.5,'×1,5'],[2,'×2']],mult)}</div>
+    <div><p class="lb">Số mẻ</p>${segs('mult',[[.5,'×½'],[1,'×1'],[1.5,'×1,5'],[2,'×2']],mult)}
+      ${r.yieldQty?`<p class="yield" role="status">Làm ra <b>${vn(r.yieldQty*mult,1)} ${esc(r.yieldUnit)}</b>${mult===1?' cho 1 mẻ':` · 1 mẻ ${vn(r.yieldQty)} ${esc(r.yieldUnit)}`}</p>`:'<button class="lnk" data-a="addYield">Ghi số bánh làm ra cho 1 mẻ</button>'}</div>
     ${base?`<div><p class="lb">Khuôn tròn (công thức gốc: ${base} cm)</p>${segs('pan',[16,18,20,22].map(v=>[v,v+' cm']),pan)}</div>`:''}</section>
   <section class="card"><div class="row"><h2 class="sp">Nguyên liệu</h2><div style="width:140px">${segs('cup',[[0,'gram'],[1,'cốc']],+cup).replace('segs"','segs light"')}</div></div>
     ${total?`<p class="lb" style="margin:6px 0 4px">Chạm để gạch món đã chuẩn bị · ${ticked}/${total} món</p>${ings}
@@ -519,21 +521,22 @@ async function keepAwake(on){
 document.addEventListener('visibilitychange',()=>{if(awake&&!document.hidden)keepAwake(true)});
 
 /* ===== Thêm và sửa công thức ===== */
-const BLANK={name:'',link:'',img:'',group:'Bông lan',newGroup:'',prep:'',bake:'',time:'',temp:'',pan:'Tròn 18',ings:'',steps:''};
+const BLANK={name:'',link:'',img:'',group:'Bông lan',newGroup:'',prep:'',bake:'',time:'',temp:'',yieldQty:'',yieldUnit:'cái',pan:'Tròn 18',ings:'',steps:''};
 function openForm(r){
-  form=r?{...BLANK,name:r.name,link:r.link,img:photos[r.id]||'',group:r.group,prep:r.prep,bake:r.bake,time:r.time,temp:r.temp,pan:panKeyOf(r.pan),ings:ingsText(r.ings),steps:r.steps.map(s=>s.text).join('\n\n')}:{...BLANK};
+  form=r?{...BLANK,name:r.name,link:r.link,img:photos[r.id]||'',group:r.group,prep:r.prep,bake:r.bake,time:r.time,temp:r.temp,yieldQty:r.yieldQty?vn(r.yieldQty):'',yieldUnit:r.yieldUnit||'cái',pan:panKeyOf(r.pan),ings:ingsText(r.ings),steps:r.steps.map(s=>s.text).join('\n\n')}:{...BLANK};
   formStart=JSON.stringify(form);err='';cur=r?r.id:null;go('form');
 }
 function renderForm(){
   const groups=uniq([...allGroups(),form.group]),pans=uniq([...PANS,...recipes.map(r=>panKeyOf(r.pan)),form.pan]);
   return `<header class="row"><div class="sp"><p class="mute">Sổ làm bánh</p><h1 style="font-size:28px">${cur?'Sửa công thức':'Thêm công thức'}</h1></div><button class="circ c48" data-a="closeForm" aria-label="Đóng">${ic('x',2)}</button></header>
-  <section class="card" style="padding:4px 18px 18px">${field(form,'name','Tên bánh','Ví dụ: Bông lan trứng muối')}${errLine()}
+  <section class="card" style="padding:4px 18px 18px">${field(form,'name','Tên bánh','Ví dụ: Bông lan trứng muối')}${errKey==='name'?errLine():''}
     <button class="btn ghost full" data-a="formPhoto" style="margin-top:14px">${ic('cam')}${form.img?'Đổi ảnh bánh':'Chụp hoặc tải ảnh bánh'}</button>
     ${form.img?`<div class="row" style="margin-top:8px"><img src="${form.img}" alt="Ảnh đã chọn" style="width:88px;height:66px;border-radius:14px;object-fit:cover"><button class="lnk" data-a="dropPhoto">Bỏ ảnh</button></div>`:''}
     ${field(form,'link','Link nguồn (trang web, video)','https://…','type="url" inputmode="url"')}
     <span class="field">Nhóm</span><div class="wrap" style="margin-top:6px">${groups.map(g=>chip('formGroup',g,g,!form.newGroup&&form.group===g,'pinkOn')).join('')}</div>
     ${field(form,'newGroup','Hoặc gõ tên nhóm mới','Ví dụ: Mousse')}
-    <div class="grid2" style="gap:0 10px">${field(form,'prep','Chuẩn bị','20 phút')}${field(form,'bake','Nướng','40 phút')}${field(form,'time','Tổng thời gian','60 phút')}${field(form,'temp','Nhiệt lò','150°C')}</div>
+    <div class="grid2" style="gap:0 10px">${field(form,'prep','Chuẩn bị','20 phút')}${field(form,'bake','Nướng','40 phút')}${field(form,'time','Tổng thời gian','60 phút')}${field(form,'temp','Nhiệt lò','150°C')}
+    ${field(form,'yieldQty','Số bánh làm ra cho 1 mẻ','12','inputmode="decimal"')}${field(form,'yieldUnit','Đơn vị','cái, ổ, hũ…')}</div>${errKey==='yieldQty'?errLine():''}
     <span class="field">Cỡ khuôn gốc (để tự quy đổi khi đổi khuôn)</span><div class="wrap" style="margin-top:6px">${pans.map(p=>chip('formPan',p,p,form.pan===p)).join('')}</div>
     ${area(form,'ings','Nguyên liệu · mỗi dòng một món, dòng kết thúc bằng dấu : là tên nhóm','4 quả Trứng gà\n70 g Bột mì số 8',8)}
     ${area(form,'steps','Các bước · mỗi dòng một bước, ghi số phút để tự có hẹn giờ','Làm nóng lò 150°C, 10 phút\nTách trứng…',8)}
@@ -541,12 +544,13 @@ function renderForm(){
 }
 async function saveRecipe(){
   const f=Object.fromEntries(Object.entries(form).map(([k,v])=>[k,v.trim()])),old=cur?recipeOf(cur):null;
-  if(!f.name){err='Bạn chưa nhập tên bánh.';draw();$('[data-f=name]').focus();return}
+  const yieldQty=num(f.yieldQty)||null,bad=!f.name?['name','Bạn chưa nhập tên bánh.']:f.yieldQty&&!yieldQty?['yieldQty','Số bánh cần là số, ví dụ 12.']:null;
+  if(bad){[errKey,err]=bad;draw();$(`[data-f=${errKey}]`).focus();return}
   if(f.link&&!hostOf(f.link))f.link=hostOf('https://'+f.link).includes('.')?'https://'+f.link:'';
   const ings=parseIngs(f.ings,old?old.ings:[]),steps=parseSteps(f.steps,old?old.steps:[]);
   /* Bỏ lượng ghi kèm trong bước nếu nguyên liệu đã đổi, tránh nấu theo số cũ */
   const amounts=new Set(ings.flatMap(g=>g.rows.map(x=>x.qty+' '+x.unit)));
-  const data={name:f.name,link:f.link,group:f.newGroup||f.group,prep:f.prep,bake:f.bake,time:f.time,temp:f.temp,ings,
+  const data={name:f.name,link:f.link,group:f.newGroup||f.group,prep:f.prep,bake:f.bake,time:f.time,temp:f.temp,yieldQty,yieldUnit:f.yieldUnit||'cái',ings,
     pan:old&&f.pan===panKeyOf(old.pan)?old.pan:panLabelOf(f.pan),
     steps:steps.map(s=>({...s,ings:s.ings.filter(t=>{const m=/^([\d.,]+) (\S+)/.exec(t);return !m||amounts.has(num(m[1])+' '+m[2])})}))};
   const r=old?{...old,...data,edited:today()}:{id:newId(),...data,tint:['var(--pink)','var(--lav)','var(--sky)','var(--lime)'][recipes.length%4],fav:false,made:0,rating:0,madeAt:'',edited:'',logs:[]};
@@ -949,6 +953,7 @@ const ACT={
   mult:v=>{mult=+v;draw()},pan:v=>{pan=+v;draw()},cup:v=>{cup=v==='1';draw()},
   tick:v=>{done[v]=!done[v];draw()},checkKho:()=>{checkKho=!checkKho;draw()},allSteps:()=>{allSteps=!allSteps;draw()},
   recipePhoto:()=>{const id=cur;pickPhoto(src=>{savePhoto(id,src);draw()})},
+  addYield:()=>{openForm(recipeOf(cur));const el=$('[data-f=yieldQty]');el.scrollIntoView({block:'center'});el.focus({preventScroll:true})},
   editRecipe:()=>{closeSheet();openForm(recipeOf(cur))},
   delRecipe:()=>{
     const r=recipeOf(cur);recipes=recipes.filter(x=>x!==r);saveRecipes();savePhoto(r.id,'');
