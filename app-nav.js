@@ -11,7 +11,8 @@
   const QUICK = [
     ['flame', 'Ghi một bữa ăn', '#edf3a6'], ['book', 'Thêm một cuốn sách', '#f3cbe7'],
     ['cake', 'Thêm công thức bánh', '#d9d5f6', '/lam-banh#them'], ['yarn', 'Thêm mẫu đan móc', '#cfe5ec', '/dan-moc#them'],
-    ['travel', 'Thêm chuyến đi', '#cfe5ec', '/du-lich#home']
+    ['travel', 'Thêm chuyến đi', '#cfe5ec', '/du-lich#home'],
+    ['wallet', 'Ghi thu chi', '#edf3a6', '/#thuchi']
   ];
   const P = {
     home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
@@ -21,6 +22,7 @@
     book: '<path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/>',
     cake: '<path d="M5 11h14l-1.5 9h-11z"/><path d="M7 11q1-6 5-6t5 6"/>',
     yarn: '<circle cx="11" cy="13" r="7"/><path d="M5 11q6 3 12 0M5 15q6 3 12 0M15 7l5-4"/>',
+    wallet: '<path d="M4 8a3 3 0 0 1 3-3h10v3M4 8v9a3 3 0 0 0 3 3h13V8H4z"/><path d="M16 14h.01"/>',
     flame: '<path d="M12 3q6 6 6 11a6 6 0 0 1-12 0q0-3 3-6 0 3 2 4 1-5 1-9z"/>'
   };
   const ic = (n, sw = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
