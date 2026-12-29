@@ -6,11 +6,11 @@
     { id: 'books', name: 'Tủ sách', icon: 'book', bg: '#f3cbe7', href: '/tu-sach' },
     { id: 'recipes', name: 'Làm bánh', icon: 'cake', bg: '#d9d5f6', href: '/lam-banh' },
     { id: 'yarn', name: 'Đan móc len', icon: 'yarn', bg: '#cfe5ec', href: '/dan-moc' },
-    { id: 'calo', name: 'Calories', icon: 'flame', bg: '#edf3a6', href: '/#calo' },
+    { id: 'calo', name: 'Calories', icon: 'flame', bg: '#edf3a6', href: '/calories' },
     { id: 'thuchi', name: 'Thu chi', icon: 'wallet', bg: '#dcf1e0', href: '/thu-chi' }
   ];
   const QUICK = [
-    ['flame', 'Ghi một bữa ăn', '#edf3a6'], ['book', 'Thêm một cuốn sách', '#f3cbe7', '/tu-sach#them'],
+    ['flame', 'Ghi một bữa ăn', '#edf3a6', '/calories#them'], ['book', 'Thêm một cuốn sách', '#f3cbe7', '/tu-sach#them'],
     ['cake', 'Thêm công thức bánh', '#d9d5f6', '/lam-banh#them'], ['yarn', 'Thêm mẫu đan móc', '#cfe5ec', '/dan-moc#them'],
     ['travel', 'Thêm chuyến đi', '#cfe5ec', '/du-lich#home'],
     ['wallet', 'Ghi thu chi', '#edf3a6', '/#thuchi']

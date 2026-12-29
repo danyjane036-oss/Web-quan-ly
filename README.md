@@ -13,3 +13,8 @@ Website quản lý cá nhân (tiếng Việt, ưu tiên điện thoại): Sổ t
 - `vercel.json`: cấu hình Vercel (cleanUrls)
 
 Trang tĩnh, không cần build. Đang chạy tại https://web-quan-ly-eika-languages.vercel.app
+
+## Sổ Calories
+
+- Trang: `calories/index.html`, lưu ở bảng Supabase `calo_items` (chỉ chủ tài khoản đọc và ghi).
+- Nhắc hẹn: `calo-sw.js` nhận thông báo; database chạy `calo_private.tick()` mỗi 5 phút (pg_cron), gọi edge function `calo-nhac` để gửi.

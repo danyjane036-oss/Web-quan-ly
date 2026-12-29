@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e4eced">
 <title>Sổ của Thư</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Sổ của Thư">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -88,7 +91,6 @@ const ME = 'Thư';
 
 /* Dữ liệu mẫu: sẽ thay bằng dữ liệu thật khi làm từng sổ */
 const SAMPLE = {
-  calo: { eaten: 1240, goal: 1800, macros: [['Đạm', 62, 90, 'var(--teal)'], ['Tinh bột', 150, 220, 'var(--pink)'], ['Chất béo', 38, 60, 'var(--lav)']] },
   trip: { name: 'Huế - Đà Nẵng', start: '2027-04-12', end: '2027-04-15', type: 'Solo' },
   recipes: {
     banh: [
@@ -130,13 +132,18 @@ const THUMB = {
 const COVER = '<svg width="46" height="58" viewBox="0 0 46 58" aria-hidden="true"><rect x="3" y="3" width="40" height="52" rx="6" fill="#fff" stroke="#14242a" stroke-width="2"/><path d="M11 3v52" stroke="#14242a" stroke-width="2"/><path d="M18 16h17M18 23h12" stroke="#14242a" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="44" r="4" fill="#e0469b"/></svg>';
 
 /* ===== Danh sách sổ: thêm sổ mới chỉ cần thêm 1 dòng ở đây ===== */
-const remain = () => Math.max(0, SAMPLE.calo.goal - SAMPLE.calo.eaten);
+/* Calories hôm nay, đọc bản tóm tắt trong máy của trang /calories; sang ngày mới thì tính lại từ 0 */
+const calo = () => {
+  const t = store.get('calo-today', null), x = t || { goal: 1800, g: { p: 90, c: 225, f: 60 } }, n = new Date(), on = t && t.d === `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+  const v = k => on ? Math.round(x[k]) : 0;
+  return { has: !!t, eaten: v('cal'), goal: x.goal, macros: [['Đạm', v('p'), x.g.p, 'var(--teal)'], ['Tinh bột', v('c'), x.g.c, 'var(--pink)'], ['Chất béo', v('f'), x.g.f, 'var(--lav)']] };
+};
 const BOOKS = [
   { id: 'travel', name: 'Du lịch', icon: 'travel', bg: 'var(--teal)', dark: true, href: TRAVEL_URL, sub: () => 'Mở Sổ tay du lịch' },
   { id: 'books', name: 'Tủ sách', icon: 'book', bg: 'var(--pink)', href: '/tu-sach', sub: () => { const c = store.get('tusach-count', null); return c ? `${c.n} cuốn · ${c.dang} đang đọc` : 'Mở tủ sách' } },
   { id: 'recipes', name: 'Làm bánh', icon: 'cake', bg: 'var(--lav)', href: '/lam-banh', sub: () => `${store.get('banh-count', 6)} công thức` },
   { id: 'yarn', name: 'Đan móc len', icon: 'yarn', bg: 'var(--sky)', href: '/dan-moc', sub: () => { const c = store.get('danmoc-count', null); return c ? `${c.n} mẫu · ${c.sell} đang bán` : 'Mở sổ đan móc' } },
-  { id: 'calo', name: 'Calories', icon: 'flame', bg: 'var(--lime)', href: '#calo', sub: () => `Còn ${fmt(remain())} kcal hôm nay` },
+  { id: 'calo', name: 'Calories', icon: 'flame', bg: 'var(--lime)', href: '/calories', sub: () => { const c = calo(), n = c.goal - c.eaten; return !c.has ? 'Mở sổ Calories' : n >= 0 ? `Còn ${fmt(n)} kcal hôm nay` : `Vượt ${fmt(-n)} kcal hôm nay`; } },
   { id: 'thuchi', name: 'Thu chi', bg: '#fff', light: true, href: '/thu-chi', html: '<div data-tc-sum></div>' },
   { id: 'eika', name: "Eika's Languages", bg: '#fff', light: true, wide: true, ext: true, href: 'https://eika-languages.vercel.app/', sub: () => 'Mở trang học ngôn ngữ' }
 ];
@@ -168,7 +175,7 @@ const reading = () => store.get('tusach-books', []).filter(b => b.st === 'dang')
 
 /* ===== Trang chủ ===== */
 function home() {
-  const c = SAMPLE.calo, pct = Math.min(1, c.eaten / c.goal), C = 2 * Math.PI * 46;
+  const c = calo(), pct = Math.min(1, c.eaten / c.goal), C = 2 * Math.PI * 46;
   const t = SAMPLE.trip, left = daysTo(t.start), s = dm(t.start), e = dm(t.end);
   const tiles = BOOKS.map(b => `<a class="pk${b.dark ? ' dark' : ''}${b.wide ? ' wide' : ''}${b.light ? ' light' : ''}" style="background:${b.bg}" ${linkAttrs(b)}>
     ${ART[b.id]}
@@ -201,9 +208,9 @@ function home() {
         <circle cx="56" cy="56" r="46" fill="none" stroke="#d9d5f6" stroke-width="12"/>
         <circle cx="56" cy="56" r="46" fill="none" stroke="#e0469b" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(pct * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 56 56)"/></svg>
         <div><b>${fmt(c.eaten)}</b><small>kcal đã nạp</small></div></div>
-      <div class="macros">${c.macros.map(([n, v, g, col]) => `<div><div class="row" style="gap:0"><span class="sp">${n}</span><b>${v}/${g} g</b></div><div class="bar"><i style="width:${Math.round(v / g * 100)}%;background:${col}"></i></div></div>`).join('')}</div>
+      <div class="macros">${c.macros.map(([n, v, g, col]) => `<div><div class="row" style="gap:0"><span class="sp">${n}</span><b>${v}/${g} g</b></div><div class="bar"><i style="width:${g ? Math.min(100, Math.round(v / g * 100)) : 0}%;background:${col}"></i></div></div>`).join('')}</div>
     </div>
-    <div class="row" style="gap:8px;margin-top:16px"><button class="btn sp" data-soon="Thêm bữa ăn">${ic('plus')}Thêm bữa ăn</button><button class="btn ghost" data-soon="Lịch sử calories">Lịch sử</button></div>
+    <div class="row" style="gap:8px;margin-top:16px"><a class="btn sp" href="/calories#them">${ic('plus')}Thêm bữa ăn</a><a class="btn ghost" href="/calories#thongke">Thống kê</a></div>
   </section>
 
   <a class="card" href="${TRAVEL_URL}" style="display:block">
