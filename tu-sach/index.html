@@ -506,8 +506,7 @@ const vGoc = () => `<main class="page">${head('Sách muốn mua, series, từ v�
 const two = (a, b) => `<div class="g2" style="margin-top:18px">${a}${b}</div>`;
 const saveBtn = (a, l = 'Lưu') => `<button class="btn teal" ${act(a)} style="margin-top:18px">${l}</button>`;
 const SH = {
-  nhap: () => { const n = nhap.moi(), c = k => (n[k] || []).length, l = [['books', 'cuốn sách, truyện'], ['buy', 'cuốn muốn mua'], ['series', 'series'], ['src', 'nguồn đọc'], ['word', 'từ vựng']].filter(([k]) => c(k)); return ['Nhập sách từ tệp', l.length ? `<p style="margin-top:8px">Sẽ thêm vào tủ:</p><ul style="margin:6px 0 0;padding-left:20px">${l.map(([k, t]) => `<li>${c(k)} ${t}</li>`).join('')}</ul><p class="m" style="margin-top:8px">Sách đang có trong tủ được giữ nguyên.</p><button class="btn teal" ${act('nhap')} style="margin-top:16px">Thêm vào tủ</button>` : none('Mọi thứ trong tệp này đã có trong tủ.')]; },
-  account: () => ['Tài khoản', `<p class="ow" style="margin-top:8px">${cloud.email ? 'Đang đăng nhập: ' + esc(cloud.email) : 'Chưa kết nối được máy chủ.'}</p><p class="m" style="margin-top:4px">${cloud.pending() ? 'Còn thay đổi chưa lưu online.' : cloud.last ? 'Lưu online lần cuối lúc ' + new Date(cloud.last).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + '.' : ''}</p><button class="btn teal" ${act('syncNow')} style="margin-top:16px">Cập nhật ngay</button>${cloud.email ? `<label class="btn" style="background:#f2f6f6;cursor:pointer;margin-top:8px;position:relative">Nhập sách từ tệp<input class="hid" type="file" accept=".json,application/json" data-nhap></label><button class="btn" ${act('logout')} style="color:#b42318;margin-top:4px">Đăng xuất</button>` : ''}`],
+  account: () => ['Tài khoản', `<p class="ow" style="margin-top:8px">${cloud.email ? 'Đang đăng nhập: ' + esc(cloud.email) : 'Chưa kết nối được máy chủ.'}</p><p class="m" style="margin-top:4px">${cloud.pending() ? 'Còn thay đổi chưa lưu online.' : cloud.last ? 'Lưu online lần cuối lúc ' + new Date(cloud.last).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + '.' : ''}</p><button class="btn teal" ${act('syncNow')} style="margin-top:16px">Cập nhật ngay</button>${cloud.email ? `<button class="btn" ${act('logout')} style="color:#b42318;margin-top:4px">Đăng xuất</button>` : ''}`],
   menu: () => ['Tùy chọn', [['edit', undefined, 'pen', 'Chỉnh sửa', '#d9d5f6', ''], ['copy', undefined, 'copy', 'Tạo bản sao', '#d9d5f6', ''], ['sheet', 'del', 'bin', 'Xóa', '#fbd5d5', '#b42318']].map(([a, v, i, l, bg, c]) => `<button class="opt" ${act(a, v)} style="color:${c || '#14242a'}"><span class="ci" style="background:${bg}">${ic(i, 18)}</span>${l}</button>`).join('')],
   del: () => ['Xóa cuốn này?', `<p class="ow" style="margin-top:8px">“${esc(book().title)}” cùng nhận xét và câu đã lưu sẽ bị xóa.</p>${two(`<button class="btn" ${act('close')} style="background:#f2f6f6">Giữ lại</button>`, `<button class="btn" ${act('del')} style="background:#b42318;color:#fff">Xóa</button>`)}`],
   leave: () => ['Đóng mà không lưu?', `<p style="margin-top:8px">Bạn chưa lưu phần vừa sửa.</p>${two(`<button class="btn" ${act('leave')} style="background:#f2f6f6">Bỏ thay đổi</button>`, `<button class="btn teal" ${act('close')}>Sửa tiếp</button>`)}`],
@@ -555,7 +554,6 @@ function moved(id) { /* đọc tiếp thì tự chuyển sang Đang đọc; tớ
 }
 const A = {
   retry: () => { cloud.gate('load'); cloud.connect(); }, logout: () => cloud.logout(),
-  nhap: () => { const n = nhap.moi(); Object.keys(n).forEach(k => put(k, [...D[k], ...n[k]])); nhap.rows = []; shut(); draw(); say(`Đã thêm ${(n.books || []).length} cuốn vào tủ`); },
   syncNow: async () => { shut(); if (!cloud.uid) return location.reload(); say(await cloud.run() ? 'Đã cập nhật' : 'Chưa kết nối được, sẽ tự thử lại'); },
   more: () => { S.lim += 60; draw(); },
   tab: v => { scrolls[S.tab] = scrollY; S.lim = 60; S.tab = v; S.q = ''; S.filt = noFilter(); draw(0); },
@@ -606,31 +604,7 @@ const A = {
 };
 document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; const [a, v] = t.dataset.a.split(':'); const key = t.dataset.a + '|' + (t.dataset.v ?? ''); A[a](t.dataset.v ?? v); if (!t.isConnected && !S.sheet) [...document.querySelectorAll('[data-a]')].find(x => x.dataset.a + '|' + (x.dataset.v ?? '') === key)?.focus({ preventScroll: true }); });
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'q') { S.q = t.value; S.lim = 60; $('#res').innerHTML = cards(); } else if (t.dataset.f && F) { F[t.dataset.f] = t.value; if (t.dataset.f === 'title' && S.err) { S.err = false; $('#err').hidden = true; } } });
-/* Nhập từ tệp: danh sách { kind, data }, chỉ nhận dòng đúng dạng, mục đã có mã trong tủ thì bỏ qua */
-const nhap = {
-  rows: [],
-  read(text) {
-    const chu = (x, ks) => ks.every(k => x[k] === undefined || ['string', 'number'].includes(typeof x[k])), mau = B(0, 'vi', '', '', 'moi', []);
-    const dung = {
-      books: x => ['vi', 'en', 'khac', 'tranh'].includes(x.lang) && x.title && TAG[x.st] && Array.isArray(x.fm) && x.fm.every(f => FM[f]) && (!x.quotes || Array.isArray(x.quotes) && x.quotes.every(q => q && chu(q, ['t', 'p']))) && chu(x, Object.keys(mau).filter(k => !['fm', 'quotes', 'star'].includes(k))),
-      buy: x => x.title && chu(x, ['title', 'author', 'price', 'where']), src: x => x.name && chu(x, ['name', 'kind', 'url', 'note']), word: x => x.w && chu(x, ['w', 'form', 'mean', 'vi']),
-      series: x => x.name && chu(x, ['name']) && Array.isArray(x.items) && x.items.every(i => i && typeof i.t === 'string')
-    };
-    this.rows = JSON.parse(text).filter(r => r && KINDS.includes(r.kind) && r.data && Number.isSafeInteger(r.data.id) && r.data.id > 0 && dung[r.kind](r.data)).map(r => r.kind === 'books' ? { kind: r.kind, data: { ...mau, ...r.data, img: '' } } : r);
-    if (!this.rows.length) throw new Error('empty');
-  },
-  moi() {
-    const out = {};
-    KINDS.forEach(k => { const co = new Set(D[k].map(x => x.id)), l = this.rows.filter(r => r.kind === k && !co.has(r.data.id) && co.add(r.data.id)).map(r => r.data); if (l.length) out[k] = l; });
-    return out;
-  }
-};
 document.addEventListener('change', async e => {
-  if (e.target.matches('[data-nhap]')) {
-    const file = e.target.files[0]; e.target.value = ''; e.target.blur(); if (!file) return;
-    try { nhap.read(await file.text()); sheet('nhap'); } catch (err) { console.warn('nhap', err); say('Tệp này không đọc được. Bạn chọn đúng tệp .json nhé.'); }
-    return;
-  }
   const t = e.target, to = t.dataset.img, id = S.cur; if (!to || !t.files[0]) return;
   try {
     const ref = await media.add(await shrink(t.files[0], 900));
