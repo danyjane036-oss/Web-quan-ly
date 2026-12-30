@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4eced">
+<title>Tarot · Sổ của Thư</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#e4eced;--soft:#f2f6f6;--ink:#14242a;--mute:#5d6f74;--line:#dbe4e5;--pink:#f3cbe7;--lav:#d9d5f6;--sky:#cfe5ec;--lime:#edf3a6;--teal:#0d4a5b;--hot:#e0469b;--card:#fff}
+:root{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.nonav #gnav{display:none}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+.dm button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.dm *{box-sizing:border-box}
+.dm :focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.dm .scr{scrollbar-width:none}.dm .scr::-webkit-scrollbar{display:none}
+.dm .circ{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.dm .c48{width:48px;height:48px}
+.dm .teal{background:var(--teal);color:#fff}
+.dm .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:500;background:var(--soft);white-space:nowrap}
+.dm .pick{min-height:44px;padding:0 14px;flex:none}
+.dm .card{background:#fff;border-radius:28px;padding:18px}
+.dm .btn{min-height:52px;padding:0 18px;border-radius:99px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.dm .seg{min-height:44px;border-radius:99px;font-size:14px;font-weight:600}
+.dm .fl{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-top:14px}
+.dm input.num{width:58px;flex:none;border:0;background:var(--soft);border-radius:14px;padding:10px 4px;font:inherit;font-size:16px;font-weight:600;text-align:center;color:var(--ink);height:46px}
+.dm textarea.grow{flex:1;min-width:0;display:block;border:0;background:var(--soft);border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);min-height:46px;resize:none;overflow:hidden}
+.dm .fl input,.dm .fl textarea{display:block;width:100%;border:0;background:var(--soft);border-radius:16px;padding:12px 14px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);margin-top:6px;min-height:46px;resize:vertical}
+.dm .fl ::placeholder{color:var(--mute)}
+.dm .lnk{font-size:14px;font-weight:600;text-decoration:underline 2px var(--hot);text-underline-offset:5px;min-height:44px;min-width:44px;text-align:right}
+.dm .wrap{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.dm .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dm .hid{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dm .nv{display:grid;place-items:center;height:52px;border-radius:26px;color:var(--mute)}
+.dm h1{margin:0;font-size:30px;line-height:1.1;font-weight:700}.dm h2{margin:0;font-size:20px;line-height:1.25;font-weight:600}.dm p{margin:0}
+.dm .m{font-size:13px;color:var(--mute)}
+.dm .mini{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.dm .hh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.dm .hh h2{flex:1}
+.dm .rw{width:100%;display:flex;align-items:center;gap:12px;text-align:left;min-height:60px;padding:8px 0}
+.dm .add{border:2px dashed #9fb3b7;flex:none}
+.dm .ow{overflow-wrap:anywhere}
+.dm .err{margin-top:8px;font-size:13px;color:#b42318}
+.dm .empty{font-size:14px;color:var(--mute)}
+.dm input[type=search]{font-size:16px!important}
+.dm .page{max-width:480px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.dm .page.bare{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+.dm .page>*{min-width:0}
+.dm .full{max-width:480px;height:100dvh;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.dm .sync{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;width:100%}
+.dm .btn:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:no-preference){.dm .none{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
+.bk{position:relative;background:#fff;border-radius:26px}
+.bk>button:first-child{width:100%;height:100%;padding:10px 10px 14px;display:flex;flex-direction:column;gap:10px;text-align:left;border-radius:26px}
+.cv{position:relative;width:100%;height:164px;border-radius:18px;display:grid;align-items:center;justify-items:start;padding-left:14px;overflow:hidden}
+.dm .bk .st{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center}
+.lk{position:absolute;right:11px;bottom:40px;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--mute)}
+.bk .t{display:block;font-size:15px;line-height:1.3}
+.dm .chip.sm{padding:3px 10px;font-size:12px;flex:none}.dm .chip.mt{margin-top:8px}
+.bia{position:relative;display:flex;flex-direction:column;gap:4%;overflow:hidden;text-align:left;line-height:1.25;box-shadow:0 8px 18px rgba(10,40,50,.2);flex:none}
+.bia i{position:absolute;left:0;top:0;bottom:0}.bia b{font-weight:700;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.bia small{opacity:.8;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.bia em{margin-top:auto;display:block;line-height:0}
+.th{width:56px;height:66px;border-radius:14px;display:grid;place-items:center;flex:none}
+.bar{display:block;height:8px;border-radius:4px;background:var(--soft);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:var(--teal)}
+.hd{display:flex;align-items:flex-start;gap:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1.05fr 1.35fr;background:#fff;border-radius:99px;padding:5px;gap:4px}
+.dm .tabs button{min-height:46px;border-radius:99px;font-weight:600;font-size:14px;color:var(--mute);white-space:nowrap}
+.find{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:#fff;border-radius:99px;padding:0 18px;min-height:52px}
+.find:focus-within{outline:2px solid var(--hot);outline-offset:2px}
+.find input{flex:1;min-width:0;border:0;background:none;font:inherit;outline:none!important;min-height:48px;color:inherit}
+.dm .cont{display:flex;gap:14px;align-items:center;background:var(--teal);color:#fff;border-radius:28px;padding:16px;text-align:left}
+.cont .s,.tl .s{display:block;font-size:13px;color:var(--sky)}
+.go{min-height:40px;padding:0 14px;border-radius:99px;background:#fff;color:var(--teal);font-weight:600;font-size:14px;display:inline-flex;align-items:center;flex:none}
+.fr{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:4px 16px}
+.dm .fm{min-height:44px;padding:0 9px;font-size:14px;color:var(--mute);flex:none}.dm .fm[aria-pressed=true]{color:var(--ink);font-weight:600;text-decoration:underline 3px var(--hot);text-underline-offset:7px}
+.hero{position:relative;height:250px;border-radius:32px;display:grid;place-items:center;overflow:hidden}
+.tl{background:var(--teal);color:#fff;border-radius:28px;padding:18px}
+.dm .pm{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}.dm .pm.big{width:72px;height:72px;background:#c92f84}
+.lime{margin-top:12px!important;padding:10px 12px;border-radius:16px;background:var(--lime);color:var(--ink);font-size:14px}
+.ci{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.soft{background:var(--soft);border-radius:18px;padding:10px 14px}.pre{white-space:pre-wrap;font-size:15px}
+.ln{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 0}.ln+.ln{border-top:1px solid var(--line)}
+.ov{position:fixed;inset:0;background:rgba(8,25,30,.45);display:flex;flex-direction:column;justify-content:flex-end;z-index:65}
+.sheet{background:#fff;border-radius:28px 28px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:90dvh;overflow-y:auto;width:min(480px,100%);align-self:center}
+.dm .opt{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:var(--soft);text-align:left;margin-top:8px}
+.dm input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.up{animation:up .22s ease-out}}
+@media (max-width:359px){.dm .tabs button{font-size:12.5px}}
+.dm h2{font-size:22px;line-height:1.2;font-weight:500}.dm .page{gap:22px}.dm .page.bare{gap:18px}.cont .bia{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.dm .tabs{grid-template-columns:repeat(3,1fr)}
+.dm .tabs button[aria-pressed=true]{background:var(--pink);color:var(--ink)}
+.dm .pick{background:#fff;font-size:14px}.dm .pick[aria-pressed=true]{background:var(--teal);color:#fff}
+.sheet .pick,.card .pick{background:var(--soft)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dm .g3>button{background:#fff;border-radius:22px;padding:8px 8px 12px;display:flex;flex-direction:column;gap:8px;text-align:left;position:relative}
+.dm .sheet .g3>button{background:var(--soft)}
+.dm .g3>button[aria-pressed=true]{outline:3px solid var(--teal)}
+.g3 .n{font-size:14px;font-weight:600;line-height:1.3;padding:0 4px;overflow-wrap:anywhere;text-align:center;width:100%}
+.g3 .bd{position:absolute;top:13px;right:13px;min-width:28px;height:28px;border-radius:14px;background:#fff;color:var(--teal);display:grid;place-items:center;font-size:14px;font-weight:700}
+.tc{display:grid;place-items:center;position:relative;aspect-ratio:10/17;background:#fff;width:100%;border-radius:16px;overflow:hidden;flex:none}
+.tc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tc.s{width:48px;border-radius:10px}
+.tc.l{width:150px;border-radius:20px;box-shadow:0 8px 18px rgba(10,40,50,.2)}
+.dm .rd{display:block;width:100%;text-align:left;background:#fff;border-radius:28px;padding:18px}
+.rd .q{display:block;font-weight:600;font-size:17px;line-height:1.35;margin:4px 0 12px;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;gap:10px}.row>.x{flex:1;min-width:0}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.dm .c-pos{background:var(--lime)}.dm .c-neg{background:var(--pink)}.dm .c-mid{background:var(--sky)}.dm .c-wait{background:var(--lav)}
+.dm .tg{display:grid;gap:8px;margin-top:8px}.dm .tg.t2{grid-template-columns:1fr 1fr}.dm .tg.t3{grid-template-columns:repeat(3,1fr)}
+.dm .tg button{min-height:46px;border-radius:99px;background:var(--soft);font-size:14px;font-weight:600;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
+.dm .tg button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 2px var(--teal)}
+.lb{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.nt{border-radius:18px;padding:12px 14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.stack{display:flex;flex-direction:column;gap:12px}
+.dm .fl select{display:block;width:100%;border:0;background:var(--soft);border-radius:16px;padding:0 14px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);margin-top:6px;height:48px}
+.dm .fl:first-child{margin-top:0}
+.dm .fl textarea{min-height:84px;resize:none;overflow:hidden}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.dm .ghost{background:var(--soft)}.dm .white{background:#fff}.dm .red{color:#b42318}
+.dm .btn.teal{background:var(--teal)}
+.heroq{font-size:20px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.dm .lkw{color:#fff;font-weight:600;font-size:15px;text-decoration:underline 2px var(--pink);text-underline-offset:5px;min-height:44px;overflow-wrap:anywhere;text-align:left}
+.st3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.st3 b{display:block;font-size:22px;line-height:1.2}
+.dm .tabs button{font-size:15px}
+.dm .tg button.c-pos{background:var(--lime)}.dm .tg button.c-neg{background:var(--pink)}.dm .tg button.c-mid{background:var(--sky)}
+.dm .tg.t3 button{white-space:nowrap;gap:4px;padding:0 2px}.dm .tg.t3 svg{width:16px}
+@media (max-width:374px){.dm .tg.t3 svg{display:none}.g3{gap:8px}.g3 .n{font-size:12px;padding:0}}
+.g3 .bd.on{background:var(--pink);color:var(--ink)}
+.ln .m{display:block}
+</style>
+</head>
+<body>
+<div id="app" class="dm"></div><div id="sheet" class="dm"></div>
+<script>
+/* Sổ Tarot: 78 lá, khách, trải bài và feedback */
+const P={back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',edit:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',cloud:'<path d="M7 18a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.5 1A3.5 3.5 0 0 1 17 18z"/>',ok:'<path d="M5 12l5 5 9-10"/>',half:'<path d="M5 12h14"/>',go:'<path d="M9 5l7 7-7 7"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 20q1-6 8-6t8 6"/>',deck:'<rect x="4" y="6" width="9" height="14" rx="2"/><path d="M9 3h8a3 3 0 0 1 3 3v11"/>',msg:'<path d="M4 5h16v11h-9l-5 4v-4H4z"/>',
+major:'<path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/>',cups:'<path d="M6 3h12v6a6 6 0 0 1-12 0zM12 15v5M8 21h8"/>',wands:'<path d="M7 22L15 8M15 8q-2-4 2-6 3 4-2 6M12 13q4-2 6 1-4 2-6-1M10 16q-3-3-6-1 2 3 6 1"/>',swords:'<path d="M12 2l2 3v11h-4V5zM7 16h10M12 16v6"/>',pentacles:'<circle cx="12" cy="12" r="10"/><path d="M12 4l4.7 14.4L4.4 9.5h15.2L7.3 18.4z"/>'};
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const bare=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const SUIT={major:'Major Arcana',cups:'Cups',wands:'Wands',swords:'Swords',pentacles:'Pentacles'};
+const ROM=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+const RANK=['Ace','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Page','Knight','Queen','King'];
+const CARDS=['The Fool','The Magician','The High Priestess','The Empress','The Emperor','The Hierophant','The Lovers','The Chariot','Strength','The Hermit','Wheel of Fortune','Justice','The Hanged Man','Death','Temperance','The Devil','The Tower','The Star','The Moon','The Sun','Judgement','The World'].map((name,i)=>({id:'major-'+i,name,suit:'major',no:ROM[i]}));
+for(const s of['cups','wands','swords','pentacles'])RANK.forEach((r,i)=>CARDS.push({id:s+'-'+(i+1),name:`${r} of ${s[0].toUpperCase()+s.slice(1)}`,suit:s,no:i?(i<10?ROM[i+1]:r):'Ace'}));
+const card=id=>CARDS.find(c=>c.id===id);
+const SPREAD={'1 lá':['Trả lời'],'3 lá':['Quá khứ','Hiện tại','Tương lai'],'5 lá tình cảm':['Bạn','Người kia','Thử thách','Lời khuyên','Kết quả'],'Celtic Cross':['Hiện tại','Thử thách','Gốc rễ','Quá khứ','Mục tiêu','Tương lai gần','Bản thân','Xung quanh','Hy vọng và nỗi sợ','Kết quả'],'Tự do':[]};
+const MOOD={pos:['Tích cực','sun','c-pos'],neg:['Tiêu cực','cloud','c-neg']};
+const HIT={yes:['Đúng','ok','c-pos'],mid:['Một phần','half','c-mid'],no:['Chưa đúng','x','c-neg']};
+const AV=['var(--pink)','var(--lav)','var(--sky)','var(--lime)'];
+const k=(c,pos,mood,note,fb='',hit='')=>({card:c,pos,mood,note,fb,hit});
+let S={tab:'cards',suit:'all',st:'all',q:{cards:'',clients:'',reads:''},stack:[{v:'login'}],form:null,dirty:false,notes:{},clients:[],reads:[]};
+let SH=null,PK=null;
+const $=s=>document.querySelector(s),top_=()=>S.stack[S.stack.length-1];
+const day=d=>d?d.split('-').reverse().join('/'):'';
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const say=t=>window.GN?.toast(t);
+/* Trải bài có thể còn lại khi khách đã bị xóa ở máy khác */
+const client=id=>S.clients.find(c=>c.id===id)||{id,name:'Khách đã xóa',note:'',gone:true},read=id=>S.reads.find(r=>r.id===id);
+const byDate=a=>[...a].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);
+const pic=id=>`/tarot/cards/${id}.webp`;
+const face=(id,z='')=>{return`<span class="tc pic ${z}"><img src="${pic(id)}" alt="" width="200" height="340"${z?'':' loading="lazy"'} decoding="async"></span>`};
+const tag=(m,x)=>x&&m[x]?`<span class="chip ${m[x][2]}">${ic(m[x][1],16)}${m[x][0]}</span>`:'';
+const fbTag=r=>r.fb?tag(HIT,r.fb.hit)||'<span class="chip c-mid">Có feedback</span>':`<span class="chip c-wait">${ic('msg',16)}Chờ feedback</span>`;
+const hasNote=id=>{const n=S.notes[id];return !!n&&Object.values(n).some(Boolean)};
+const av=c=>`<span class="av" style="background:${AV[c.id%4]}">${esc(c.name.trim()[0]||'?')}</span>`;
+const btn=(a,l,cls='teal',i='')=>`<button class="btn ${cls}" data-a="${a}">${i?ic(i):''}${l}</button>`;
+const head=(t,sub,right='')=>`<header class="hd" style="align-items:center"><button class="circ" data-a="back" aria-label="Quay lại">${ic('back')}</button><div style="flex:1;min-width:0"><span class="m">${sub}</span><h2 class="ow">${esc(t)}</h2></div>${right}</header>`;
+const dots=a=>`<button class="circ" data-a="${a}" aria-label="Sửa hoặc xóa">${ic('dots')}</button>`;
+const nt=(l,t,c='soft')=>t?`<div class="nt ${c}"${c==='soft'?' style="background:var(--soft)"':''}><span class="lb"${c==='soft'?'':' style="color:var(--ink)"'}>${l}</span>${esc(t)}</div>`:'';
+const readRow=(r,who=true)=>`<button class="rd" data-a="open:reading:${r.id}"><span class="m">${who?esc(client(r.client).name)+' · ':''}${day(r.date)} · ${esc(r.spread)}</span><span class="q">${esc(r.q)}</span><span class="row"><span class="thumbs">${r.cards.slice(0,3).map(c=>face(c.card,'s')).join('')}${r.cards.length>3?`<span class="chip" style="align-self:center">+${r.cards.length-3}</span>`:''}</span>${fbTag(r)}</span></button>`;
+const empty=t=>`<p class="empty" style="text-align:center;padding:24px 0">${t}</p>`;
+
+/* ===== Bản lưu trong máy: mỗi ghi chú lá, khách, trải bài là một dòng ===== */
+const EMPTY=()=>({uid:'',since:'',dirty:{},ver:{}});
+/* Postgres đổi thứ tự khóa trong jsonb nên so sánh theo khóa đã sắp xếp */
+const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(y=>[y,x[y]])):x);
+let lastId=0;const newId=()=>lastId=Math.max(Date.now(),lastId+1);
+const store={
+  get(k,d){try{return JSON.parse(localStorage.getItem('tarot-'+k))??d}catch{return d}},
+  set(k,v){try{localStorage.setItem('tarot-'+k,JSON.stringify(v));return true}catch{setTimeout(()=>say('Không lưu được, bộ nhớ trình duyệt đã đầy'));return false}},
+  load(){return new Map(Object.entries(this.get('data',{})))},
+  /* Trang chủ đọc tarot-count */
+  save(m){if(!this.set('data',Object.fromEntries(m)))return false;const r=[...m].filter(([k])=>k.startsWith('read:'));this.set('count',{n:r.length,wait:r.filter(([,x])=>!x.fb).length});return true}
+};
+let seen=new Map();
+const rows=()=>new Map([...Object.entries(S.notes).filter(([id])=>hasNote(id)).map(([id,x])=>['note:'+id,x]),...S.clients.map(x=>['client:'+x.id,x]),...S.reads.map(x=>['read:'+x.id,x])]);
+function show(m){
+  S.notes={};S.clients=[];S.reads=[];
+  m.forEach((x,k)=>{const[kind,id]=k.split(':');if(kind==='note')S.notes[id]=x;else(kind==='client'?S.clients:S.reads).push(x)});
+  seen=new Map([...m].map(([k,x])=>[k,stable(x)]));
+  S.stack=S.stack.filter(s=>s.v==='client'?S.clients.some(c=>c.id===s.id):s.v==='reading'?read(s.id):true)}
+/* Gọi trước mỗi lần vẽ: chỉ ghi những dòng vừa đổi, chồng lên bản trong máy để không đè thẻ khác */
+function commit(){
+  if(top_().v==='login')return;
+  const now=rows(),ch=[...now].filter(([k,x])=>seen.get(k)!==stable(x)).map(([k])=>k).concat([...seen.keys()].filter(k=>!now.has(k)));
+  if(!ch.length)return;
+  const m=store.load(),sync=cloud.sync();
+  ch.forEach(k=>{if(now.has(k))m.set(k,now.get(k));else m.delete(k);sync.dirty[k]=(sync.dirty[k]||0)+1});
+  if(!store.save(m)||!store.set('sync',sync))return;
+  show(copy(m));cloud.later(800)}
+
+/* ===== Đăng nhập và lưu online: Supabase bảng tarot_items, chỉ chủ tài khoản đọc và ghi ===== */
+const SB_URL='https://viomxkocjtzcddwiwkkf.supabase.co',SB_KEY='sb_publishable_fjTVaoxdLsBXpM6NpdQrxQ_7-jqhLTg';
+const must=({data,error})=>{if(error)throw error;return data};
+const cloud={
+  sb:null,uid:'',email:'',last:0,status:'idle',gateOf:'load',err:'',wait:false,
+  /* uid: tài khoản đã đồng bộ trên máy này · since: mốc đã kéo về · dirty: dòng chưa đẩy lên · ver: phiên bản đã biết */
+  sync(){return{...EMPTY(),...store.get('sync',{})}},
+  pending(){return Object.keys(this.sync().dirty).length>0},
+  text(){return this.status==='run'?'Đang lưu online…':this.status==='err'?'Chưa lưu online được, sẽ tự thử lại':this.pending()?'Đang chờ lưu online':'Đã lưu online'},
+  set(s){this.status=s;const e=$('#sync');if(e)e.textContent=this.text()},
+  /* Đang nhập dở thì chưa thay dữ liệu trên màn hình */
+  busy(){return !!SH||!!S.form||(top_().v!=='login'&&document.activeElement?.tagName==='INPUT')},
+  later(ms=0){clearTimeout(this.t);this.t=setTimeout(()=>this.run(),ms)},
+  async run(){
+    if(!this.sb||!this.uid)return false;
+    if(this.busy()){this.later(5000);return false}
+    if(this.going){this.again=true;return this.going}
+    this.set('run');
+    this.going=this.exchange().then(ok=>{this.last=Date.now();this.set('idle');if(!ok)this.later(5000);return ok},e=>{console.warn('sync',e);this.set('err');this.later(30000);return false});
+    const ok=await this.going;this.going=null;
+    if(this.again){this.again=false;this.later(300)}
+    return ok},
+  async exchange(){
+    const uid=this.uid,s=this.sync(),first=s.uid!==uid,all=await this.pull(first?'':s.since);
+    if(uid!==this.uid||this.busy())return false;
+    commit();this.apply(all,first);await this.push();return true},
+  async pull(since){
+    const out=[];
+    for(;;){
+      let q=this.sb.from('tarot_items').select('kind,id,data,deleted,updated_at').order('updated_at').order('kind').order('id').range(out.length,out.length+999);
+      /* Lùi 1 phút phòng dòng ghi trễ; dòng đã biết sẽ được bỏ qua */
+      if(since)q=q.gte('updated_at',new Date(Date.parse(since)-6e4).toISOString());
+      const r=must(await q);out.push(...r);if(r.length<1000)return out}},
+  /* Ghi dữ liệu kéo về vào máy. first: lần đầu trên máy, lấy trọn bản online */
+  apply(all,first){
+    const sync=first?{...EMPTY(),uid:this.uid}:this.sync(),m=first?new Map():store.load(),was=stable(Object.fromEntries(m));
+    const mark=k=>sync.dirty[k]=(sync.dirty[k]||0)+1;
+    all.forEach(r=>{
+      const k=r.kind+':'+r.id,mine=m.get(k),known=sync.ver[k]===r.updated_at;
+      sync.ver[k]=r.updated_at;if(r.updated_at>sync.since)sync.since=r.updated_at;
+      if(known)return;
+      if(!sync.dirty[k]){if(r.deleted)m.delete(k);else m.set(k,r.data);return}
+      /* Hai máy cùng sửa: bên xóa thua bên sửa; khác nhau thì giữ cả hai */
+      if(r.deleted)return;
+      if(!mine){m.set(k,r.data);delete sync.dirty[k];return}
+      if(stable(mine)===stable(r.data))return;
+      if(r.kind==='read'){const id=newId();m.set('read:'+id,{...r.data,id,q:r.data.q+' (bản từ máy khác)'});mark('read:'+id)}
+      else{const o={...mine};for(const f in r.data){const a=o[f],b=r.data[f];if(typeof b!=='string'||!b||f==='name'||String(a||'').includes(b))continue;o[f]=!a||b.includes(a)?b:f==='kw'?a+', '+b:a+'\n\n(Bản từ máy khác) '+b}m.set(k,o);mark(k)}
+    });
+    if(!store.save(m)||!store.set('sync',sync))throw new Error('quota');
+    if(first||stable(Object.fromEntries(m))!==was){show(m);if(top_().v!=='login')redraw()}},
+  async push(){
+    const sent=this.sync().dirty,m=store.load(),keys=Object.keys(sent),uid=this.uid;
+    for(let i=0;i<keys.length;i+=200){
+      const part=keys.slice(i,i+200).map(k=>{const[kind,id]=k.split(':'),x=m.get(k);return{user_id:uid,kind,id,data:x||null,deleted:!x}});
+      const back=must(await this.sb.from('tarot_items').upsert(part,{onConflict:'user_id,kind,id'}).select('kind,id,updated_at')),sync=this.sync();
+      if(sync.uid!==uid)return;
+      back.forEach(r=>{const k=r.kind+':'+r.id;sync.ver[k]=r.updated_at;if(sync.dirty[k]===sent[k])delete sync.dirty[k]});
+      store.set('sync',sync)}},
+  gate(g){this.gateOf=g;this.err='';this.wait=false;S.form=null;S.dirty=false;if(SH)sheet('');S.stack=[{v:'login'}];draw(0)},
+  start(){show(store.load());S.stack=[{v:'home'}];draw(0);hash()},
+  /* Vào sổ sau khi có phiên đăng nhập; lần đầu trên máy thì đợi tải xong mới hiện */
+  enter(session){
+    this.uid=session.user.id;this.email=session.user.email||'';
+    if(this.sync().uid===this.uid){if(top_().v==='login')this.start();this.later();return}
+    return this.entering=this.entering||(async()=>{
+      this.gate('load');const ok=await this.run();this.entering=null;
+      if(ok||this.sync().uid===this.uid)this.start();else{clearTimeout(this.t);this.gate('retry')}})()},
+  async login(email,password){
+    const state=(wait,e='')=>{this.wait=wait;this.err=e;loginState()};
+    if(!this.sb)return state(false,'Chưa kết nối được máy chủ. Bạn kiểm tra mạng rồi tải lại trang.');
+    state(true);
+    try{
+      const{data,error}=await this.sb.auth.signInWithPassword({email,password});
+      if(error)return state(false,error.status===400?'Email hoặc mật khẩu chưa đúng.':'Chưa đăng nhập được. Bạn kiểm tra mạng rồi thử lại.');
+      const owner=await this.sb.rpc('stdl_is_owner');
+      if(owner.error||!owner.data){await this.sb.auth.signOut({scope:'local'});return state(false,owner.error?'Chưa đăng nhập được. Bạn thử lại nhé.':'Tài khoản này không có quyền mở sổ.')}
+      await this.enter(data.session)
+    }catch(e){console.warn('login',e);state(false,'Chưa đăng nhập được. Bạn kiểm tra mạng rồi thử lại.')}},
+  async logout(){
+    sheet('');say('Đang lưu nốt rồi đăng xuất…');
+    /* Chỉ đăng xuất khi mọi thay đổi đã lên online, vì bản trong máy sẽ được xóa */
+    for(let i=0;i<3&&this.pending();i++)await this.run();
+    if(this.pending())return say('Còn thay đổi chưa lưu online nên chưa đăng xuất. Bạn thử lại khi có mạng.');
+    clearTimeout(this.t);this.uid='';this.email='';
+    await this.sb.auth.signOut({scope:'local'});
+    ['data','sync','count'].forEach(k=>localStorage.removeItem('tarot-'+k));show(new Map());this.gate('login')},
+  async connect(){
+    try{
+      if(!window.supabase)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('cdn'))};document.head.append(s)});
+      if(!this.sb){
+        this.sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'stdl-auth'}});
+        /* Không gọi Supabase ngay trong hàm này, thư viện sẽ bị khóa chờ nhau */
+        this.sb.auth.onAuthStateChange((ev,s)=>{
+          if(ev==='SIGNED_OUT'){this.uid='';clearTimeout(this.t);setTimeout(()=>{if(!this.uid&&!(top_().v==='login'&&this.gateOf==='login'))this.gate('login')})}
+          else if(ev==='TOKEN_REFRESHED'&&s&&!this.uid)setTimeout(()=>this.enter(s))})}
+      const{data}=await this.sb.auth.getSession();
+      if(data.session)return await this.enter(data.session);
+      if(!localStorage.getItem('stdl-auth')){if(top_().v!=='login'||this.gateOf!=='login')this.gate('login');return}
+      throw new Error('offline')
+    }catch(e){
+      console.warn('connect',e);this.set('err');
+      if(top_().v!=='login')setTimeout(()=>this.connect(),30000);else if(this.gateOf==='load')this.gate('retry')}}
+};
+function loginState(){const b=$('#lgbtn'),e=$('#lgerr');if(!b)return;b.disabled=cloud.wait;b.textContent=cloud.wait?'Đang đăng nhập…':'Đăng nhập';e.hidden=!cloud.err;e.textContent=cloud.err}
+const hash=()=>{if(location.hash==='#them'&&top_().v!=='login'){history.replaceState(null,'',location.pathname);if(!S.form){sheet('');newRead()}}};
+
+function list(){
+  const q=bare(S.q[S.tab].trim());
+  if(S.tab==='cards'){const a=CARDS.filter(c=>(S.suit==='all'||(S.suit==='none'?!hasNote(c.id):c.suit===S.suit))&&(!q||bare(c.name+' '+SUIT[c.suit]+' '+(S.notes[c.id]?.kw||'')).includes(q)));
+    return a.length?`<div class="g3">${a.map(c=>`<button data-a="open:card:${c.id}">${face(c.id)}<span class="n">${c.name}</span>${hasNote(c.id)?`<span class="bd" role="img" aria-label="Đã có ghi chú">${ic('edit',16)}</span>`:''}</button>`).join('')}</div>`:empty('Không có lá nào khớp.')}
+  if(S.tab==='clients'){const a=S.clients.filter(c=>!q||bare(c.name+' '+c.note).includes(q));
+    return a.length?`<div class="card" style="padding:8px 18px">${a.map(c=>{const r=byDate(S.reads.filter(r=>r.client===c.id)),w=r.filter(x=>!x.fb).length;return`<button class="ln" style="width:100%;text-align:left" data-a="open:client:${c.id}">${av(c)}<span style="flex:1;min-width:0"><b class="ow" style="font-weight:600;display:block">${esc(c.name)}</b><span class="m">${r.length?`${r.length} lần · gần nhất ${day(r[0].date)}`:'Chưa xem lần nào'}</span></span>${w?`<span class="chip sm c-wait">${w} chờ</span>`:''}${ic('go')}</button>`}).join('')}</div>`:empty(q?'Không có khách nào khớp.':'Chưa có khách. Bấm dấu + để thêm.')}
+  const a=byDate(S.reads).filter(r=>(S.st==='all'||(S.st==='wait')===!r.fb)&&(!q||bare([client(r.client)?.name,r.q,...r.cards.map(c=>card(c.card).name)].join(' ')).includes(q)));
+  return a.length?`<div class="stack">${a.map(r=>readRow(r)).join('')}</div>`:empty(S.reads.length?'Không có trải bài nào khớp.':'Chưa có trải bài nào. Bấm dấu + để thêm.')}
+
+const pills=(a,cur,key)=>`<div class="fr scr">${a.map(([v,l])=>`<button class="chip pick" data-a="${key}:${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
+const syncBtn=()=>`<button class="sync m" data-a="account">${ic('cloud',18)}<span id="sync">${cloud.text()}</span></button>`;
+const V={
+login(){return`<header class="hd" style="align-items:center"><a class="circ" href="/" aria-label="Trang chủ">${ic('back')}</a><div style="flex:1"><span class="m">Sổ riêng tư</span><h1>Tarot</h1></div></header>${cloud.gateOf==='load'?'<p class="card empty" role="status">Đang mở sổ của bạn…</p>':cloud.gateOf==='retry'?`<section class="card"><p role="alert" style="margin-bottom:14px">Chưa kết nối được để tải sổ. Bạn kiểm tra mạng rồi thử lại.</p>${btn('retry','Thử lại')}</section>`:`<form class="card"><h2>Đăng nhập</h2><p class="m" style="margin:4px 0 14px">Dùng email và mật khẩu của sổ tay du lịch.</p><label class="fl">Email<input name="email" type="email" autocomplete="username" required></label><label class="fl">Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label><p class="err" id="lgerr" role="alert" hidden></p><button class="btn teal" type="submit" id="lgbtn" style="margin-top:14px">Đăng nhập</button></form>`}`},
+home(){const w=S.reads.filter(r=>!r.fb).length;
+  return`<header class="hd" style="align-items:center"><a class="circ" href="/" aria-label="Trang chủ">${ic('back')}</a><div style="flex:1"><span class="m">${S.reads.length} lần xem · ${w} chờ feedback</span><h1>Tarot</h1></div><button class="circ teal" data-a="add" aria-label="Thêm mới">${ic('plus')}</button></header>
+  <div class="tabs">${[['cards','Lá bài'],['clients','Khách'],['reads','Trải bài']].map(([v,l])=>`<button data-a="tab:${v}" aria-pressed="${S.tab===v}">${l}</button>`).join('')}</div>
+  <label class="find">${ic('find')}<span class="hid">Tìm</span><input id="find" type="search" placeholder="${{cards:'Tên lá, từ khóa…',clients:'Tên khách, ghi chú…',reads:'Tên khách, câu hỏi, lá bài…'}[S.tab]}" value="${esc(S.q[S.tab])}"></label>
+  ${S.tab==='cards'?pills([['all','All'],...Object.entries(SUIT),['none','No notes']],S.suit,'suit'):S.tab==='reads'?pills([['all','Tất cả'],['wait','Chờ feedback'],['done','Đã có feedback']],S.st,'st'):''}<div id="list">${list()}</div>${syncBtn()}`},
+card({id}){const c=card(id),n=S.notes[id]||{},u=byDate(S.reads.filter(r=>r.cards.some(x=>x.card===id))),all=u.flatMap(r=>r.cards.filter(x=>x.card===id)),cnt=(f,v)=>all.filter(x=>x[f]===v).length;
+  return head(c.name,SUIT[c.suit],`<button class="circ" data-a="editCard" aria-label="Sửa ghi chú">${ic('edit')}</button>`)+
+  `<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:14px">${face(id,'l')}</div>
+  <section class="card stack"><h2>Ghi chú của tôi</h2>${hasNote(id)?nt('Nội dung của lá',n.content)+nt('Cách tôi nhìn nhận',n.view)+nt('Khi tích cực',n.pos,'c-pos')+nt('Khi tiêu cực',n.neg,'c-neg')+(n.kw?`<div class="wrap">${n.kw.split(',').filter(x=>x.trim()).map(x=>`<span class="chip">${esc(x.trim())}</span>`).join('')}</div>`:''):`<p class="empty">Chưa ghi gì cho lá này.</p>${btn('editCard','Ghi chú lá này','ghost','edit')}`}</section>
+  <section class="stack"><h2>Đã rút cho khách</h2>${all.length?`<div class="card st3"><span><b>${all.length}</b><span class="m">lần rút</span></span><span><b>${cnt('mood','pos')}</b><span class="m">tích cực</span></span><span><b>${cnt('mood','neg')}</b><span class="m">tiêu cực</span></span></div>${u.map(r=>r.cards.filter(x=>x.card===id).map(x=>`<button class="rd" data-a="open:reading:${r.id}"><span class="m">${esc(client(r.client).name)} · ${day(r.date)}${x.pos?' · '+esc(x.pos):''}</span><span class="q">${esc(r.q)}</span><span class="wrap" style="margin:0 0 10px">${tag(MOOD,x.mood)}${x.hit?`<span class="chip ${HIT[x.hit][2]}">Khách: ${HIT[x.hit][0].toLowerCase()}</span>`:''}</span><span class="stack">${nt('Tôi nhận xét',x.note).replace(/div/g,'span')}${nt('Khách feedback',x.fb).replace(/div/g,'span')}</span></button>`).join('')).join('')}`:'<p class="empty">Chưa xuất hiện trong trải bài nào.</p>'}</section>`},
+client({id}){const c=client(id),r=byDate(S.reads.filter(r=>r.client===id));
+  return head(c.name,'Khách',dots('menu:client'))+`<div class="card row" style="gap:14px">${av(c)}<div class="x"><p class="ow" style="white-space:pre-wrap;font-size:15px">${esc(c.note)||'<span class="empty">Chưa có ghi chú.</span>'}</p><span class="m">${r.length} lần xem · ${r.filter(x=>x.fb).length} có feedback</span></div></div>${btn('newRead:'+id,'Trải bài cho khách này','teal','plus')}<section class="stack"><h2>Những lần đã hỏi</h2>${r.map(x=>readRow(x,false)).join('')||'<p class="empty">Chưa có trải bài nào.</p>'}</section>`},
+reading({id}){const r=read(id),c=client(r.client);
+  return head('Trải bài',day(r.date)+' · '+esc(r.spread),dots('menu:reading'))+`<div class="tl"><button class="lkw" data-a="open:client:${c.id}">${esc(c.name)}</button><p class="heroq">${esc(r.q)}</p></div>
+  <section class="stack"><h2>Từng lá</h2>${r.cards.map((x,i)=>`<article class="card stack"><button class="row" style="text-align:left;width:100%" data-a="open:card:${x.card}">${face(x.card,'s')}<span class="x"><span class="m">${i+1}. ${esc(x.pos)||'Không đặt vị trí'}</span><b style="display:block;font-weight:600">${card(x.card).name}</b></span>${tag(MOOD,x.mood)}</button>${nt('Tôi nhận xét',x.note)||'<p class="empty">Chưa có nhận xét cho lá này.</p>'}${x.fb||x.hit?`<div class="nt" style="border:1.5px solid var(--line)"><span class="row" style="flex-wrap:wrap"><span class="lb x" style="margin:0">Khách feedback</span>${tag(HIT,x.hit)}</span>${x.fb?`<span style="display:block;margin-top:6px">${esc(x.fb)}</span>`:''}</div>`:''}</article>`).join('')}</section>
+  <section class="card stack"><h2>Câu trả lời tổng quan</h2>${r.answer?`<p class="pre ow">${esc(r.answer)}</p>`:'<p class="empty">Chưa ghi.</p>'}</section>
+  <section class="card stack"><div class="row"><h2 class="x">Feedback tổng quan</h2>${r.fb?tag(HIT,r.fb.hit):''}</div>${r.fb?`${r.fb.text?`<p class="pre ow">${esc(r.fb.text)}</p>`:''}<span class="m">Ghi ngày ${day(r.fb.date)}</span>${btn('editFb','Sửa feedback','ghost','edit')}`:`<p class="empty">Khi khách nhắn lại, ghi ở đây cho từng lá và cả lần xem.</p>${btn('editFb','Ghi feedback','teal','msg')}`}</section>`},
+cardEdit({id}){const f=S.form;return head(card(id).name,'Ghi chú lá bài')+`<div class="card">${area('content','Nội dung của lá',f.content,'Hình ảnh, biểu tượng, nghĩa gốc…')}${area('view','Cách tôi nhìn nhận',f.view,'Cảm nhận riêng của bạn về lá này…')}${area('pos','Khi tích cực',f.pos,'Lá này nói gì khi bạn cảm thấy tích cực…')}${area('neg','Khi tiêu cực',f.neg,'Lá này nói gì khi bạn cảm thấy tiêu cực…')}${inp('kw','Từ khóa, cách nhau bằng dấu phẩy',f.kw,'khởi đầu, tự do')}</div>${save('saveCard')}`},
+clientEdit(){const f=S.form;return head(f.id?'Sửa khách':'Khách mới','Khách')+`<div class="card">${inp('name','Tên khách',f.name,'Tên hoặc biệt danh')}${area('note','Ghi chú',f.note,'Chủ đề hay hỏi, điều cần nhớ…')}</div>${save('saveClient')}`},
+readingEdit(){const f=S.form,need=(SPREAD[f.spread]||[]).length;
+  return head(f.id?'Sửa trải bài':'Trải bài mới','Trải bài')+`<div class="card"><label class="fl" for="f-client">Khách<select id="f-client" data-f="client"><option value="">Chọn khách</option>${S.clients.map(c=>`<option value="${c.id}"${+f.client===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}<option value="new"${f.client==='new'?' selected':''}>+ Khách mới</option></select></label>${f.client==='new'?inp('newName','Tên khách mới',f.newName,'Tên hoặc biệt danh'):''}<label class="fl" for="f-date">Ngày xem<input id="f-date" type="date" data-f="date" value="${f.date}"></label>${area('q','Câu hỏi của khách',f.q,'Khách hỏi gì…')}</div>
+  <section class="stack"><h2>Kiểu trải</h2>${pills(Object.keys(SPREAD).map(x=>[x,x]),f.spread,'spread')}</section>
+  <section class="stack"><div class="row"><h2 class="x">Các lá đã rút</h2><span class="m">${need?`${f.cards.length}/${need} lá`:`${f.cards.length} lá`}</span></div>
+  ${f.cards.map((x,i)=>{const n=S.notes[x.card]||{},h=x.mood?n[x.mood]:n.view;return`<article class="card"><div class="row"><button data-a="swap:${i}" aria-label="Đổi lá ${card(x.card).name}">${face(x.card,'s')}</button><div class="x"><span class="m">Lá ${i+1}</span><b style="display:block;font-weight:600">${card(x.card).name}</b></div><button class="mini" data-a="rmCard:${i}" aria-label="Bỏ lá ${card(x.card).name}">${ic('x')}</button></div>
+  ${inp(`cards.${i}.pos`,'Vị trí',x.pos,'Ví dụ: Hiện tại')}<span class="fl">Cảm nhận lúc rút</span><div class="tg t2">${toggles(MOOD,x.mood,'mood:'+i)}</div>${h?`<div class="nt" style="background:var(--soft);margin-top:12px"><span class="lb">Ghi chú của tôi${x.mood?' khi '+MOOD[x.mood][0].toLowerCase():''}</span>${esc(h)}</div>`:''}${area(`cards.${i}.note`,'Nhận xét lá này',x.note,'Lá này nói gì trong câu hỏi của khách…')}</article>`}).join('')}
+  ${btn('pick',f.cards.length?'Thêm lá':'Chọn lá đã rút','white','plus')}</section>
+  <div class="card">${area('answer','Câu trả lời tổng quan',f.answer,'Kết luận bạn nói với khách…')}</div>${save('saveRead')}`},
+fbEdit({id}){const f=S.form,r=read(id);return head('Feedback của khách',esc(client(r.client).name)+' · '+day(r.date))+`<section class="stack"><h2>Theo từng lá</h2>${f.cards.map((x,i)=>`<article class="card"><div class="row">${face(x.card,'s')}<div class="x"><span class="m">${esc(x.pos)}</span><b style="display:block;font-weight:600">${card(x.card).name}</b></div>${tag(MOOD,x.mood)}</div>${x.note?`<div style="margin-top:12px">${nt('Tôi đã nhận xét',x.note)}</div>`:''}<div class="tg t3" style="margin-top:14px">${toggles(HIT,x.hit,'hit:'+i)}</div>${area(`cards.${i}.fb`,'Khách nói về lá này',x.fb,'Có thể để trống')}</article>`).join('')}</section>
+  <section class="card"><h2>Tổng quan</h2><div class="tg t3" style="margin-top:14px">${toggles(HIT,f.hit,'hit:all')}</div>${area('text','Khách nói về cả lần xem',f.text,'Khách feedback gì…')}<label class="fl" for="f-date">Ngày nhận feedback<input id="f-date" type="date" data-f="date" value="${f.date}"></label></section>${save('saveFb')}${r.fb?btn('delFb','Xóa feedback','white red','trash'):''}`}};
+const fid=n=>'f-'+n.replace(/\./g,'-');
+const inp=(n,l,v,p)=>`<label class="fl" for="${fid(n)}">${l}<input id="${fid(n)}" data-f="${n}" value="${esc(v)}" placeholder="${p}" autocomplete="off"></label>`;
+const area=(n,l,v,p)=>`<label class="fl" for="${fid(n)}">${l}<textarea id="${fid(n)}" data-f="${n}" placeholder="${p}">${esc(v)}</textarea></label>`;
+const save=a=>`<div><p class="err" id="err" role="alert" hidden style="margin:0 0 10px"></p>${btn(a,'Lưu')}</div>`;
+const toggles=(m,cur,a)=>Object.entries(m).map(([v,[l,i,c]])=>`<button class="${cur===v?c:''}" data-a="${a}:${v}" aria-pressed="${cur===v}">${ic(i,18)}${l}</button>`).join('');
+const grow=t=>{t.style.height='auto';t.style.height=Math.max(84,t.scrollHeight)+'px'};
+function draw(y){commit();const t=top_(),edit=/Edit$/.test(t.v);document.body.classList.toggle('nonav',edit||t.v==='login');$('#app').innerHTML=`<main class="page${edit?' bare':''}">${V[t.v](t)}</main>`;document.querySelectorAll('textarea').forEach(grow);if(y!=null)scrollTo(0,y)}
+const redraw=()=>draw(scrollY);
+const push=(v,o={})=>{top_().y=scrollY;S.stack.push({v,...o});draw(0)};
+const pop=()=>{S.form=null;S.dirty=false;S.stack.pop();if(!S.stack.length)S.stack=[{v:'home'}];draw(top_().y||0)};
+const gone=(v,id)=>{S.stack=S.stack.filter(s=>!(s.v===v&&s.id===id))};
+const edit=(v,f,o)=>{S.form=f;S.dirty=false;push(v,o)};
+const err=t=>{const e=$('#err');e.textContent=t;e.hidden=false;e.scrollIntoView({block:'center'})};
+function sheet(h){SH=h;$('#sheet').innerHTML=h?`<div class="ov" data-a="bg"><div class="sheet up" role="dialog" aria-modal="true">${h}</div></div>`:'';if(!h)PK=null;document.body.style.overflow=h?'hidden':'';$('#sheet button')?.focus({preventScroll:true})}
+const shead=t=>`<div class="hh"><h2>${t}</h2><button class="mini" data-a="close" aria-label="Đóng">${ic('x')}</button></div>`;
+const opt=(a,i,l,c='')=>`<button class="opt ${c}" data-a="${a}">${ic(i,22)}<span>${l}</span></button>`;
+let onYes=null;const ask=(t,p,yes,fn)=>{onYes=fn;sheet(`${shead(t)}<p style="margin:0 0 16px">${p}</p><div class="g2">${btn('close','Giữ lại','ghost')}${btn('yes',yes)}</div>`)};
+const pkList=()=>{const q=bare(PK.q.trim());const a=CARDS.filter(c=>(PK.suit==='all'||c.suit===PK.suit)&&(!q||bare(c.name+' '+SUIT[c.suit]).includes(q)));return a.map(c=>{const n=PK.sel.indexOf(c.id);return`<button data-a="pk:${c.id}" aria-pressed="${n>=0}">${face(c.id)}<span class="n">${c.name}</span>${n>=0?`<span class="bd on">${n+1}</span>`:''}</button>`}).join('')||''};
+function picker(){sheet(`${shead(PK.at==null?'Chọn theo thứ tự rút':'Đổi lá khác')}<label class="find" style="background:var(--soft);margin-top:8px">${ic('find')}<span class="hid">Tìm lá</span><input id="pkq" type="search" placeholder="Tên lá…"></label><div id="pks">${pills([['all','All'],...Object.entries(SUIT)],PK.suit,'pks')}</div><div class="g3" id="pkl" style="height:48dvh;overflow-y:auto;padding:4px;align-content:start">${pkList()}</div>${PK.at==null?`<div style="margin-top:14px"><button class="btn teal" id="pkok" data-a="pkOk"></button></div>`:''}`);pkBtn()}
+const pkBtn=()=>{const b=$('#pkok');if(b){b.textContent=PK.sel.length?`Xong, ${PK.sel.length} lá`:'Chọn ít nhất 1 lá';b.disabled=!PK.sel.length}};
+const label=()=>{const p=SPREAD[S.form.spread]||[],all=Object.values(SPREAD).flat();S.form.cards.forEach((c,i)=>{if(!c.pos||all.includes(c.pos))c.pos=p[i]||''})};
+const newRead=(c='')=>edit('readingEdit',{client:c,newName:'',date:today(),q:'',spread:'3 lá',cards:[],answer:''});
+const copy=x=>structuredClone(x);
+const A={
+retry(){cloud.gate('load');cloud.connect()},logout(){cloud.logout()},
+async syncNow(){sheet('');if(!cloud.uid)return location.reload();say(await cloud.run()?'Đã cập nhật':'Chưa kết nối được, sẽ tự thử lại')},
+account(){sheet(shead('Tài khoản')+`<p class="ow">${cloud.email?'Đang đăng nhập: '+esc(cloud.email):'Chưa kết nối được máy chủ.'}</p><p class="m" style="margin:4px 0 16px">${cloud.pending()?'Còn thay đổi chưa lưu online.':cloud.last?'Lưu online lần cuối lúc '+new Date(cloud.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'.':''}</p>${btn('syncNow','Cập nhật ngay')}${cloud.email?btn('logout','Đăng xuất','red'):''}`)},
+back(){S.dirty?ask('Bỏ nội dung đang ghi?','Những gì vừa nhập sẽ không được lưu.','Bỏ',pop):pop()},
+tab(v){S.tab=v;draw(0)},suit(v){S.suit=v;pillDraw()},st(v){S.st=v;pillDraw()},
+add(){sheet(shead('Thêm mới')+opt('newRead','deck','Trải bài mới')+opt('newClient','user','Khách mới'))},
+open(v,id){if(v==='client'&&client(+id).gone)return say('Khách này đã bị xóa');push(v,{id:v==='card'?id:+id})},
+newRead(id){sheet('');newRead(id?+id:'')},newClient(){sheet('');edit('clientEdit',{name:'',note:''})},
+editCard(){const id=top_().id;edit('cardEdit',{content:'',view:'',pos:'',neg:'',kw:'',...S.notes[id]},{id})},
+saveCard(){S.notes[top_().id]=S.form;pop();say('Đã lưu ghi chú')},
+menu(v){sheet(shead(v==='client'?'Khách':'Trải bài')+opt('edit:'+v,'edit',v==='client'?'Sửa tên và ghi chú':'Sửa trải bài')+opt('del:'+v,'trash',v==='client'?'Xóa khách':'Xóa trải bài','red'))},
+edit(v){const id=top_().id;sheet('');v==='client'?edit('clientEdit',copy(client(id))):edit('readingEdit',{...copy(read(id)),newName:''})},
+del(v){const id=top_().id;if(v==='reading')return ask('Xóa trải bài này?','Nhận xét và feedback của lần xem này cũng bị xóa.','Xóa',()=>{S.reads=S.reads.filter(r=>r.id!==id);gone(v,id);after()});
+  const n=S.reads.filter(r=>r.client===id);ask('Xóa khách này?',n.length?`${n.length} trải bài của ${esc(client(id).name)} cũng bị xóa.`:'Khách này chưa có trải bài nào.','Xóa',()=>{n.forEach(r=>gone('reading',r.id));S.reads=S.reads.filter(r=>r.client!==id);S.clients=S.clients.filter(c=>c.id!==id);gone(v,id);after()})},
+saveClient(){const f=S.form;f.name=f.name.trim();if(!f.name)return err('Bạn chưa nhập tên khách.');if(f.id)Object.assign(client(f.id),f);else{f.id=newId();S.clients.push(f);S.tab='clients'}pop();say('Đã lưu khách')},
+spread(v){S.form.spread=v;S.dirty=true;label();redraw()},
+pick(){PK={sel:[],suit:'all',q:''};picker()},swap(i){PK={sel:[S.form.cards[i].card],suit:'all',q:'',at:+i};picker()},
+pks(v){PK.suit=v;$('#pks').innerHTML=pills([['all','All'],...Object.entries(SUIT)],v,'pks');$('#pkl').innerHTML=pkList();$('#pkl').scrollTop=0},
+pk(id){if(PK.at!=null){S.form.cards[PK.at].card=id;S.dirty=true;sheet('');return redraw()}const i=PK.sel.indexOf(id);i<0?PK.sel.push(id):PK.sel.splice(i,1);const y=$('#pkl').scrollTop;$('#pkl').innerHTML=pkList();$('#pkl').scrollTop=y;pkBtn()},
+pkOk(){PK.sel.forEach(c=>S.form.cards.push(k(c,'','','')));S.dirty=true;label();sheet('');redraw()},
+rmCard(i){const c=S.form.cards[i],go=()=>{S.form.cards.splice(i,1);S.dirty=true;redraw()};c.note||c.fb?ask('Bỏ lá này?','Nhận xét và feedback đã ghi cho lá này cũng bị bỏ.','Bỏ',go):go()},
+mood(i,v){const c=S.form.cards[i];c.mood=c.mood===v?'':v;S.dirty=true;redraw()},
+hit(i,v){const o=i==='all'?S.form:S.form.cards[i];o.hit=o.hit===v?'':v;S.dirty=true;redraw()},
+saveRead(){const f=S.form;if(!f.client||(f.client!=='new'&&client(+f.client).gone))return err('Bạn chưa chọn khách.');if(f.client==='new'&&!f.newName.trim())return err('Bạn chưa nhập tên khách mới.');if(!f.date)return err('Bạn chưa chọn ngày xem.');if(!f.q.trim())return err('Bạn chưa ghi câu hỏi của khách.');if(!f.cards.length)return err('Bạn chưa chọn lá nào.');
+  if(f.client==='new'){f.client=newId();S.clients.push({id:f.client,name:f.newName.trim(),note:''})}f.client=+f.client;delete f.newName;
+  if(f.id)S.reads=S.reads.map(r=>r.id===f.id?f:r);else{f.id=newId();f.fb=null;S.reads.push(f);const id=f.id;S.form=null;S.dirty=false;S.stack.pop();S.stack.push({v:'reading',id});draw(0);return say('Đã lưu trải bài')}pop();say('Đã lưu trải bài')},
+editFb(){const r=read(top_().id);edit('fbEdit',{cards:copy(r.cards),hit:r.fb?.hit||'',text:r.fb?.text||'',date:r.fb?.date||today()},{id:r.id})},
+saveFb(){const f=S.form,r=read(top_().id);if(!f.hit&&!f.text.trim()&&!f.cards.some(c=>c.hit||c.fb.trim()))return err('Bạn chưa ghi feedback nào.');r.cards=f.cards;r.fb={hit:f.hit,text:f.text.trim(),date:f.date||today()};pop();say('Đã lưu feedback')},
+delFb(){ask('Xóa feedback?','Feedback từng lá và tổng quan của lần xem này sẽ bị xóa.','Xóa',()=>{const r=read(top_().id);r.fb=null;r.cards.forEach(c=>{c.fb='';c.hit=''});pop()})},
+close(){sheet('')},yes(){const f=onYes;sheet('');f()}};
+function after(){S.form=null;S.dirty=false;draw(top_().y||0);say('Đã xóa')}
+function pillDraw(){const x=$('.fr').scrollLeft;redraw();$('.fr').scrollLeft=x}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='bg'){if(e.target===b)sheet('');return}const[a,...r]=b.dataset.a.split(':');A[a](...r);});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='find'){S.q[S.tab]=t.value;$('#list').innerHTML=list();return}if(t.id==='pkq'){PK.q=t.value;$('#pkl').innerHTML=pkList();return}
+  if(!t.dataset.f)return;const p=t.dataset.f.split('.'),l=p.pop();p.reduce((o,x)=>o[x],S.form)[l]=t.value;S.dirty=true;if(t.tagName==='TEXTAREA')grow(t);if(l==='client')redraw();});
+document.addEventListener('keydown',e=>{if(!SH)return;if(e.key==='Escape')return sheet('');
+  if(e.key==='Tab'){const f=[...document.querySelectorAll('.sheet button:not(:disabled),.sheet input')],a=f[0],z=f.at(-1),n=document.activeElement;if(e.shiftKey&&n===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&n===z){e.preventDefault();a.focus()}}});
+document.addEventListener('submit',e=>{e.preventDefault();cloud.login(e.target.email.value.trim(),e.target.password.value)});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(cloud.pending())cloud.run()}
+  else if(cloud.uid)cloud.later(300);
+  /* Vừa đăng nhập ở thẻ khác */
+  else if(cloud.sb&&top_().v==='login'&&cloud.gateOf==='login'&&localStorage.getItem('stdl-auth'))cloud.connect()});
+addEventListener('online',()=>cloud.later(300));
+/* Thẻ khác vừa sửa sổ: đọc lại bản trong máy */
+addEventListener('storage',e=>{if(e.key!=='tarot-data'||cloud.busy()||top_().v==='login'||!e.newValue)return;show(store.load());redraw()});
+addEventListener('beforeunload',e=>{if(S.dirty)e.preventDefault()});
+addEventListener('hashchange',hash);
+if(cloud.sync().uid&&localStorage.getItem('stdl-auth'))cloud.start();else cloud.gate(localStorage.getItem('stdl-auth')?'load':'login');
+cloud.connect();
+</script>
+<script src="/app-nav.js"></script>
+</body>
+</html>
