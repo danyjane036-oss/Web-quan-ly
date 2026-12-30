@@ -8,11 +8,13 @@
     { id: 'yarn', name: 'Đan móc len', icon: 'yarn', bg: '#cfe5ec', href: '/dan-moc' },
     { id: 'calo', name: 'Calories', icon: 'flame', bg: '#edf3a6', href: '/calories' },
     { id: 'thuchi', name: 'Thu chi', icon: 'wallet', bg: '#dcf1e0', href: '/thu-chi' },
+    { id: 'tarot', name: 'Tarot', icon: 'tarot', bg: '#f3cbe7', href: '/tarot' },
     { id: 'personal', name: 'Cá nhân', icon: 'person', bg: '#d9d5f6', href: '/ca-nhan' }
   ];
   const QUICK = [
     ['flame', 'Ghi một bữa ăn', '#edf3a6', '/calories#them'], ['book', 'Thêm một cuốn sách', '#f3cbe7', '/tu-sach#them'],
     ['cake', 'Thêm công thức bánh', '#d9d5f6', '/lam-banh#them'], ['yarn', 'Thêm mẫu đan móc', '#cfe5ec', '/dan-moc#them'],
+    ['tarot', 'Thêm trải bài', '#f3cbe7', '/tarot#them'],
     ['travel', 'Thêm chuyến đi', '#cfe5ec', '/du-lich#home'],
     ['wallet', 'Ghi thu chi', '#edf3a6', '/#thuchi']
   ];
@@ -28,6 +30,7 @@
     yarn: '<circle cx="11" cy="13" r="7"/><path d="M5 11q6 3 12 0M5 15q6 3 12 0M15 7l5-4"/>',
     wallet: '<path d="M4 8a3 3 0 0 1 3-3h10v3M4 8v9a3 3 0 0 0 3 3h13V8H4z"/><path d="M16 14h.01"/>',
     flame: '<path d="M12 3q6 6 6 11a6 6 0 0 1-12 0q0-3 3-6 0 3 2 4 1-5 1-9z"/>',
+    tarot: '<rect x="4" y="6" width="9" height="14" rx="2"/><path d="M9 3h8a3 3 0 0 1 3 3v11"/>',
     person: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-7 8-7s8 3 8 7"/>'
   };
   const ic = (n, sw = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
