@@ -2,27 +2,1395 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cá nhân</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4eced">
+<title>Trang cá nhân · Sổ của Thư</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root { --bg:#e4eced; --card:#fff; --ink:#14242a; --mute:#5d6f74; --teal:#0d4a5b; --lav:#d9d5f6; color-scheme:light }
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:"Be Vietnam Pro",system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:480px;margin:0 auto;min-height:100dvh;padding:max(24px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
-.placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:60vh;gap:16px}
-.placeholder svg{width:64px;height:64px;color:var(--lav)}
-.placeholder h1{font-size:22px;font-weight:600}
-.placeholder p{font-size:15px;color:var(--mute);line-height:1.5;max-width:280px}
+:root {
+  --bg: #e4eced;
+  --card: #fff;
+  --soft: #f2f6f6;
+  --ink: #14242a;
+  --mute: #5d6f74;
+  --line: #dbe4e5;
+  --pink: #f3cbe7;
+  --lav: #d9d5f6;
+  --sky: #cfe5ec;
+  --lime: #edf3a6;
+  --teal: #0d4a5b;
+  --hot: #e0469b;
+  color-scheme: light;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:16px;color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent;overflow-x:clip}
+body{max-width:480px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));min-height:100dvh}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+button{font:inherit;border:none;cursor:pointer;background:none;color:inherit}
+input,textarea,select{font:inherit;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+
+.screen{display:none}
+.screen.active{display:block}
+
+/* Header */
+.profile-header{text-align:center;margin-bottom:22px}
+.avatar-wrap{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--lav));margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative}
+.profile-header h1{font-size:22px;font-weight:700;line-height:1.2;margin-bottom:4px}
+.profile-header .subtitle{font-size:14px;color:var(--mute);font-weight:400}
+
+/* Topic grid */
+.section-title{font-size:17px;font-weight:600;margin-bottom:14px}
+.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.topic-card{background:var(--card);border-radius:28px;padding:18px;cursor:pointer;transition:transform .15s;position:relative;min-height:140px;display:flex;flex-direction:column;justify-content:space-between}
+.topic-card:active{transform:scale(.97)}
+.topic-card.wide{grid-column:1/-1}
+.topic-icon{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;overflow:hidden}
+.topic-icon img{width:100%;height:100%;object-fit:cover}
+.topic-card h3{font-size:15px;font-weight:600;margin-bottom:4px}
+.topic-card .preview{font-size:13px;color:var(--mute);font-weight:400;line-height:1.4}
+.topic-card .arrow{position:absolute;top:18px;right:18px;width:20px;height:20px;color:var(--mute)}
+.topic-card .note-count{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:4px;margin-top:8px}
+
+/* Detail page */
+.detail-header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.back-btn{width:40px;height:40px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.back-btn svg{width:20px;height:20px;stroke:var(--ink)}
+.detail-header h2{font-size:22px;font-weight:600;flex:1}
+.menu-btn{width:40px;height:40px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.menu-btn svg{width:20px;height:20px;stroke:var(--ink)}
+
+/* Info card */
+.info-card{background:var(--card);border-radius:28px;padding:18px;margin-bottom:16px}
+.info-card .card-title{font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.info-card .card-title button{color:var(--hot);font-size:14px;font-weight:500}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.info-row:last-child{border-bottom:none}
+.info-row .label{font-size:14px;color:var(--mute)}
+.info-row .value{font-size:14px;font-weight:500;text-align:right;max-width:60%}
+
+/* Personal year card */
+.year-card{background:var(--card);border-radius:28px;padding:18px;margin-bottom:16px}
+.year-card .card-title{font-size:15px;font-weight:600;margin-bottom:14px}
+.year-selector{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:16px}
+.year-selector button{width:36px;height:36px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.year-selector button svg{width:18px;height:18px;stroke:var(--ink)}
+.year-selector .year-value{font-size:20px;font-weight:700;min-width:60px;text-align:center}
+.year-result{text-align:center;padding:16px;background:var(--lav);border-radius:22px}
+.year-result .big-num{font-size:48px;font-weight:700;color:var(--teal);line-height:1}
+.year-result .year-label{font-size:14px;color:var(--mute);margin-top:6px}
+.year-result .year-calc{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.5}
+
+/* Notes */
+.notes-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.notes-header h3{font-size:17px;font-weight:600}
+.add-note-btn{width:36px;height:36px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center}
+.add-note-btn svg{width:18px;height:18px;stroke:#fff}
+.note-card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;cursor:pointer;transition:transform .15s}
+.note-card:active{transform:scale(.98)}
+.note-card .note-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.note-card .note-preview{font-size:13px;color:var(--mute);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note-card .note-date{font-size:12px;color:var(--mute);margin-top:8px}
+.note-card .note-tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:99px;margin-top:6px}
+.empty-state{text-align:center;padding:32px 16px;color:var(--mute);font-size:14px}
+
+/* Note detail */
+.note-detail-card{background:var(--card);border-radius:28px;padding:20px;margin-bottom:16px}
+.note-detail-card .note-body{font-size:15px;line-height:1.7;white-space:pre-wrap}
+.note-detail-card .note-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.note-detail-card .note-meta span{font-size:12px;color:var(--mute)}
+
+/* Donation history */
+.donation-card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;cursor:pointer;transition:transform .15s}
+.donation-card:active{transform:scale(.98)}
+.donation-card .don-date{font-size:15px;font-weight:600;margin-bottom:4px}
+.donation-card .don-info{font-size:13px;color:var(--mute);line-height:1.5}
+.donation-card .don-badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:#fce4ec;color:#c02f7c;margin-top:6px}
+.donation-summary{background:var(--card);border-radius:28px;padding:18px;margin-bottom:16px;display:flex;justify-content:space-around;text-align:center}
+.donation-summary .sum-item .sum-num{font-size:24px;font-weight:700;color:var(--teal)}
+.donation-summary .sum-item .sum-label{font-size:12px;color:var(--mute);margin-top:2px}
+
+/* Tabs */
+.detail-tabs{display:flex;gap:0;margin-bottom:18px;border-bottom:1.5px solid var(--line);overflow-x:auto}
+.detail-tab{padding:10px 16px;font-size:15px;font-weight:500;color:var(--mute);white-space:nowrap;position:relative}
+.detail-tab.active{color:var(--ink);font-weight:600}
+.detail-tab.active::after{content:'';position:absolute;bottom:-1.5px;left:16px;right:16px;height:3px;background:var(--hot);border-radius:2px}
+
+/* Sheets & overlays */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:65;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.sheet{background:var(--card);border-radius:28px 28px 0 0;width:100%;max-width:480px;max-height:85dvh;overflow-y:auto;padding:20px 16px calc(20px + env(safe-area-inset-bottom));animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}}
+.sheet-handle{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 16px}
+.sheet h3{font-size:17px;font-weight:600;margin-bottom:16px;text-align:center}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-bottom:6px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:12px 16px;border:1.5px solid var(--line);border-radius:16px;font-size:15px;background:var(--soft);transition:border-color .2s}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--hot);outline:none;background:#fff}
+.form-group textarea{min-height:120px;resize:vertical;line-height:1.6}
+.btn{display:block;width:100%;padding:14px;border-radius:99px;font-size:15px;font-weight:600;text-align:center;min-height:44px}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-ghost{background:var(--soft);color:var(--ink)}
+.btn-danger{background:#fce4ec;color:#c02f7c}
+.btn + .btn{margin-top:10px}
+
+/* Context menu */
+.ctx-menu{position:fixed;z-index:70;background:var(--card);border-radius:16px;padding:6px;box-shadow:0 4px 20px rgba(0,0,0,.15);min-width:160px;display:none}
+.ctx-menu.show{display:block}
+.ctx-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:500}
+.ctx-menu button:active{background:var(--soft)}
+.ctx-menu button.danger{color:#c02f7c}
+.ctx-menu button svg{width:18px;height:18px;flex-shrink:0}
+
+/* Confirm */
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:75;align-items:center;justify-content:center;padding:16px}
+.confirm-overlay.show{display:flex}
+.confirm-box{background:var(--card);border-radius:22px;padding:24px 20px;max-width:320px;width:100%;text-align:center}
+.confirm-box h4{font-size:16px;font-weight:600;margin-bottom:8px}
+.confirm-box p{font-size:14px;color:var(--mute);margin-bottom:20px;line-height:1.5}
+.confirm-box .confirm-actions{display:flex;gap:10px}
+.confirm-box .confirm-actions button{flex:1;padding:12px;border-radius:99px;font-size:14px;font-weight:600}
+
+/* Image gallery */
+.img-gallery{background:var(--card);border-radius:28px;padding:18px;margin-bottom:16px}
+.img-gallery .card-title{font-size:15px;font-weight:600;margin-bottom:14px}
+.img-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.img-thumb{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1;background:var(--soft);cursor:pointer}
+.img-thumb img{width:100%;height:100%;object-fit:cover}
+.img-thumb .del-img{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+.img-thumb .del-img svg{width:14px;height:14px;stroke:#fff}
+.img-add{border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mute);font-size:13px;cursor:pointer;transition:border-color .2s}
+.img-add:hover{border-color:var(--hot)}
+.img-add svg{width:28px;height:28px;stroke:var(--mute)}
+
+/* Year notes */
+.year-notes{margin-top:16px;border-top:1.5px solid var(--line);padding-top:16px}
+.year-notes .yn-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.year-notes .yn-header h4{font-size:14px;font-weight:600}
+.year-note-item{background:var(--soft);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:transform .15s}
+.year-note-item:active{transform:scale(.98)}
+.year-note-item .yn-text{font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.year-note-item .yn-date{font-size:12px;color:var(--mute);margin-top:6px}
+.yn-empty{text-align:center;padding:16px;color:var(--mute);font-size:13px}
+
+/* Login */
+.login-card{background:var(--card);border-radius:28px;padding:18px}
+.login-card h2{font-size:20px;font-weight:600;margin-bottom:4px}
+.login-card .err{color:#c02f7c;font-size:13px;min-height:18px;margin-top:8px}
+.field{display:block;margin-top:14px;font-size:14px;font-weight:500;color:var(--mute)}
+.field input{display:block;width:100%;margin-top:6px;padding:12px 16px;border:1.5px solid var(--line);border-radius:16px;font-size:15px;background:var(--soft)}
+.field input:focus{border-color:var(--hot);outline:none;background:#fff}
+
+/* Sync bar */
+.sync-bar{font-size:12px;color:var(--mute);text-align:center;padding:8px 0;display:flex;align-items:center;justify-content:center;gap:6px}
+.sync-bar svg{width:14px;height:14px;stroke:currentColor;fill:none}
+
+/* Image viewer overlay */
+.img-viewer{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:80;align-items:center;justify-content:center;padding:16px}
+.img-viewer.show{display:flex}
+.img-viewer img{max-width:100%;max-height:85vh;border-radius:12px;object-fit:contain}
+.img-viewer .close-viewer{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+.img-viewer .close-viewer svg{width:20px;height:20px;stroke:#fff}
 </style>
 </head>
 <body>
-<div class="placeholder">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-7 8-7s8 3 8 7"/></svg>
-  <h1>Cá nhân</h1>
-  <p>Trang cá nhân đang được xây dựng. Sẽ có thần số học, chiêm tinh, bản đồ sao, MBTI, nhóm máu, bát tự và tarot.</p>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div class="screen" id="loginScreen">
+  <div class="profile-header" style="margin-top:40px">
+    <div class="avatar-wrap">🌙</div>
+    <h1>Trang cá nhân</h1>
+    <p class="subtitle">Hồ sơ tâm linh & tính cách</p>
+  </div>
+  <div id="loginContent"></div>
 </div>
+
+<!-- ===== MAIN SCREEN ===== -->
+<div class="screen" id="mainScreen">
+  <div class="profile-header">
+    <div class="avatar-wrap">🌙</div>
+    <h1>Trang cá nhân</h1>
+    <p class="subtitle">Hồ sơ tâm linh & tính cách</p>
+  </div>
+  <div class="section-title">Bộ môn nghiên cứu</div>
+  <div class="topic-grid" id="topicGrid"></div>
+  <div class="sync-bar" id="syncBar"></div>
+</div>
+
+<!-- ===== TOPIC DETAIL SCREEN ===== -->
+<div class="screen" id="detailScreen">
+  <div class="detail-header">
+    <button class="back-btn" onclick="goBack()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <h2 id="detailTitle"></h2>
+    <button class="menu-btn" onclick="showTopicMenu(event)">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+    </button>
+  </div>
+  <div class="detail-tabs" id="detailTabs"></div>
+  <div id="profileTab"></div>
+  <div id="notesTab" style="display:none"></div>
+  <div id="donationTab" style="display:none"></div>
+</div>
+
+<!-- ===== NOTE DETAIL SCREEN ===== -->
+<div class="screen" id="noteDetailScreen">
+  <div class="detail-header">
+    <button class="back-btn" onclick="goBackToTopic()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <h2 id="noteDetailTitle" style="font-size:18px"></h2>
+    <button class="menu-btn" onclick="showNoteMenu(event)">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+    </button>
+  </div>
+  <div class="note-detail-card" id="noteDetailContent"></div>
+</div>
+
+<!-- ===== DONATION DETAIL SCREEN ===== -->
+<div class="screen" id="donDetailScreen">
+  <div class="detail-header">
+    <button class="back-btn" onclick="goBackToTopic()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <h2 style="font-size:18px;flex:1">Chi tiết hiến máu</h2>
+    <button class="menu-btn" onclick="showDonMenu(event)">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+    </button>
+  </div>
+  <div class="info-card" id="donDetailContent"></div>
+</div>
+
+<!-- ===== EDIT PROFILE SHEET ===== -->
+<div class="overlay" id="editProfileSheet" onclick="closeIfBackdrop(event,'editProfileSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>Chỉnh sửa hồ sơ</h3>
+    <div id="editProfileFields"></div>
+    <button class="btn btn-primary" onclick="saveProfile()">Lưu thay đổi</button>
+    <button class="btn btn-ghost" onclick="closeSheet('editProfileSheet')">Hủy</button>
+  </div>
+</div>
+
+<!-- ===== ADD/EDIT NOTE SHEET ===== -->
+<div class="overlay" id="noteSheet" onclick="closeIfBackdrop(event,'noteSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 id="noteSheetTitle">Thêm ghi chú</h3>
+    <div class="form-group">
+      <label>Tiêu đề</label>
+      <input type="text" id="noteTitle" placeholder="Tiêu đề ghi chú...">
+    </div>
+    <div class="form-group">
+      <label>Nhãn</label>
+      <select id="noteTag">
+        <option value="">Không có nhãn</option>
+        <option value="research">Nghiên cứu</option>
+        <option value="insight">Nhận xét</option>
+        <option value="resource">Tài liệu</option>
+        <option value="personal">Cá nhân</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Nội dung</label>
+      <textarea id="noteContent" placeholder="Viết ghi chú..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="saveNote()">Lưu ghi chú</button>
+    <button class="btn btn-ghost" onclick="closeSheet('noteSheet')">Hủy</button>
+  </div>
+</div>
+
+<!-- ===== ADD/EDIT DONATION SHEET ===== -->
+<div class="overlay" id="donSheet" onclick="closeIfBackdrop(event,'donSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 id="donSheetTitle">Thêm lần hiến máu</h3>
+    <div class="form-group">
+      <label>Ngày hiến</label>
+      <input type="date" id="donDate">
+    </div>
+    <div class="form-group">
+      <label>Địa điểm</label>
+      <input type="text" id="donPlace" placeholder="Bệnh viện, trung tâm...">
+    </div>
+    <div class="form-group">
+      <label>Thể tích (ml)</label>
+      <input type="number" id="donVolume" placeholder="250, 350, 450..." inputmode="numeric">
+    </div>
+    <div class="form-group">
+      <label>Loại hiến</label>
+      <select id="donType">
+        <option value="whole">Máu toàn phần</option>
+        <option value="platelet">Tiểu cầu</option>
+        <option value="plasma">Huyết tương</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Ghi chú</label>
+      <textarea id="donNote" placeholder="Ghi chú thêm..." style="min-height:80px"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="saveDonation()">Lưu</button>
+    <button class="btn btn-ghost" onclick="closeSheet('donSheet')">Hủy</button>
+  </div>
+</div>
+
+<!-- ===== ADD/EDIT YEAR NOTE SHEET ===== -->
+<div class="overlay" id="yearNoteSheet" onclick="closeIfBackdrop(event,'yearNoteSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 id="yearNoteSheetTitle">Thêm ghi chú năm</h3>
+    <div class="form-group">
+      <label>Nội dung</label>
+      <textarea id="yearNoteContent" placeholder="Ghi chú về năm cá nhân này..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="saveYearNote()">Lưu</button>
+    <button class="btn btn-ghost" onclick="closeSheet('yearNoteSheet')">Hủy</button>
+  </div>
+</div>
+
+<!-- ===== CONTEXT MENUS ===== -->
+<div class="ctx-menu" id="yearNoteCtxMenu">
+  <button onclick="editCurrentYearNote()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+    Chỉnh sửa
+  </button>
+  <button class="danger" onclick="confirmDeleteYearNote()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    Xóa
+  </button>
+</div>
+<div class="ctx-menu" id="ctxMenu">
+  <button onclick="editCurrentNote()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+    Chỉnh sửa
+  </button>
+  <button class="danger" onclick="confirmDeleteNote()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    Xóa ghi chú
+  </button>
+</div>
+<div class="ctx-menu" id="topicCtxMenu">
+  <button onclick="openEditProfile()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+    Sửa hồ sơ
+  </button>
+</div>
+<div class="ctx-menu" id="donCtxMenu">
+  <button onclick="editCurrentDonation()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+    Chỉnh sửa
+  </button>
+  <button class="danger" onclick="confirmDeleteDonation()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    Xóa
+  </button>
+</div>
+
+<!-- ===== CONFIRM DELETE ===== -->
+<div class="confirm-overlay" id="confirmDelete" onclick="closeIfBackdrop(event,'confirmDelete')">
+  <div class="confirm-box">
+    <h4 id="confirmTitle">Xóa?</h4>
+    <p id="confirmText"></p>
+    <div class="confirm-actions">
+      <button class="btn-ghost" onclick="closeConfirm()" style="border-radius:99px">Hủy</button>
+      <button class="btn-danger" id="confirmBtn" onclick="doDelete()" style="border-radius:99px">Xóa</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== IMAGE VIEWER ===== -->
+<div class="img-viewer" id="imgViewer" onclick="closeImgViewer()">
+  <button class="close-viewer">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  <img id="viewerImg" src="" alt="">
+</div>
+
+<!-- Hidden file input for images -->
+<input type="file" id="imgFileInput" accept="image/*" style="display:none" onchange="handleImageFile(this)">
+
 <script src="/app-nav.js"></script>
+<script>
+/* ===== Sổ trang cá nhân
+   Dữ liệu lưu trong localStorage (offline-first) và đồng bộ lên Supabase khi có mạng.
+   Mỗi mục (hồ sơ, ghi chú, hiến máu, ghi chú năm, hình ảnh) là một dòng trong bảng ca_nhan_items. */
+
+const SB_URL='https://viomxkocjtzcddwiwkkf.supabase.co',SB_KEY='sb_publishable_fjTVaoxdLsBXpM6NpdQrxQ_7-jqhLTg';
+
+/* ===== SVG icons ===== */
+const noteIcon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
+const arrowSvg = '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+const cloudSvg = '<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
+
+const tagColors = { research: 'var(--sky)', insight: 'var(--lav)', resource: 'var(--lime)', personal: 'var(--pink)' };
+const tagNames = { research: 'Nghiên cứu', insight: 'Nhận xét', resource: 'Tài liệu', personal: 'Cá nhân' };
+const donTypeNames = { whole: 'Máu toàn phần', platelet: 'Tiểu cầu', plasma: 'Huyết tương' };
+
+/* ===== Topic metadata (static) ===== */
+const TOPIC_ORDER = ['numerology', 'astrology', 'mbti', 'blood', 'tuvi'];
+const TOPIC_META = {
+  numerology: {
+    name: 'Thần số học',
+    icon: '<img src="img/numerology.png" alt="Thần số học">',
+    tabs: ['Hồ sơ', 'Ghi chú'],
+    defaultFields: [
+      { key: 'birthday', label: 'Ngày sinh', value: '14/10/2003' },
+      { key: 'lifepath', label: 'Số chủ đạo', value: '11/2' },
+      { key: 'expression', label: 'Số biểu đạt', value: '5' },
+      { key: 'soul', label: 'Số linh hồn', value: '9' },
+      { key: 'personality', label: 'Số nhân cách', value: '5' },
+      { key: 'maturity', label: 'Số trưởng thành', value: '3' }
+    ]
+  },
+  astrology: {
+    name: 'Chiêm tinh & Bản đồ sao',
+    icon: '<img src="img/astrology.png" alt="Chiêm tinh">',
+    tabs: ['Hồ sơ', 'Ghi chú'],
+    hasImages: true,
+    defaultFields: [
+      { key: 'sun', label: 'Cung Mặt trời', value: 'Bọ Cạp ♏' },
+      { key: 'moon', label: 'Cung Mặt trăng', value: 'Xử Nữ ♍' },
+      { key: 'rising', label: 'Cung mọc', value: 'Song Ngư ♓' },
+      { key: 'mercury', label: 'Sao Thủy', value: 'Bọ Cạp ♏' },
+      { key: 'venus', label: 'Sao Kim', value: 'Xử Nữ ♍' },
+      { key: 'mars', label: 'Sao Hỏa', value: 'Song Ngư ♓' },
+      { key: 'birthplace', label: 'Nơi sinh', value: '—' },
+      { key: 'birthtime', label: 'Giờ sinh', value: '—' },
+      { key: 'dominant', label: 'Hành tinh chủ đạo', value: '—' },
+      { key: 'element', label: 'Nguyên tố trội', value: '—' },
+      { key: 'modality', label: 'Phẩm chất trội', value: '—' }
+    ]
+  },
+  mbti: {
+    name: 'MBTI',
+    icon: '<img src="img/mbti.png" alt="MBTI">',
+    tabs: ['Hồ sơ', 'Ghi chú'],
+    defaultFields: [
+      { key: 'type', label: 'Loại tính cách', value: 'INTJ' },
+      { key: 'nickname', label: 'Biệt danh', value: 'Kiến trúc sư' },
+      { key: 'dominant', label: 'Hàm chủ đạo', value: 'Ni (Hướng nội trực giác)' },
+      { key: 'auxiliary', label: 'Hàm phụ', value: 'Te (Hướng ngoại tư duy)' },
+      { key: 'tertiary', label: 'Hàm 3', value: 'Fi (Hướng nội cảm xúc)' },
+      { key: 'inferior', label: 'Hàm yếu', value: 'Se (Hướng ngoại giác quan)' }
+    ]
+  },
+  blood: {
+    name: 'Nhóm máu',
+    icon: '<img src="img/blood.png" alt="Nhóm máu">',
+    tabs: ['Hồ sơ', 'Hiến máu', 'Ghi chú'],
+    defaultFields: [
+      { key: 'type', label: 'Nhóm máu', value: 'O' },
+      { key: 'rh', label: 'Rh', value: '—' },
+      { key: 'personality', label: 'Tính cách', value: 'Tự tin, lạc quan' },
+      { key: 'give_to', label: 'Cho được nhóm', value: 'O, A, B, AB' },
+      { key: 'receive_from', label: 'Nhận được từ nhóm', value: 'O' },
+      { key: 'compat', label: 'Hợp tính cách', value: 'A, AB' }
+    ]
+  },
+  tuvi: {
+    name: 'Tử vi',
+    icon: '<img src="img/tuvi.png" alt="Tử vi">',
+    tabs: ['Hồ sơ', 'Ghi chú'],
+    hasImages: true,
+    defaultFields: [
+      { key: 'cung', label: 'Cung mệnh', value: '—' },
+      { key: 'menh', label: 'Mệnh', value: '—' },
+      { key: 'than', label: 'Cung thân', value: '—' },
+      { key: 'chu_tinh', label: 'Chủ tinh', value: '—' },
+      { key: 'hanh', label: 'Ngũ hành', value: '—' },
+      { key: 'dai_van', label: 'Đại vận hiện tại', value: '—' }
+    ]
+  }
+};
+const PROFILE_IDS = { numerology: 1, astrology: 2, mbti: 3, blood: 4, tuvi: 5 };
+
+/* ===== localStorage helper ===== */
+const ST_PREFIX = 'cn-';
+const st = {
+  get: k => { try { return JSON.parse(localStorage.getItem(ST_PREFIX + k)) } catch { return null } },
+  set: (k, v) => { try { localStorage.setItem(ST_PREFIX + k, JSON.stringify(v)); return true } catch { return false } }
+};
+
+/* ===== Data arrays (each item has numeric id) ===== */
+let profiles = [];
+let notes = [];
+let donations = [];
+let yearnotes = [];
+let images = [];
+let personalYear = new Date().getFullYear() + 1;
+
+const KINDS = {
+  profiles: { get: () => profiles, set: v => { profiles = v } },
+  notes: { get: () => notes, set: v => { notes = v } },
+  donations: { get: () => donations, set: v => { donations = v } },
+  yearnotes: { get: () => yearnotes, set: v => { yearnotes = v } },
+  images: { get: () => images, set: v => { images = v } }
+};
+
+function makeDefaults() {
+  return TOPIC_ORDER.map(key => ({
+    id: PROFILE_IDS[key],
+    topic: key,
+    fields: TOPIC_META[key].defaultFields.map(f => ({...f}))
+  }));
+}
+
+function loadData() {
+  profiles = st.get('profiles') || makeDefaults();
+  notes = st.get('notes') || [];
+  donations = st.get('donations') || [];
+  yearnotes = st.get('yearnotes') || [];
+  images = st.get('images') || [];
+  personalYear = st.get('personalYear') || new Date().getFullYear() + 1;
+  sync = st.get('sync') || {...EMPTY_SYNC};
+}
+
+/* ===== IndexedDB for photos ===== */
+let photos = {}, idb = null;
+const photosReady = new Promise(ok => {
+  const req = indexedDB.open('cn-photos', 1);
+  req.onupgradeneeded = () => req.result.createObjectStore('p');
+  req.onsuccess = () => {
+    idb = req.result;
+    const tx = idb.transaction('p', 'readonly'), s = tx.objectStore('p'), c = s.openCursor();
+    c.onsuccess = () => { const r = c.result; if (r) { photos[r.key] = r.value; r.continue() } else ok() };
+    c.onerror = () => ok();
+  };
+  req.onerror = () => ok();
+});
+
+function savePhotoLocal(id, src) {
+  if (src) photos[id] = src; else delete photos[id];
+  if (!idb) return;
+  const tx = idb.transaction('p', 'readwrite'), s = tx.objectStore('p');
+  if (src) s.put(src, id); else s.delete(id);
+}
+
+/* ===== Sync state ===== */
+let sb = null, uid = null;
+const EMPTY_SYNC = { uid: '', since: '', dirty: {}, ver: {}, photo: {}, photoDirty: {} };
+let sync = {}, seen = {}, gate = '', syncState = 'idle', syncing = null, syncAgain = false, syncT = 0;
+const saveSync = () => st.set('sync', sync);
+let lastId = 0;
+const newId = () => lastId = Math.max(Date.now(), lastId + 1);
+const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(y => [y, x[y]])) : x);
+const snap = kind => { seen[kind] = new Map(KINDS[kind].get().map(x => [x.id, stable(x)])) };
+function saveKind(kind) {
+  const list = KINDS[kind].get();
+  if (sync.uid) {
+    const now = new Map(list.map(x => [x.id, stable(x)])), old = seen[kind];
+    if (old) {
+      const changed = [...now].filter(([id, v]) => old.get(id) !== v).map(([id]) => id).concat([...old.keys()].filter(id => !now.has(id)));
+      changed.forEach(id => { const k = kind + ':' + id; sync.dirty[k] = (sync.dirty[k] || 0) + 1 });
+      if (changed.length) saveSync();
+    }
+  }
+  const ok = st.set(kind, list);
+  if (ok) { snap(kind); if (sync.uid && hasDirty()) scheduleSync(800) }
+  return ok;
+}
+const hasDirty = () => Object.keys(sync.dirty).length + Object.keys(sync.photoDirty).length > 0;
+const busy = () => document.querySelector('.overlay.show') !== null;
+function scheduleSync(ms) { clearTimeout(syncT); syncT = setTimeout(syncNow, ms || 0) }
+function setSync(s) { syncState = s; const el = document.getElementById('syncBar'); if (el) el.innerHTML = syncText() }
+const syncText = () => cloudSvg + (syncState === 'run' ? 'Đang lưu online…' : syncState === 'err' ? 'Chưa lưu online được' : hasDirty() ? 'Đang chờ lưu online' : 'Đã lưu online');
+
+async function syncNow() {
+  if (!sb || !uid) return false;
+  if (busy()) { scheduleSync(5000); return false }
+  if (syncing) { syncAgain = true; return syncing }
+  setSync('run');
+  syncing = runSync().then(done => { setSync('idle'); if (!done) scheduleSync(5000); return done }, e => { console.warn('sync', e); setSync('err'); scheduleSync(30000); return false });
+  const ok = await syncing; syncing = null;
+  if (syncAgain) { syncAgain = false; scheduleSync(300) }
+  return ok;
+}
+async function runSync() {
+  await photosReady;
+  const first = sync.uid !== uid, rows = await pullRows(first ? '' : sync.since);
+  if (!first && busy()) return false;
+  if (first) firstMerge(rows); else applyRows(rows);
+  await pushPhotos();
+  await pushRows();
+  await pullPhotos();
+  return true;
+}
+const must = ({ data, error }) => { if (error) throw error; return data };
+async function pullRows(since) {
+  const out = [];
+  for (;;) {
+    let q = sb.from('ca_nhan_items').select('kind,id,data,deleted,updated_at').order('updated_at').order('kind').order('id').range(out.length, out.length + 999);
+    if (since) q = q.gte('updated_at', new Date(Date.parse(since) - 6e4).toISOString());
+    const rows = must(await q); out.push(...rows);
+    if (rows.length < 1000) return out;
+  }
+}
+function storePulled(rows, maps) {
+  rows.forEach(r => { sync.ver[r.kind + ':' + r.id] = r.updated_at; if (r.updated_at > sync.since) sync.since = r.updated_at });
+  let changed = false;
+  Object.keys(KINDS).forEach(kind => {
+    const list = [...maps[kind].values()];
+    if (stable(list) === stable(KINDS[kind].get())) return;
+    changed = true; KINDS[kind].set(list);
+    if (!st.set(kind, list)) throw new Error('quota');
+    snap(kind);
+  });
+  saveSync();
+  if (changed && !busy() && activeScreen !== 'loginScreen') renderCurrentView();
+}
+const toMaps = () => Object.fromEntries(Object.keys(KINDS).map(k => [k, new Map(KINDS[k].get().map(x => [x.id, x]))]));
+function applyRows(all) {
+  const rows = all.filter(r => sync.ver[r.kind + ':' + r.id] !== r.updated_at), maps = toMaps();
+  rows.forEach(r => {
+    const k = r.kind + ':' + r.id, m = maps[r.kind];
+    if (!sync.dirty[k]) { if (r.deleted) m.delete(r.id); else m.set(r.id, r.data); return }
+    const mine = m.get(r.id);
+    if (!mine) { if (!r.deleted) { m.set(r.id, r.data); delete sync.dirty[k] } return }
+  });
+  storePulled(rows, maps);
+}
+function firstMerge(rows) {
+  const cloud = toMaps();
+  Object.values(cloud).forEach(m => m.clear());
+  rows.forEach(r => { if (!r.deleted) cloud[r.kind].set(r.id, r.data) });
+  const next = { ...EMPTY_SYNC, uid: uid, dirty: {}, ver: {}, photo: {}, photoDirty: {} };
+  Object.keys(KINDS).forEach(kind => {
+    KINDS[kind].get().forEach(x => {
+      if (cloud[kind].has(x.id)) return;
+      next.dirty[kind + ':' + x.id] = 1;
+      cloud[kind].set(x.id, x);
+    });
+  });
+  Object.keys(photos).forEach(id => { next.photoDirty[id] = 1 });
+  sync = next;
+  storePulled(rows, cloud);
+}
+async function pushRows() {
+  const sent = { ...sync.dirty }, keys = Object.keys(sent);
+  for (let i = 0; i < keys.length; i += 200) {
+    const part = keys.slice(i, i + 200).map(k => {
+      const idx = k.indexOf(':'), kind = k.slice(0, idx), id = +k.slice(idx + 1);
+      const x = KINDS[kind].get().find(y => y.id === id);
+      return { user_id: uid, kind: kind, id: id, data: x || null, deleted: !x };
+    });
+    must(await sb.from('ca_nhan_items').upsert(part, { onConflict: 'user_id,kind,id' }).select('kind,id,updated_at')).forEach(r => {
+      const k = r.kind + ':' + r.id;
+      sync.ver[k] = r.updated_at;
+      if (sync.dirty[k] === sent[k]) delete sync.dirty[k];
+    });
+    saveSync();
+  }
+}
+
+/* ===== Photo sync (Supabase storage: ca-nhan bucket) ===== */
+const box = () => sb.storage.from('ca-nhan');
+async function pushPhotos() {
+  for (const [id, n] of Object.entries(sync.photoDirty)) {
+    const src = photos[id], img = images.find(x => x.id === +id);
+    const before = (img && img.path) || sync.photo[id];
+    let path = '';
+    if (src && img) {
+      path = uid + '/' + id + '-' + Date.now() + '.jpg';
+      const blob = await (await fetch(src)).blob();
+      must(await box().upload(path, blob, { contentType: blob.type || 'image/jpeg', cacheControl: '31536000' }));
+    }
+    if (path) sync.photo[id] = path; else delete sync.photo[id];
+    if (sync.photoDirty[id] === n) delete sync.photoDirty[id];
+    saveSync();
+    if (img && (img.path || '') !== path) { img.path = path; saveKind('images') }
+    if (before && before !== path) await box().remove([before]);
+  }
+}
+async function pullPhotos() {
+  let changed = false;
+  for (const img of images) {
+    const path = img.path || '';
+    if (sync.photoDirty[img.id] || (sync.photo[img.id] || '') === path) continue;
+    if (path) {
+      const res = await box().download(path);
+      if (res.error) { console.warn('photo', res.error); continue }
+      await new Promise(ok => {
+        const f = new FileReader();
+        f.onload = () => { savePhotoLocal(img.id, f.result); ok() };
+        f.readAsDataURL(res.data);
+      });
+      sync.photo[img.id] = path;
+    } else { savePhotoLocal(img.id, ''); delete sync.photo[img.id] }
+    changed = true;
+  }
+  if (changed) { saveSync(); if (!busy() && activeScreen !== 'loginScreen') renderCurrentView() }
+}
+function savePhoto(id, src) {
+  if (sync.uid) { sync.photoDirty[id] = (sync.photoDirty[id] || 0) + 1; saveSync(); scheduleSync(800) }
+  return savePhotoLocal(id, src);
+}
+
+/* ===== Auth ===== */
+function renderLogin() {
+  var el = document.getElementById('loginContent');
+  if (gate === 'load') {
+    el.innerHTML = '<p class="login-card" style="color:var(--mute)" role="status">Đang mở sổ của bạn…</p>';
+  } else if (gate === 'retry') {
+    el.innerHTML = '<div class="login-card"><p role="alert">Chưa kết nối được để tải sổ. Dữ liệu trong máy vẫn còn nguyên.</p><button class="btn btn-primary" onclick="location.reload()" style="margin-top:14px">Thử lại</button></div>';
+  } else {
+    el.innerHTML = '<form class="login-card" id="loginForm"><h2>Đăng nhập</h2><p style="color:var(--mute);font-size:14px;margin-top:4px">Dùng email và mật khẩu của sổ tay du lịch.</p>' +
+      '<label class="field">Email<input name="email" type="email" autocomplete="username" required></label>' +
+      '<label class="field">Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>' +
+      '<p class="err" id="loginErr" role="alert"></p><button class="btn btn-primary" style="margin-top:14px">Đăng nhập</button></form>';
+  }
+}
+function showGate(g) { gate = g; showScreen('loginScreen'); renderLogin() }
+document.addEventListener('submit', async function(e) {
+  if (e.target.id !== 'loginForm') return;
+  e.preventDefault();
+  var f = e.target, b = f.querySelector('button');
+  function fail(t) { document.getElementById('loginErr').textContent = t; b.disabled = false; b.textContent = 'Đăng nhập' }
+  if (!sb) return fail('Chưa kết nối được máy chủ. Bạn kiểm tra mạng rồi tải lại trang.');
+  b.disabled = true; b.textContent = 'Đang đăng nhập…'; document.getElementById('loginErr').textContent = '';
+  try {
+    var res = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+    if (res.error) return fail(res.error.status === 400 ? 'Email hoặc mật khẩu chưa đúng.' : 'Chưa đăng nhập được. Bạn kiểm tra mạng rồi thử lại.');
+    var owner = await sb.rpc('stdl_is_owner');
+    if (owner.error || !owner.data) { await sb.auth.signOut({ scope: 'local' }); return fail(owner.error ? 'Chưa đăng nhập được. Bạn thử lại nhé.' : 'Tài khoản này không có quyền mở sổ.') }
+    await enter(res.data.session);
+  } catch(err) { fail('Chưa đăng nhập được. Bạn kiểm tra mạng rồi thử lại.') }
+});
+var entering = null;
+function enter(session) {
+  uid = session.user.id;
+  if (sync.uid === uid) { if (activeScreen === 'loginScreen') start(); scheduleSync(); return }
+  return entering = entering || (async function() {
+    showGate('load');
+    var ok = await syncNow(); entering = null;
+    if (ok || sync.uid === uid) start(); else { clearTimeout(syncT); showGate('retry') }
+  })();
+}
+function start() { showScreen('mainScreen'); renderMainGrid() }
+async function logout() {
+  for (var i = 0; i < 3 && hasDirty(); i++) await syncNow();
+  if (hasDirty()) return;
+  clearTimeout(syncT); uid = null;
+  await sb.auth.signOut({ scope: 'local' });
+  for (var k of Object.keys(localStorage)) if (k.startsWith(ST_PREFIX)) localStorage.removeItem(k);
+  if (idb) { var tx = idb.transaction('p', 'readwrite'); tx.objectStore('p').clear() }
+  photos = {};
+  loadData();
+  showGate('login');
+}
+
+function boot() {
+  var hasSession = !!localStorage.getItem('stdl-auth');
+  if (sync.uid && hasSession) start(); else showGate(hasSession ? 'load' : 'login');
+  connectSB();
+}
+async function connectSB() {
+  try {
+    if (!window.supabase) await new Promise(function(ok, no) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js';
+      s.onload = ok; s.onerror = function() { s.remove(); no(new Error('cdn')) };
+      document.head.append(s);
+    });
+    if (!sb) {
+      sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'stdl-auth' } });
+      sb.auth.onAuthStateChange(function(ev, s) {
+        if (ev === 'SIGNED_OUT') { uid = null; clearTimeout(syncT); setTimeout(function() { if (!uid && activeScreen === 'loginScreen' && gate !== 'login') showGate('login') }) }
+        else if (ev === 'TOKEN_REFRESHED' && s && !uid) setTimeout(function() { enter(s) });
+      });
+    }
+    var res = await sb.auth.getSession();
+    if (res.data.session) return await enter(res.data.session);
+    if (!localStorage.getItem('stdl-auth')) { if (activeScreen !== 'loginScreen' || gate !== 'login') showGate('login'); return }
+    throw new Error('offline');
+  } catch(e) {
+    console.warn('connect', e); setSync('err');
+    if (activeScreen !== 'loginScreen') setTimeout(connectSB, 30000);
+    else if (gate === 'load') showGate('retry');
+  }
+}
+document.addEventListener('visibilitychange', function() {
+  if (!document.hidden && uid && sync.uid) scheduleSync(300);
+  else if (document.hidden && hasDirty()) syncNow();
+  else if (!document.hidden && sb && !uid && activeScreen === 'loginScreen' && gate === 'login' && localStorage.getItem('stdl-auth')) connectSB();
+});
+addEventListener('online', function() { scheduleSync(300) });
+
+/* ===== Personal year calculator ===== */
+function reduceToSingle(n) {
+  while (n > 9 && n !== 11 && n !== 22 && n !== 33) n = String(n).split('').reduce(function(a, b) { return a + +b }, 0);
+  return n;
+}
+function calcPersonalYear(birthday, year) {
+  var parts = birthday.split('/').map(Number), d = parts[0], m = parts[1];
+  var sumBday = String(d).split('').reduce(function(a, b) { return a + +b }, 0) + String(m).split('').reduce(function(a, b) { return a + +b }, 0);
+  var sumYear = String(year).split('').reduce(function(a, b) { return a + +b }, 0);
+  return reduceToSingle(sumBday + sumYear);
+}
+
+/* ===== Screen navigation ===== */
+var activeScreen = 'loginScreen';
+var currentTopic = null;
+var currentNote = null;
+var editingNoteId = null;
+var currentDonation = null;
+var editingDonId = null;
+var deleteAction = null;
+var currentDetailTab = 0;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active') });
+  document.getElementById(id).classList.add('active');
+  activeScreen = id;
+  window.scrollTo(0, 0);
+}
+
+function renderCurrentView() {
+  if (activeScreen === 'mainScreen') renderMainGrid();
+  else if (activeScreen === 'detailScreen' && currentTopic) {
+    renderProfile(); renderNotes(); if (currentTopic === 'blood') renderDonations();
+  }
+}
+
+/* ===== Helper functions ===== */
+function getProfile(topic) { return profiles.find(function(p) { return p.topic === topic }) }
+function getTopicNotes(topic) { return notes.filter(function(n) { return n.topic === topic }) }
+function getYearNotes(year) { return yearnotes.filter(function(yn) { return yn.year === year }) }
+function getTopicImages(topic) { return images.filter(function(img) { return img.topic === topic }) }
+function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML }
+function escAttr(s) { return String(s).replace(/"/g, '&quot;') }
+function formatDate(iso) { var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0] }
+function todayStr() { var d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear() }
+
+/* ===== Main grid ===== */
+function renderMainGrid() {
+  var grid = document.getElementById('topicGrid');
+  var html = '';
+  TOPIC_ORDER.forEach(function(key) {
+    var meta = TOPIC_META[key];
+    var prof = getProfile(key);
+    var fields = prof ? prof.fields : meta.defaultFields;
+    var previewText;
+    if (key === 'numerology') previewText = 'Số chủ đạo: ' + ((fields.find(function(p) { return p.key === 'lifepath' }) || {}).value || '—');
+    else if (key === 'astrology') previewText = (fields.find(function(p) { return p.key === 'sun' }) || {}).value || '—';
+    else if (key === 'mbti') previewText = (fields.find(function(p) { return p.key === 'type' }) || {}).value || '—';
+    else if (key === 'blood') previewText = 'Nhóm ' + ((fields.find(function(p) { return p.key === 'type' }) || {}).value || '—');
+    else previewText = (fields.find(function(p) { return p.key === 'cung' }) || {}).value || 'Chưa cập nhật';
+    var topicNotes = getTopicNotes(key);
+    var noteCount = topicNotes.length + (key === 'blood' ? donations.length : 0);
+    var isWide = key === 'tuvi';
+    html += '<div class="topic-card' + (isWide ? ' wide' : '') + '" onclick="openTopic(\'' + key + '\')">' +
+      '<div>' +
+        '<div class="topic-icon">' + meta.icon + '</div>' +
+        '<h3>' + escHtml(meta.name) + '</h3>' +
+        '<div class="preview">' + escHtml(previewText) + '</div>' +
+      '</div>' +
+      '<div class="note-count">' + noteIcon + noteCount + ' ghi chú</div>' +
+      arrowSvg +
+    '</div>';
+  });
+  grid.innerHTML = html;
+  if (uid) setSync(syncState);
+}
+
+/* ===== Topic detail ===== */
+function openTopic(key) {
+  currentTopic = key;
+  var meta = TOPIC_META[key];
+  document.getElementById('detailTitle').textContent = meta.name;
+  renderDetailTabs(meta);
+  renderProfile();
+  renderNotes();
+  if (key === 'blood') renderDonations();
+  switchDetailTab(0);
+  showScreen('detailScreen');
+}
+
+function renderDetailTabs(meta) {
+  var tabs = document.getElementById('detailTabs');
+  tabs.innerHTML = (meta || TOPIC_META[currentTopic]).tabs.map(function(name, i) {
+    return '<button class="detail-tab' + (i === 0 ? ' active' : '') + '" onclick="switchDetailTab(' + i + ')">' + name + '</button>';
+  }).join('');
+}
+
+function switchDetailTab(idx) {
+  currentDetailTab = idx;
+  var tabs = TOPIC_META[currentTopic].tabs;
+  document.querySelectorAll('#detailTabs .detail-tab').forEach(function(t, i) { t.classList.toggle('active', i === idx) });
+  var tabName = tabs[idx];
+  document.getElementById('profileTab').style.display = tabName === 'Hồ sơ' ? 'block' : 'none';
+  document.getElementById('notesTab').style.display = tabName === 'Ghi chú' ? 'block' : 'none';
+  document.getElementById('donationTab').style.display = tabName === 'Hiến máu' ? 'block' : 'none';
+}
+
+function renderProfile() {
+  var prof = getProfile(currentTopic);
+  var fields = prof ? prof.fields : TOPIC_META[currentTopic].defaultFields;
+  var html = '<div class="info-card"><div class="card-title">Thông tin<button onclick="openEditProfile()">Sửa</button></div>';
+  fields.forEach(function(p) {
+    html += '<div class="info-row"><span class="label">' + escHtml(p.label) + '</span><span class="value">' + escHtml(p.value) + '</span></div>';
+  });
+  html += '</div>';
+
+  if (currentTopic === 'numerology') {
+    var bday = (fields.find(function(p) { return p.key === 'birthday' }) || {}).value || '14/10/2003';
+    var yr = personalYear;
+    var num = calcPersonalYear(bday, yr);
+    var parts = bday.split('/').map(Number), d = parts[0], m = parts[1];
+    var sumBday = String(d).split('').join('+') + '+' + String(m).split('').join('+');
+    var sumYear = String(yr).split('').join('+');
+    var ynotes = getYearNotes(yr);
+    var ynHtml = '';
+    if (!ynotes.length) {
+      ynHtml = '<div class="yn-empty">Chưa có ghi chú cho năm ' + yr + '</div>';
+    } else {
+      ynotes.forEach(function(yn) {
+        ynHtml += '<div class="year-note-item" onclick="openYearNoteMenu(event, ' + yr + ', ' + yn.id + ')">' +
+          '<div class="yn-text">' + escHtml(yn.content) + '</div>' +
+          '<div class="yn-date">' + escHtml(yn.date) + '</div>' +
+        '</div>';
+      });
+    }
+    html += '<div class="year-card">' +
+      '<div class="card-title">Năm cá nhân</div>' +
+      '<div class="year-selector">' +
+        '<button onclick="changeYear(-1)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>' +
+        '<span class="year-value">' + yr + '</span>' +
+        '<button onclick="changeYear(1)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>' +
+      '</div>' +
+      '<div class="year-result">' +
+        '<div class="big-num">' + num + '</div>' +
+        '<div class="year-label">Năm cá nhân ' + yr + '</div>' +
+        '<div class="year-calc">(' + sumBday + ') + (' + sumYear + ') → ' + num + '</div>' +
+      '</div>' +
+      '<div class="year-notes">' +
+        '<div class="yn-header"><h4>Ghi chú năm ' + yr + '</h4>' +
+          '<button class="add-note-btn" style="width:30px;height:30px" onclick="openAddYearNote()">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+          '</button></div>' +
+        ynHtml +
+      '</div>' +
+    '</div>';
+  }
+
+  if (TOPIC_META[currentTopic].hasImages) {
+    html += renderImageGallery();
+  }
+
+  document.getElementById('profileTab').innerHTML = html;
+}
+
+function changeYear(delta) {
+  personalYear += delta;
+  st.set('personalYear', personalYear);
+  renderProfile();
+}
+
+function renderNotes() {
+  var topicNotes = getTopicNotes(currentTopic);
+  var html = '<div class="notes-header"><h3>Ghi chú nghiên cứu</h3>' +
+    '<button class="add-note-btn" onclick="openAddNote()">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+    '</button></div><div>';
+  if (!topicNotes.length) {
+    html += '<div class="empty-state">Chưa có ghi chú nào.<br>Bấm + để thêm ghi chú mới.</div>';
+  } else {
+    topicNotes.forEach(function(n) {
+      html += '<div class="note-card" onclick="openNote(' + n.id + ')">' +
+        '<div class="note-title">' + escHtml(n.title) + '</div>' +
+        '<div class="note-preview">' + escHtml(n.content) + '</div>' +
+        (n.tag ? '<span class="note-tag" style="background:' + tagColors[n.tag] + '">' + tagNames[n.tag] + '</span>' : '') +
+        '<div class="note-date">' + escHtml(n.date) + '</div>' +
+      '</div>';
+    });
+  }
+  html += '</div>';
+  document.getElementById('notesTab').innerHTML = html;
+}
+
+function renderDonations() {
+  var totalVol = donations.reduce(function(s, d) { return s + (d.volume || 0) }, 0);
+  var count = donations.length;
+  var html = '<div class="donation-summary">' +
+    '<div class="sum-item"><div class="sum-num">' + count + '</div><div class="sum-label">Lần hiến</div></div>' +
+    '<div class="sum-item"><div class="sum-num">' + totalVol + '</div><div class="sum-label">ml tổng</div></div>' +
+  '</div>';
+  html += '<div class="notes-header"><h3>Lịch sử hiến máu</h3>' +
+    '<button class="add-note-btn" onclick="openAddDonation()">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+    '</button></div>';
+  if (!donations.length) {
+    html += '<div class="empty-state">Chưa có lịch sử hiến máu.</div>';
+  } else {
+    donations.slice().sort(function(a, b) { return b.date.localeCompare(a.date) }).forEach(function(d) {
+      html += '<div class="donation-card" onclick="openDonation(' + d.id + ')">' +
+        '<div class="don-date">' + formatDate(d.date) + '</div>' +
+        '<div class="don-info">' + escHtml(d.place) + ' · ' + d.volume + ' ml</div>' +
+        '<span class="don-badge">' + (donTypeNames[d.type] || d.type) + '</span>' +
+      '</div>';
+    });
+  }
+  document.getElementById('donationTab').innerHTML = html;
+}
+
+/* ===== Navigation ===== */
+function goBack() {
+  currentTopic = null;
+  renderMainGrid();
+  showScreen('mainScreen');
+}
+
+function goBackToTopic() {
+  if (currentNote) {
+    currentNote = null;
+    showScreen('detailScreen');
+    switchDetailTab(TOPIC_META[currentTopic].tabs.indexOf('Ghi chú'));
+    return;
+  }
+  if (currentDonation) {
+    currentDonation = null;
+    showScreen('detailScreen');
+    switchDetailTab(TOPIC_META[currentTopic].tabs.indexOf('Hiến máu'));
+    return;
+  }
+  showScreen('detailScreen');
+}
+
+/* ===== NOTES CRUD ===== */
+function openNote(id) {
+  var note = notes.find(function(n) { return n.id === id });
+  if (!note) return;
+  currentNote = note;
+  document.getElementById('noteDetailTitle').textContent = note.title;
+  document.getElementById('noteDetailContent').innerHTML =
+    '<div class="note-body">' + escHtml(note.content) + '</div>' +
+    '<div class="note-meta">' +
+      (note.tag ? '<span style="background:' + tagColors[note.tag] + ';padding:2px 10px;border-radius:99px;font-weight:500">' + tagNames[note.tag] + '</span>' : '') +
+      '<span>' + escHtml(note.date) + '</span>' +
+    '</div>';
+  showScreen('noteDetailScreen');
+}
+
+function openAddNote() {
+  editingNoteId = null;
+  document.getElementById('noteSheetTitle').textContent = 'Thêm ghi chú';
+  document.getElementById('noteTitle').value = '';
+  document.getElementById('noteTag').value = '';
+  document.getElementById('noteContent').value = '';
+  openSheet('noteSheet');
+}
+
+function editCurrentNote() {
+  closeCtxMenu();
+  if (!currentNote) return;
+  editingNoteId = currentNote.id;
+  document.getElementById('noteSheetTitle').textContent = 'Sửa ghi chú';
+  document.getElementById('noteTitle').value = currentNote.title;
+  document.getElementById('noteTag').value = currentNote.tag || '';
+  document.getElementById('noteContent').value = currentNote.content;
+  openSheet('noteSheet');
+}
+
+function saveNote() {
+  var title = document.getElementById('noteTitle').value.trim();
+  var content = document.getElementById('noteContent').value.trim();
+  var tag = document.getElementById('noteTag').value;
+  if (!title || !content) return;
+  if (editingNoteId) {
+    var note = notes.find(function(n) { return n.id === editingNoteId });
+    if (note) { note.title = title; note.content = content; note.tag = tag }
+    if (currentNote && currentNote.id === editingNoteId) { currentNote = note; openNote(editingNoteId) }
+  } else {
+    var id = newId();
+    notes.unshift({ id: id, topic: currentTopic, title: title, content: content, tag: tag, date: todayStr() });
+  }
+  saveKind('notes');
+  renderNotes();
+  closeSheet('noteSheet');
+  editingNoteId = null;
+}
+
+function confirmDeleteNote() {
+  closeCtxMenu();
+  if (!currentNote) return;
+  document.getElementById('confirmTitle').textContent = 'Xóa ghi chú?';
+  document.getElementById('confirmText').textContent = 'Bạn có chắc muốn xóa "' + currentNote.title + '" không?';
+  deleteAction = 'note';
+  document.getElementById('confirmDelete').classList.add('show');
+}
+
+/* ===== DONATIONS CRUD ===== */
+function openDonation(id) {
+  var don = donations.find(function(d) { return d.id === id });
+  if (!don) return;
+  currentDonation = don;
+  document.getElementById('donDetailContent').innerHTML =
+    '<div class="card-title">Thông tin</div>' +
+    '<div class="info-row"><span class="label">Ngày</span><span class="value">' + formatDate(don.date) + '</span></div>' +
+    '<div class="info-row"><span class="label">Địa điểm</span><span class="value">' + escHtml(don.place) + '</span></div>' +
+    '<div class="info-row"><span class="label">Thể tích</span><span class="value">' + don.volume + ' ml</span></div>' +
+    '<div class="info-row"><span class="label">Loại</span><span class="value">' + donTypeNames[don.type] + '</span></div>' +
+    (don.note ? '<div class="info-row" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="label">Ghi chú</span><span class="value" style="text-align:left;max-width:100%">' + escHtml(don.note) + '</span></div>' : '');
+  showScreen('donDetailScreen');
+}
+
+function openAddDonation() {
+  editingDonId = null;
+  document.getElementById('donSheetTitle').textContent = 'Thêm lần hiến máu';
+  document.getElementById('donDate').value = '';
+  document.getElementById('donPlace').value = '';
+  document.getElementById('donVolume').value = '';
+  document.getElementById('donType').value = 'whole';
+  document.getElementById('donNote').value = '';
+  openSheet('donSheet');
+}
+
+function editCurrentDonation() {
+  closeCtxMenu();
+  if (!currentDonation) return;
+  editingDonId = currentDonation.id;
+  document.getElementById('donSheetTitle').textContent = 'Sửa thông tin';
+  document.getElementById('donDate').value = currentDonation.date;
+  document.getElementById('donPlace').value = currentDonation.place;
+  document.getElementById('donVolume').value = currentDonation.volume;
+  document.getElementById('donType').value = currentDonation.type;
+  document.getElementById('donNote').value = currentDonation.note || '';
+  openSheet('donSheet');
+}
+
+function saveDonation() {
+  var date = document.getElementById('donDate').value;
+  var place = document.getElementById('donPlace').value.trim();
+  var volume = parseInt(document.getElementById('donVolume').value) || 0;
+  var type = document.getElementById('donType').value;
+  var note = document.getElementById('donNote').value.trim();
+  if (!date || !place || !volume) return;
+  if (editingDonId) {
+    var don = donations.find(function(d) { return d.id === editingDonId });
+    if (don) { don.date = date; don.place = place; don.volume = volume; don.type = type; don.note = note }
+    if (currentDonation && currentDonation.id === editingDonId) { currentDonation = don; openDonation(editingDonId) }
+  } else {
+    donations.unshift({ id: newId(), date: date, place: place, volume: volume, type: type, note: note });
+  }
+  saveKind('donations');
+  renderDonations();
+  closeSheet('donSheet');
+  editingDonId = null;
+}
+
+function confirmDeleteDonation() {
+  closeCtxMenu();
+  if (!currentDonation) return;
+  document.getElementById('confirmTitle').textContent = 'Xóa lần hiến máu?';
+  document.getElementById('confirmText').textContent = 'Xóa lần hiến máu ngày ' + formatDate(currentDonation.date) + '?';
+  deleteAction = 'donation';
+  document.getElementById('confirmDelete').classList.add('show');
+}
+
+/* ===== DELETE handler ===== */
+function doDelete() {
+  if (deleteAction === 'note' && currentNote) {
+    notes = notes.filter(function(n) { return n.id !== currentNote.id });
+    saveKind('notes');
+    currentNote = null;
+    renderNotes();
+    closeConfirm();
+    showScreen('detailScreen');
+    switchDetailTab(TOPIC_META[currentTopic].tabs.indexOf('Ghi chú'));
+  } else if (deleteAction === 'donation' && currentDonation) {
+    donations = donations.filter(function(d) { return d.id !== currentDonation.id });
+    saveKind('donations');
+    currentDonation = null;
+    renderDonations();
+    closeConfirm();
+    showScreen('detailScreen');
+    switchDetailTab(TOPIC_META[currentTopic].tabs.indexOf('Hiến máu'));
+  } else if (deleteAction === 'yearNote') {
+    yearnotes = yearnotes.filter(function(n) { return n.id !== selectedYearNoteId });
+    saveKind('yearnotes');
+    closeConfirm();
+    renderProfile();
+  }
+  deleteAction = null;
+}
+function closeConfirm() { document.getElementById('confirmDelete').classList.remove('show') }
+
+/* ===== EDIT PROFILE ===== */
+function openEditProfile() {
+  closeCtxMenu();
+  var prof = getProfile(currentTopic);
+  var fields = prof ? prof.fields : TOPIC_META[currentTopic].defaultFields;
+  var html = '';
+  fields.forEach(function(p) {
+    html += '<div class="form-group"><label>' + escHtml(p.label) + '</label><input type="text" data-key="' + escAttr(p.key) + '" value="' + escAttr(p.value) + '"></div>';
+  });
+  document.getElementById('editProfileFields').innerHTML = html;
+  openSheet('editProfileSheet');
+}
+
+function saveProfile() {
+  var prof = getProfile(currentTopic);
+  if (!prof) {
+    prof = { id: PROFILE_IDS[currentTopic], topic: currentTopic, fields: TOPIC_META[currentTopic].defaultFields.map(function(f) { return {key:f.key,label:f.label,value:f.value} }) };
+    profiles.push(prof);
+  }
+  document.querySelectorAll('#editProfileFields input').forEach(function(input) {
+    var item = prof.fields.find(function(p) { return p.key === input.dataset.key });
+    if (item) item.value = input.value.trim() || '—';
+  });
+  saveKind('profiles');
+  renderProfile();
+  closeSheet('editProfileSheet');
+}
+
+/* ===== Sheet helpers ===== */
+function openSheet(id) { document.getElementById(id).classList.add('show') }
+function closeSheet(id) { document.getElementById(id).classList.remove('show') }
+function closeIfBackdrop(e, id) { if (e.target === e.currentTarget) closeSheet(id) }
+
+/* ===== Context menus ===== */
+function showNoteMenu(e) { e.stopPropagation(); showCtx('ctxMenu', e) }
+function showTopicMenu(e) { e.stopPropagation(); showCtx('topicCtxMenu', e) }
+function showDonMenu(e) { e.stopPropagation(); showCtx('donCtxMenu', e) }
+function showCtx(id, e) {
+  closeCtxMenu();
+  var menu = document.getElementById(id);
+  menu.style.top = e.clientY + 'px';
+  menu.style.right = '16px';
+  menu.style.left = 'auto';
+  menu.classList.add('show');
+}
+function closeCtxMenu() {
+  ['ctxMenu', 'topicCtxMenu', 'donCtxMenu', 'yearNoteCtxMenu'].forEach(function(id) { document.getElementById(id).classList.remove('show') });
+}
+document.addEventListener('click', closeCtxMenu);
+
+/* ===== IMAGE GALLERY ===== */
+function renderImageGallery() {
+  var imgs = getTopicImages(currentTopic);
+  var html = '<div class="img-gallery"><div class="card-title">Hình ảnh</div><div class="img-grid">';
+  imgs.forEach(function(img) {
+    var src = photos[img.id] || '';
+    if (src) {
+      html += '<div class="img-thumb" onclick="viewImage(' + img.id + ')">' +
+        '<img src="' + escAttr(src) + '" alt="' + escAttr(img.name) + '">' +
+        '<button class="del-img" onclick="event.stopPropagation();removeImage(' + img.id + ')">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+        '</button></div>';
+    } else {
+      html += '<div class="img-thumb" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:var(--mute);font-size:12px">' +
+        '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>' +
+        escHtml(img.name) + '</div>';
+    }
+  });
+  html += '<div class="img-thumb img-add" onclick="triggerAddImage()">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+    'Thêm ảnh</div>';
+  html += '</div></div>';
+  return html;
+}
+
+function triggerAddImage() {
+  document.getElementById('imgFileInput').click();
+}
+
+function handleImageFile(input) {
+  var file = input.files[0];
+  if (!file) return;
+  input.value = '';
+  var reader = new FileReader();
+  reader.onload = function() {
+    var id = newId();
+    var name = file.name.replace(/\.[^.]+$/, '') || 'Ảnh';
+    images.push({ id: id, topic: currentTopic, name: name, path: '' });
+    saveKind('images');
+    savePhoto(id, reader.result);
+    renderProfile();
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage(id) {
+  images = images.filter(function(i) { return i.id !== id });
+  saveKind('images');
+  savePhoto(id, '');
+  renderProfile();
+}
+
+function viewImage(id) {
+  var src = photos[id];
+  if (!src) return;
+  document.getElementById('viewerImg').src = src;
+  document.getElementById('imgViewer').classList.add('show');
+}
+function closeImgViewer() {
+  document.getElementById('imgViewer').classList.remove('show');
+  document.getElementById('viewerImg').src = '';
+}
+
+/* ===== YEAR NOTES ===== */
+var editingYearNoteId = null;
+var editingYearNoteYear = null;
+var selectedYearNoteId = null;
+var selectedYearNoteYear = null;
+
+function openAddYearNote() {
+  editingYearNoteId = null;
+  editingYearNoteYear = personalYear;
+  document.getElementById('yearNoteSheetTitle').textContent = 'Ghi chú năm ' + personalYear;
+  document.getElementById('yearNoteContent').value = '';
+  openSheet('yearNoteSheet');
+}
+
+function saveYearNote() {
+  var content = document.getElementById('yearNoteContent').value.trim();
+  if (!content) return;
+  var yr = editingYearNoteYear;
+  if (editingYearNoteId) {
+    var note = yearnotes.find(function(n) { return n.id === editingYearNoteId });
+    if (note) note.content = content;
+  } else {
+    yearnotes.unshift({ id: newId(), year: yr, content: content, date: todayStr() });
+  }
+  saveKind('yearnotes');
+  closeSheet('yearNoteSheet');
+  editingYearNoteId = null;
+  renderProfile();
+}
+
+function openYearNoteMenu(e, yr, id) {
+  e.stopPropagation();
+  selectedYearNoteYear = yr;
+  selectedYearNoteId = id;
+  showCtx('yearNoteCtxMenu', e);
+}
+
+function editCurrentYearNote() {
+  closeCtxMenu();
+  var note = yearnotes.find(function(n) { return n.id === selectedYearNoteId });
+  if (!note) return;
+  editingYearNoteId = note.id;
+  editingYearNoteYear = selectedYearNoteYear;
+  document.getElementById('yearNoteSheetTitle').textContent = 'Sửa ghi chú năm ' + selectedYearNoteYear;
+  document.getElementById('yearNoteContent').value = note.content;
+  openSheet('yearNoteSheet');
+}
+
+function confirmDeleteYearNote() {
+  closeCtxMenu();
+  document.getElementById('confirmTitle').textContent = 'Xóa ghi chú?';
+  document.getElementById('confirmText').textContent = 'Bạn có chắc muốn xóa ghi chú này?';
+  deleteAction = 'yearNote';
+  document.getElementById('confirmDelete').classList.add('show');
+}
+
+/* ===== BOOT ===== */
+loadData();
+Object.keys(KINDS).forEach(snap);
+boot();
+</script>
 </body>
 </html>
