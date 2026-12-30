@@ -604,7 +604,7 @@ async function syncNow() {
   if (busy()) { scheduleSync(5000); return false }
   if (syncing) { syncAgain = true; return syncing }
   setSync('run');
-  syncing = runSync().then(done => { setSync('idle'); if (!done) scheduleSync(5000); return done }, e => { console.warn('sync', e); setSync('err'); scheduleSync(30000); return false });
+  syncing = runSync().then(done => { setSync('idle'); if (!done) scheduleSync(5000); return done }, e => { console.warn('sync', e); lastErr = 'sync: ' + (e && e.message || e); setSync('err'); scheduleSync(30000); return false });
   const ok = await syncing; syncing = null;
   if (syncAgain) { syncAgain = false; scheduleSync(300) }
   return ok;
@@ -735,7 +735,7 @@ function renderLogin() {
   if (gate === 'load') {
     el.innerHTML = '<p class="login-card" style="color:var(--mute)" role="status">Đang mở sổ của bạn…</p>';
   } else if (gate === 'retry') {
-    el.innerHTML = '<div class="login-card"><p role="alert">Chưa kết nối được để tải sổ. Dữ liệu trong máy vẫn còn nguyên.</p><button class="btn btn-primary" onclick="location.reload()" style="margin-top:14px">Thử lại</button></div>';
+    el.innerHTML = '<div class="login-card"><p role="alert">Chưa kết nối được để tải sổ. Dữ liệu trong máy vẫn còn nguyên.</p>' + (lastErr ? '<p style="color:var(--mute);font-size:12px;margin-top:8px;word-break:break-all">' + lastErr + '</p>' : '') + '<button class="btn btn-primary" onclick="location.reload()" style="margin-top:14px">Thử lại</button></div>';
   } else {
     el.innerHTML = '<form class="login-card" id="loginForm"><h2>Đăng nhập</h2><p style="color:var(--mute);font-size:14px;margin-top:4px">Dùng email và mật khẩu của sổ tay du lịch.</p>' +
       '<label class="field">Email<input name="email" type="email" autocomplete="username" required></label>' +
@@ -743,6 +743,7 @@ function renderLogin() {
       '<p class="err" id="loginErr" role="alert"></p><button class="btn btn-primary" style="margin-top:14px">Đăng nhập</button></form>';
   }
 }
+var lastErr = '';
 function showGate(g) { gate = g; showScreen('loginScreen'); renderLogin() }
 document.addEventListener('submit', async function(e) {
   if (e.target.id !== 'loginForm') return;
@@ -808,6 +809,7 @@ async function connectSB() {
     throw new Error('offline');
   } catch(e) {
     console.warn('connect', e); setSync('err');
+    lastErr = 'connect: ' + (e && e.message || e);
     if (activeScreen !== 'loginScreen') setTimeout(connectSB, 30000);
     else if (gate === 'load') showGate('retry');
   }
